@@ -1492,8 +1492,17 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) saveM
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(SAVE) || '{}') || {}; } catch (e) {}
 try { start(saved); } catch (e) { try { localStorage.removeItem(SAVE); } catch (x) {} start({}); }
-// installed app needs no full screen button
-if (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone) { $('bFull').hidden = true; document.body.classList.remove('fs'); }
+// Full screen button: hidden only when there is nothing left to hide
+{
+  const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+  const canFull = !$('bFull').hidden;
+  const show = v => { $('bFull').hidden = !v; document.body.classList.toggle('fs', v); };
+  if (matchMedia('(display-mode: fullscreen)').matches || (installed && !canFull)) show(false);
+  else if (!canFull) { // iPhone browsers: the only way is the Home Screen
+    show(true);
+    $('bFull').onclick = () => openDlg(`<h2 id="dlgTitle">Play full screen</h2><p>This browser can’t switch a web page to full screen. Add the game to your Home Screen instead, and it opens without the address bar.</p><ul><li><b>iPhone or iPad:</b> open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open <b>Tong-its</b> from its new icon.</li></ul><div class="row"><button class="btn" data-do="close">Got it</button></div>`, 'install');
+  }
+}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
