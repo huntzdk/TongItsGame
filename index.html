@@ -288,8 +288,8 @@ html{overscroll-behavior:none}
 body{background:linear-gradient(#2a2466 50px,#12163a 62%) no-repeat,#12163a}
 .app{padding-top:0}
 /* iOS 26 blurs the top of installed apps unless a full-width, solid, sticky or fixed bar sits at the top edge. Keep all four. */
-.top{position:sticky;top:0;z-index:8;margin:0 -8px;padding:calc(4px + env(safe-area-inset-top)) 8px 2px;background:#2a2466;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}.top .logo,.setg,#bRules,#bSound,#bFull,.nt,.side .foot,#aGroup,#tAuto,#tHint,.pc{display:none!important}
-.actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+.top{position:sticky;top:0;z-index:8;margin:0 -8px;padding:calc(4px + env(safe-area-inset-top)) 8px 2px;background:#2a2466;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}.top .logo,.setg,#bRules,#bSound,#bFull,.nt,.side .foot,#tAuto,#tHint,.pc{display:none!important}
+.actions{gap:6px}
 /* complete groups in the hand: one color each. Secret groups are in the tray and stay white */
 .hand .card.sap::after{display:none}
 .hand .card.g1{background:#cdeaff}.hand .card.g2{background:#cff5d6}.hand .card.g3{background:#e6d9ff}.hand .card.g4{background:#ffe0c7}
@@ -947,15 +947,36 @@ function setupAudio(ctx) {
   out = ac.createGain(); out.gain.value = settings.soft ? 0.4 : 1; out.connect(comp).connect(ac.destination);
 }
 // Phones only allow sound after a touch, and pause it when the app is in the background
+let beat = null, asleep = false;
 function wakeAudio() {
   if (!settings.sound) return;
   try {
+    // iPhones can hand back a dead audio system after a call or another app: it says it runs, but its clock stands still
+    if (ac) {
+      const now = performance.now();
+      const dead = ac.state === 'closed' || (ac.state === 'running' && beat && now - beat.at > 500 && ac.currentTime === beat.t);
+      if (dead || (asleep && ac.state !== 'running')) { try { ac.close().catch(() => {}); } catch (e) {} ac = null; beat = null; }
+      else beat = { at: now, t: ac.currentTime };
+      asleep = false;
+    }
     if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; setupAudio(new AC()); }
     if (ac.state !== 'running') ac.resume().catch(() => {});
   } catch (e) {}
 }
-['pointerdown', 'pointerup', 'touchend', 'keydown'].forEach(t => addEventListener(t, wakeAudio, { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => {
+  beat = null;
+  if (document.hidden) asleep = true;
+  else if (ac && settings.sound && ac.state !== 'running') ac.resume().catch(() => {}); // works on some phones; otherwise the next touch does it
+});
+['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(t => addEventListener(t, wakeAudio, { passive: true, capture: true }));
 const canPlay = () => settings.sound && ac && ac.state === 'running';
+// Plays now, or as soon as the audio has woken up. A sound that is more than half a second late is skipped
+function playWhenReady(f) {
+  if (!settings.sound || !ac) return;
+  if (canPlay()) return f();
+  const t = performance.now(), a = ac;
+  a.resume().then(() => { if (a === ac && canPlay() && performance.now() - t < 500) f(); }).catch(() => {});
+}
 const last = {};
 // Plays a clip. A name such as "slide" picks one of slide1, slide2, ... and never the same one twice in a row
 function clip(name, at = 0, vol = 1, rate = 1) {
@@ -1006,7 +1027,7 @@ const TONES = {
   pick: () => tone(1200, 0.03, 'square', 0.02),
   click: () => tone(1200, 0.03, 'square', 0.02)
 };
-const SFX = Object.fromEntries(Object.entries(SOUNDS).map(([k, f]) => [k, (...a) => { const s = isPhone() ? TONES[k] : f; if (s && canPlay()) try { s(...a); } catch (e) {} }]));
+const SFX = Object.fromEntries(Object.entries(SOUNDS).map(([k, f]) => [k, (...a) => { const s = isPhone() ? TONES[k] : f; if (s) try { playWhenReady(() => s(...a)); } catch (e) {} }]));
 
 // ---------- persistence ----------
 function saveLocal() { try { localStorage.setItem('tongits-settings', JSON.stringify(settings)); } catch (e) {} }
@@ -1024,7 +1045,7 @@ const selArr = () => [...sel].filter(c => S.players[ME].hand.includes(c));
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
 
 const secretSet = () => new Set(secrets.flat());
-function pruneSecrets() { if (isPhone()) secrets = []; /* no Group button on phones: groups stay in the hand */ const h = S.players[ME].hand; secrets = secrets.filter(g => g.every(c => h.includes(c)) && E.isMeld(g)); }
+function pruneSecrets() { const h = S.players[ME].hand; secrets = secrets.filter(g => g.every(c => h.includes(c)) && E.isMeld(g)); }
 const looseHand = () => { const x = secretSet(); return S.players[ME].hand.filter(c => !x.has(c)); };
 const selectedGroup = () => { const s = selArr(); return secrets.findIndex(g => g.length === s.length && g.every(c => sel.has(c))); };
 const canTongits = () => !E.check(S, ME, { type: 'tongits' });
@@ -1262,7 +1283,7 @@ function renderSide() {
 
 function statusText() {
   const P = S.players[ME];
-  if (S.phase === 'over') return 'Round over.';
+  if (S.phase === 'over') return 'Round over. <button class="tool" data-over="next">Next round</button> <button class="tool" data-over="results">Results</button>'; // part of every redraw, so the way on can't disappear
   if (S.phase === 'fight') {
     const c = S.players[S.fight.caller].name;
     return S.fight.pending[0] === ME ? `<b>${esc(c)}</b> called a fight. Fight or fold?` : `<b>${esc(c)}</b> called a fight. Waiting for answers…`;
@@ -1290,7 +1311,7 @@ function statusText() {
     return targets.length ? `<b>Sapaw:</b> ${E.label(s[0])} can’t be discarded. Tap the glowing meld to lay it off.` : `Discard ${E.label(s[0])}, or select more cards to make a meld.`;
   }
   if (E.bonusType(s)) return `<b>Bonus group!</b> Keep it in your hand: you don’t need to meld, and if you win each loser pays you <b>${fmt(S.rules.ante)}</b>.`;
-  if (s.length >= 3 && isPhone() && E.isMeld(s)) return E.hasHouse(S, ME) ? 'That is a group. <b>Meld</b> lays it down, or keep it secret in your hand.' : 'That is a group. <b>Meld</b> it as your house.';
+  if (s.length >= 3 && isPhone() && E.isMeld(s)) return E.hasHouse(S, ME) ? 'That is a group. <b>Group</b> locks it as secret, <b>Meld</b> lays it down.' : 'That is a group. <b>Meld</b> it as your house, or <b>Group</b> it to lock it.';
   if (s.length >= 3) return E.isMeld(s) ? (E.hasHouse(S, ME) ? 'That is a group. <b>Group</b> keeps it secret, <b>Meld</b> lays it down.' : 'That is a group. <b>Meld</b> it as your house, or <b>Group</b> it to set it aside.') : 'Not a meld. Use 3–4 of a kind, or 3+ in a row of one suit.';
   return S.firstTurn && S.dealer === ME && P.hand.length === 13 ? '<b>You deal and start with 13 cards.</b> Lay down any melds, then discard one card.' : isPhone() && E.bestPartition(P.hand).melds.length ? '<b>Hold</b> a colored card to select its group, or <b>discard</b> one card to end your turn.' : 'Lay down melds or lay off cards, then <b>discard</b> one card to end your turn.';
 }
@@ -1383,7 +1404,7 @@ function act(p, a) {
   if (S.phase === 'over') {
     if (S.result.hit) SFX.hits();
     if (S.result.hit) coins($('pot'), moneyRow(S.result.winner), 12, 400);
-    setTimeout(showResult, S.result.hit && settings.anim ? 2100 : 950);
+    clearTimeout(resultTimer); resultTimer = setTimeout(() => { if (S.phase === 'over') showResult(); }, S.result.hit && settings.anim ? 2100 : 950);
   }
   else schedule();
   return true;
@@ -1414,7 +1435,9 @@ function newMatch() {
   S = E.createMatch({ names: ['You', 'Cardo', 'Tess'], dealer: 0, chips: startChips(settings.stake, settings.potIn), rules: { base: settings.stake, ante: settings.potIn } });
   startRound();
 }
+let resultTimer = 0;
 function startRound() {
+  clearTimeout(resultTimer);
   const broke = S.players.filter(P => P.chips < S.rules.ante), add = startChips(S.rules.base, S.rules.ante);
   broke.forEach(P => { while (P.chips < S.rules.ante) P.chips += add; });
   E.startRound(S);
@@ -1538,7 +1561,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v1.8</span></label>
+  <label>Version <span class="mono">v1.9</span></label>
   <label>Shuffle seed <span class="mono">${S.seed}·r${S.round}</span></label>
   </div>
   <h3>Self-test</h3><p>Plays computer-only matches and checks that every move was legal and no cards or chips went missing.</p>
@@ -1674,7 +1697,11 @@ $('sheet').addEventListener('click', e => {
 });
 $('dlg').addEventListener('click', e => { if (e.target.id === 'dlg' && dlgKind !== 'fight') { closeDlg(); if (S.phase === 'over') showReplayBar(); } });
 addEventListener('keydown', e => { if (e.key === 'Escape' && dlgKind && dlgKind !== 'fight') { closeDlg(); if (S.phase === 'over') showReplayBar(); } });
-function showReplayBar() { $('status').innerHTML = 'Round over. <button class="tool" id="again">Next round</button> <button class="tool" id="seeRes">Results</button>'; $('again').onclick = startRound; $('seeRes').onclick = showResult; }
+function showReplayBar() { $('status').innerHTML = statusText(); }
+$('status').addEventListener('click', e => {
+  const b = e.target.closest('[data-over]'); if (!b || S.phase !== 'over') return;
+  b.dataset.over === 'next' ? startRound() : showResult();
+});
 // phones: the buttons sit right above the tabs, however tall these are
 const tabsRo = new ResizeObserver(tabsHeight); tabsRo.observe($('side'));
 let lastFit = [0, 0];
