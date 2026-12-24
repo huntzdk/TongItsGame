@@ -223,7 +223,7 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
 #aDraw{background:linear-gradient(#5b8cff,var(--blue))}
 #aMeld{background:linear-gradient(#45d27a,var(--green))}
 #aDiscard{background:linear-gradient(#ff6b7a,var(--red))}
-#aGroup,#tSmart{background:linear-gradient(#b38bff,#7a45e6)}
+#aGroup{background:linear-gradient(#b38bff,#7a45e6)}
 .act.go:not(:disabled){animation:go .7s ease-in-out infinite alternate}@keyframes go{to{filter:brightness(1.25);transform:scale(1.04)}}
 #aFight{background:linear-gradient(#ffd86b,#f29b0c);color:#4a2600;text-shadow:0 1px 0 #fff6}
 .tools{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
@@ -234,7 +234,6 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
   <div class="status" id="status" aria-live="polite"></div>
   <nav class="actions" aria-label="Actions">
     <button class="act" id="aDraw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3.5h9a2 2 0 0 1 2 2V18"/></svg><span>Draw</span></button>
-    <button class="act ph" id="tSmart" title="Groups first, then puro, then loose cards"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="7" height="11" rx="1.5"/><rect x="6.5" y="6" width="7" height="13" rx="1.5" fill="#8a5af0"/><path d="M17 12h5M17 16h3.5M17 8h5"/></svg><span>Auto sort</span></button>
     <button class="act" id="aGroup"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg><span>Group</span></button>
     <button class="act" id="aMeld"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="7" width="8" height="12" rx="1.5" transform="rotate(-10 6 13)"/><rect x="8" y="5" width="8" height="12" rx="1.5"/><rect x="14" y="7" width="8" height="12" rx="1.5" transform="rotate(10 18 13)"/></svg><span>Meld</span></button>
     <button class="act" id="aDiscard"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Discard</span></button>
@@ -242,6 +241,7 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
   </nav>
   <div class="tools">
     <button class="tool" id="tSort" title="Tip: drag cards to arrange them yourself">Sort: groups</button>
+    <button class="tool ph" id="tSmart" title="Groups first, then puro, then loose cards">Auto sort</button>
     <button class="tool" id="tAuto">Auto-group</button>
     <button class="tool" id="tHint">Hint</button>
     <button class="tool" id="tClear">Clear</button>
@@ -288,7 +288,7 @@ html{overscroll-behavior:none}
 body{background:linear-gradient(#2a2466 50px,#12163a 62%) no-repeat,#12163a}
 .app{padding-top:0}
 /* iOS 26 blurs the top of installed apps unless a full-width, solid, sticky or fixed bar sits at the top edge. Keep all four. */
-.top{position:sticky;top:0;z-index:8;margin:0 -8px;padding:calc(4px + env(safe-area-inset-top)) 8px 2px;background:#2a2466;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}.top .logo,.setg,#bRules,#bSound,#bFull,.nt,.side .foot,#aDraw,#aGroup,#tAuto,#tHint,.pc{display:none!important}
+.top{position:sticky;top:0;z-index:8;margin:0 -8px;padding:calc(4px + env(safe-area-inset-top)) 8px 2px;background:#2a2466;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}.top .logo,.setg,#bRules,#bSound,#bFull,.nt,.side .foot,#aGroup,#tAuto,#tHint,.pc{display:none!important}
 .actions{grid-template-columns:repeat(4,minmax(0,1fr))}
 /* complete groups in the hand: one color each. Secret groups are in the tray and stay white */
 .hand .card.sap::after{display:none}
@@ -311,7 +311,7 @@ body{background:linear-gradient(#2a2466 50px,#12163a 62%) no-repeat,#12163a}
 .mine{gap:6px}.mebox{gap:6px}.melds{gap:5px}
 .bar{padding:6px 8px;margin:0 -8px}
 .status{font-size:15px;line-height:1.3;min-height:20px;margin-bottom:6px}
-.act{min-height:52px}.tools{margin-top:6px;gap:6px}.tool{min-height:40px}#tSmart[aria-pressed=true]{box-shadow:inset 0 -5px 0 #0004,inset 0 3px 0 #fff5,0 4px 0 #0b0f2f,0 0 0 2px #e3d4ff}
+.act{min-height:52px}.tools{margin-top:6px;gap:6px}.tool{min-height:40px}#tSmart[aria-pressed=true]{background:#2f6bff;border-color:#8db4ff;color:#fff}
 .hand .pay{position:absolute;left:0;top:-16px;z-index:2;padding:0 6px;border-radius:999px;background:linear-gradient(#ffd86b,#f29b0c);color:#4a2600;font-weight:800;font-size:13px;line-height:18px;pointer-events:none}
 .pill select{font-size:16px!important}
 }
@@ -352,7 +352,7 @@ const TongitsEngine = (() => {
     base: 10,               // practice chips per loser
     tongitsMult: 2,         // Tong-its win: each loser pays this many stakes
     fightLoserMult: 2,      // players who fought and lost pay double
-    burnExtra: 1,           // burned (no meld on the table): this many extra stakes
+    burnExtra: 1,           // burned (no house): a fee of this many hits pot entries, paid to the winner
     challengerWinsTie: true // in a fight, a challenger beats the caller on a tie
   };
 
@@ -689,7 +689,7 @@ const TongitsEngine = (() => {
     st.players.forEach((P, i) => {
       if (i === winner) return;
       const burned = !hasHouse(st, i);
-      const normal = R.base * multFor(i), burnFee = burned ? R.base * R.burnExtra : 0;
+      const normal = R.base * multFor(i), burnFee = burned ? R.ante * R.burnExtra : 0;
       const amt = normal + burnFee + bonus.each;
       pays[i] = { amount: amt, burned, normal, burnFee, bonus: bonus.each };
       P.chips -= amt; total += amt;
@@ -1029,16 +1029,27 @@ const looseHand = () => { const x = secretSet(); return S.players[ME].hand.filte
 const selectedGroup = () => { const s = selArr(); return secrets.findIndex(g => g.length === s.length && g.every(c => sel.has(c))); };
 const canTongits = () => !E.check(S, ME, { type: 'tongits' });
 
+// Phones: complete groups always move to the left. The other cards keep their order, and so do the groups
+function groupsLeft(list) {
+  const cards = [], gaps = new Set();
+  if (!isPhone()) return { cards: list.slice(), gaps };
+  const at = m => Math.min(...m.map(c => list.indexOf(c)));
+  E.bestPartition(looseHand()).melds.slice().sort((a, b) => at(a) - at(b)).forEach(m => { const g = E.sortMeld(m); if (cards.length) gaps.add(g[0]); cards.push(...g); });
+  const rest = list.filter(c => !cards.includes(c));
+  if (cards.length && rest.length) gaps.add(rest[0]);
+  return { cards: cards.concat(rest), gaps };
+}
 function sortedHand() {
   const h = looseHand();
   const bySuit = (a, b) => E.suit(a) - E.suit(b) || E.rank(a) - E.rank(b);
   const byRank = (a, b) => E.rank(a) - E.rank(b) || E.suit(a) - E.suit(b);
   if (settings.sort === 'custom') {
     order = order.filter(c => h.includes(c)).concat(h.filter(c => !order.includes(c)));
-    return { cards: order.slice(), gaps: new Set() };
+    if (drag && drag.moved) return { cards: order.slice(), gaps: new Set() }; // nothing jumps while a card is being dragged
+    const r = groupsLeft(order); order = r.cards.slice(); return r;
   }
-  if (settings.sort === 'suit') return { cards: h.sort(bySuit), gaps: new Set() };
-  if (settings.sort === 'rank') return { cards: h.sort(byRank), gaps: new Set() };
+  if (settings.sort === 'suit') return groupsLeft(h.sort(bySuit));
+  if (settings.sort === 'rank') return groupsLeft(h.sort(byRank));
   const part = E.bestPartition(h);
   const cards = [], gaps = new Set();
   part.melds.forEach(m => { const g = E.sortMeld(m); if (cards.length) gaps.add(g[0]); cards.push(...g); }); // groups left, loose cards right
@@ -1185,7 +1196,7 @@ function endDrag() {
   clearTimeout(holdTimer);
   if (!drag) return;
   if (drag.held) { heldAt = Date.now(); setTimeout(() => { skipClick = false; render(); }, 60); }
-  if (drag.moved) { skipClick = true; setTimeout(() => (skipClick = false), 50); SFX.place(); renderHand(); $('tSort').textContent = 'Sort: custom'; }
+  if (drag.moved) { skipClick = true; setTimeout(() => (skipClick = false), 50); SFX.place(); drag = null; renderHand(); $('tSort').textContent = 'Sort: custom'; }
   drag = null;
 }
 hand$().addEventListener('pointerup', endDrag);
@@ -1207,7 +1218,7 @@ function fitHand(n, g) {
   const hand = $('hand'), first = hand.querySelector('.card');
   if (!first || n < 2) return;
   const cw = first.offsetWidth, W = hand.clientWidth - 8;
-  const gaps = settings.sort === 'groups' || settings.sort === 'auto' ? g : 0, min = Math.min(cw * (isPhone() ? 0.38 : 0.42), 30);
+  const gaps = g, min = Math.min(cw * (isPhone() ? 0.38 : 0.42), 30);
   // phones: a full hand narrows the gaps between groups first, so the last card is never cut off
   const gp = isPhone() && gaps ? Math.max(0, Math.min(12, (W - cw - min * (n - 1)) / gaps)) : 12;
   const step = Math.max(min, Math.min(cw + 6, (W - cw - gaps * gp) / (n - 1)));
@@ -1266,7 +1277,7 @@ function statusText() {
   if (S.phase === 'start') {
     const t = E.top(S);
     const canTake = E.takeOptions(S, ME).length;
-    let msg = '<b>Your turn.</b> ' + (isPhone() ? 'Tap the stock to draw' : 'Draw from the stock');
+    let msg = '<b>Your turn.</b> Draw from the stock';
     if (canTake) msg += `, or select cards that meld with ${E.label(t)} and tap the discard pile`;
     if (!E.check(S, ME, { type: 'callFight' })) msg += ', or call a fight';
     return msg + '.';
@@ -1478,14 +1489,14 @@ function showRules() {
   <li>Lay down as many <b>melds</b> as you like: 3 or 4 cards of the same rank, or 3+ cards in a row of one suit. Ace is low only (A‑2‑3, not Q‑K‑A).</li>
   <li><b>Lay off</b> single cards onto any meld on the table, yours or an opponent’s. Select one card, then tap the glowing meld.</li>
   <li>End your turn by <b>discarding</b> one card.</li><li><b>Sapaw rule:</b> a card that fits any meld on the table can’t be discarded. Lay it off or keep it.<span class="pc"> On your turn, these cards have a gold edge on top.</span></li></ul>
-  <h3>House and secret groups</h3><ul><li>Your first meld on the table is your <b>house</b>.</li><li>A <b>four of a kind</b> or a <b>straight flush of 5 or more</b> in your hand also counts as your house. You don’t need to meld anything: you can fight, win by Tong-its, and you can’t be burned.</li><li>Once you have a house, other sets and runs can stay <b>secret</b> in your hand. They count as 0 points and opponents can’t see them or lay off on them.</li><li class="ph">Complete groups in your hand are colored. <b>Hold</b> a finger on a colored card to select its whole group. You can lay it down whenever you like: on your turn, after drawing, press <b>Meld</b>. <b>Auto sort</b> puts groups first, then puro, then loose cards.</li><li class="pc">Select a set or run and press <b>Group</b> to set it aside on the left. You can lay a secret group down whenever you like: on your turn, after drawing, tap the group and press <b>Meld</b>. <b>Ungroup</b> puts the cards back in your hand.</li></ul>
-  <h3>Ways to win</h3><ul><li><b>Tong-its:</b> have a house and no loose cards: every card left in your hand is in a group, or you have none left. Each loser pays ${S.rules.tongitsMult}× the stake (${fmt(S.rules.base * S.rules.tongitsMult)}), or ${fmt(S.rules.base * (S.rules.tongitsMult + S.rules.burnExtra))} if burned.</li>
+  <h3>House and secret groups</h3><ul><li>Your first meld on the table is your <b>house</b>.</li><li>A <b>four of a kind</b> or a <b>straight flush of 5 or more</b> in your hand also counts as your house. You don’t need to meld anything: you can fight, win by Tong-its, and you can’t be burned.</li><li>Once you have a house, other sets and runs can stay <b>secret</b> in your hand. They count as 0 points and opponents can’t see them or lay off on them.</li><li class="ph">Complete groups in your hand are colored. <b>Hold</b> a finger on a colored card to select its whole group. You can lay it down whenever you like: on your turn, after drawing, press <b>Meld</b>. Complete groups move to the left by themselves. <b>Auto sort</b> also puts puro (almost complete groups) before loose cards.</li><li class="pc">Select a set or run and press <b>Group</b> to set it aside on the left. You can lay a secret group down whenever you like: on your turn, after drawing, tap the group and press <b>Meld</b>. <b>Ungroup</b> puts the cards back in your hand.</li></ul>
+  <h3>Ways to win</h3><ul><li><b>Tong-its:</b> have a house and no loose cards: every card left in your hand is in a group, or you have none left. Each loser pays ${S.rules.tongitsMult}× the stake (${fmt(S.rules.base * S.rules.tongitsMult)}), or ${fmt(S.rules.base * S.rules.tongitsMult + S.rules.ante * S.rules.burnExtra)} if burned.</li>
   <li><b>Fight:</b> at the start of your turn, before drawing, if you have a house you may call a fight. Opponents with a house choose to fight or fold. The lowest unmatched points wins; a challenger wins a tie. If an opponent laid off on your meld since your last turn, you can’t call a fight this turn.</li>
   <li><b>Stock runs out:</b> after the last stock card is drawn and discarded, the lowest unmatched points among players with a house wins.</li></ul>
   <h3>Secret bonuses</h3><ul><li>Only the winner is paid, and only for cards still hidden in hand. Cards on the table don’t count.</li><li><b>Secret four of a kind</b> (such as four aces) or <b>secret straight flush</b> (5 or more in a row of one suit): each loser pays the winner ${fmt(S.rules.ante)}, the same as one player’s hits pot contribution, for each group.</li><li><b>Pocket aces:</b> each loser pays the stake (${fmt(S.rules.base)}) for every ace in the winner’s hand. Four secret aces earn both bonuses.</li></ul>
   <h3>Hits pot</h3><ul><li>Every player puts ${fmt(S.rules.ante)} chips in the pot at the start of each round.</li><li>Win <b>2 rounds in a row</b> and that is <b>hits</b>: you take the whole pot, on top of the round’s winnings.</li><li>The <b>flame</b> marks the <b>hitter</b>: the player who won the last round and takes the pot with one more win.</li><li>If someone else wins, the flame moves to them and the pot keeps growing. After hits, the count and the pot start again from zero.</li></ul>
   <h3>Points and chips</h3><ul><li>A = 1, 2–10 face value, J/Q/K = 10. Cards that form melds still in your hand don’t count.</li>
-  <li>Each loser pays the stake (${fmt(S.rules.base)}). Losing a fight, whether you called it or joined it, costs double (${fmt(S.rules.base * 2)}), plus the winner’s aces and secret bonuses.</li><li><b>Burned</b> means you have no house when the round ends: no meld on the table, and no four of a kind or straight flush in your hand. You pay one extra stake: ${fmt(S.rules.base * 2)} instead of ${fmt(S.rules.base)} in a normal win.</li>
+  <li>Each loser pays the stake (${fmt(S.rules.base)}). Losing a fight, whether you called it or joined it, costs double (${fmt(S.rules.base * 2)}), plus the winner’s aces and secret bonuses.</li><li><b>Burned</b> means you have no house when the round ends: no meld on the table, and no four of a kind or straight flush in your hand. You also pay the winner a burned fee of ${fmt(S.rules.ante * S.rules.burnExtra)}, the same as one player’s hits pot entry: ${fmt(S.rules.base + S.rules.ante * S.rules.burnExtra)} instead of ${fmt(S.rules.base)} in a normal win.</li>
   <li>Tap <b>Stake</b> at the top to choose a stake from 1 to 1,000 and a hits pot from 5 to 5,000.</li><li>Chips are practice points only. A player who can’t pay into the pot gets new practice chips.</li></ul>
   <div class="row"><button class="btn" data-do="close">Got it</button></div>`, 'rules');
 }
@@ -1527,7 +1538,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v1.7</span></label>
+  <label>Version <span class="mono">v1.8</span></label>
   <label>Shuffle seed <span class="mono">${S.seed}·r${S.round}</span></label>
   </div>
   <h3>Self-test</h3><p>Plays computer-only matches and checks that every move was legal and no cards or chips went missing.</p>
