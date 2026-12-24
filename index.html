@@ -413,6 +413,13 @@ body{background:#043039;font-family:Nunito,system-ui,sans-serif}
 .seats{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}.seats .who{background:#032f38;border:1px solid #12616b;border-radius:16px;padding:8px 10px;gap:12px}.seats .who>div:nth-child(2){flex:1}.seats b{display:block;font:800 17px/1.2 Nunito,sans-serif}.seats small{font-size:14px;color:#a9d3d6;font-weight:600;display:block}.seats .av{width:46px;height:46px}.av.empty{display:grid;place-items:center;border-style:dashed;background:none;font-weight:800;color:#a9d3d6}
 .seats .tool{color:#fff;min-height:44px;background:#27475a;border:1.5px solid #5c7b8a;border-radius:999px;font-size:14px}.seats .tool::before{display:none}
 #netbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(92px + env(safe-area-inset-top));z-index:16;background:#7a3b00;border:1px solid #ffa61f;color:#fff;border-radius:999px;padding:5px 16px;font-weight:700;font-size:14px;white-space:nowrap}#netbar[hidden]{display:none}
+/* turn timer: a ring around the face that runs down, red for the last 10 seconds */
+.av:has(.ring){overflow:visible;border-color:transparent!important;box-shadow:none!important}.av:has(.ring)>svg:first-child{border-radius:50%}
+.av .ring{position:absolute;left:-7px;top:-7px;width:calc(100% + 14px);height:calc(100% + 14px);transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8;stroke:#03262d}.ring .r{stroke:#ffd23f;stroke-dasharray:100 100;animation:ringrun var(--t) linear var(--d) both,ringred .3s linear var(--r) both}
+@keyframes ringrun{to{stroke-dashoffset:100}}@keyframes ringred{to{stroke:#ff4b57}}
+.cbar{height:6px;border-radius:9px;background:#032a32;overflow:hidden;margin:0 0 12px}.cbar i{display:block;height:100%;background:#ffd23f;transform-origin:0 50%;animation:cbar var(--t) linear var(--d) both}@keyframes cbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.btn:disabled{opacity:.6}[data-count]{font-variant-numeric:tabular-nums}
 .tag.off{background:#7a3b00;color:#fff}
 body.online .solo{display:none!important}body:not(.online) .onl{display:none!important}
 </style>
@@ -1192,11 +1199,11 @@ function sortedHand() {
 // ---------- render ----------
 function seatHTML(i) {
   const P = S.players[i];
-  const on = (S.phase === 'start' || S.phase === 'play') && S.turn === i || S.phase === 'fight' && S.fight.pending[0] === i;
+  const on = (S.phase === 'start' || S.phase === 'play') && S.turn === i || S.phase === 'fight' && (net.on ? S.fight.pending.includes(i) : S.fight.pending[0] === i);
   const n = P.hand.length, shown = Math.min(n, 4);
   const backs = Array.from({ length: shown }, () => backHTML(true)).join('');
   const tag = net.on && net.room.seats[i].kind === 'human' && !net.room.seats[i].on ? '<span class="tag off">Away</span>' : on && i !== ME ? '<span class="tag">Thinking…</span>' : P.blocked ? '<span class="tag blk" title="Someone laid off on their meld">Fight blocked</span>' : '';
-  return `<div class="who ${on ? 'on' : ''}">${hitter(i)}<div class="av">${avatar(i)}</div><div><b>${esc(P.name)}${S.dealer === i ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${tag}
+  return `<div class="who ${on ? 'on' : ''}">${hitter(i)}<div class="av">${avatar(i)}${on ? ring() : ''}</div><div><b>${esc(P.name)}${S.dealer === i ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${tag}
     <div class="backs" aria-label="${n} cards">${backs}<span class="count">${n}</span></div></div>
     <div class="melds">${meldsHTML(i)}</div>`;
 }
@@ -1246,7 +1253,7 @@ function render() {
   // me
   const P = S.players[ME];
   const on = myTurn() || S.phase === 'fight' && S.fight.pending[0] === ME;
-  $('mine').innerHTML = `<div class="mebox"><div class="who ${on ? 'on' : ''}">${hitter(ME)}<div class="av">${avatar(0)}</div><div><b>${esc(P.name)}${S.dealer === ME ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${P.blocked ? '<span class="tag blk">Fight blocked</span>' : ''}<span class="count ph" aria-label="${P.hand.length} cards">${P.hand.length}</span></div>
+  $('mine').innerHTML = `<div class="mebox"><div class="who ${on ? 'on' : ''}">${hitter(ME)}<div class="av">${avatar(0)}${on ? ring() : ''}</div><div><b>${esc(P.name)}${S.dealer === ME ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${P.blocked ? '<span class="tag blk">Fight blocked</span>' : ''}<span class="count ph" aria-label="${P.hand.length} cards">${P.hand.length}</span></div>
     <span class="dw" title="Points of unmatched cards"><span class="hl">Hand: </span>${E.deadwoodValue(P.hand)} pts</span></div><div class="melds">${meldsHTML(ME)}</div>`;
   $('hpts').textContent = S.phase === 'over' || S.phase === 'fight' ? '' : E.deadwoodValue(P.hand) + ' pts';
   renderHand();
@@ -1404,7 +1411,8 @@ function shortStatus() {
 }
 function statusText() {
   const P = S.players[ME];
-  if (S.phase === 'over' && net.on && net.room.ready.includes(0)) return `Waiting for ${esc(waitingFor().join(' and ') || 'the next round')}… <button class="tool" data-over="results">Results</button>`;
+  if (net.on && net.room.idle) return '<b>You’re away.</b> Tap anywhere to play';
+  if (S.phase === 'over' && net.on) return `Next round in <b data-count>${secs()}</b> ${net.room.ready.includes(0) ? '' : '<button class="tool" data-over="next">Ready</button> '}<button class="tool" data-over="results">Results</button>`;
   if (S.phase === 'over') return 'Round over. <button class="tool" data-over="next">Next round</button> <button class="tool" data-over="results">Results</button>'; // part of every redraw, so the way on can't disappear
   if (S.phase === 'fight') {
     const c = S.players[S.fight.caller].name;
@@ -1600,7 +1608,7 @@ function showFightAsk() {
   const dw = E.deadwoodValue(S.players[ME].hand);
   openDlg(`<h2 id="dlgTitle">${esc(c.name)} calls a fight!</h2>
     <p>${esc(c.name)} has ${c.hand.length} cards in hand. Your unmatched cards are worth <b>${dw} points</b>.</p>
-    <p>If you fight, everyone who fights shows their hand and the lowest points wins (a challenger wins a tie). Losing a fight costs double; folding costs the normal stake.</p>
+    ${net.on ? `${countBar()}<p>Answer in <b data-count>${secs()}</b> seconds, or the computer answers for you.</p>` : ''}<p>If you fight, everyone who fights shows their hand and the lowest points wins (a challenger wins a tie). Losing a fight costs double; folding costs the normal stake.</p>
     <div class="row"><button class="btn alt" data-do="fold">Fold</button><button class="btn gold" data-do="fight">Fight</button></div>`, 'fight');
 }
 
@@ -1634,8 +1642,8 @@ function showResult() {
     const why = parts.length ? `<div class="why">Pays ${parts.join(' + ')}</div>` : '';
     return `<div class="rp ${i === R.winner ? 'win' : ''}"><div class="av">${avatar(i)}</div><div>${hitter(i)}<b>${esc(P.name)}</b> · ${R.deadwood[i]} pts ${notes.filter(Boolean).length ? '<small>(' + notes.filter(Boolean).join(', ') + ')</small>' : ''}${why}<div class="cards">${R.hands[i].length ? handGroups(R.hands[i]) : '<small>No cards left</small>'}</div></div>${amt}</div>`;
   }).join('');
-  openDlg(`<h2 id="dlgTitle">${esc(title)}</h2><p>${R.winner === ME ? 'Nice round!' : 'Better luck next round.'} Next dealer: ${esc(w.name)}.</p>${R.hit ? `<p class="hits">Hits! ${esc(w.name)} won 2 in a row: +${R.hit.toLocaleString()} from the pot</p>` : `<p>Hits pot: <b>${S.pot.toLocaleString()}</b>. ${w.name === 'You' ? 'Win the next round to take it.' : esc(w.name) + ' takes it by winning the next round.'}</p>`}${bonusHTML(R)}<div class="res">${rows}</div>
-    <div class="row"><button class="btn alt" data-do="close">View table</button><button class="btn gold" data-do="next">Next round</button></div>`, 'result');
+  openDlg(`${net.on ? countBar() : ''}<h2 id="dlgTitle">${esc(title)}</h2><p>${R.winner === ME ? 'Nice round!' : 'Better luck next round.'} Next dealer: ${esc(w.name)}.</p>${R.hit ? `<p class="hits">Hits! ${esc(w.name)} won 2 in a row: +${R.hit.toLocaleString()} from the pot</p>` : `<p>Hits pot: <b>${S.pot.toLocaleString()}</b>. ${w.name === 'You' ? 'Win the next round to take it.' : esc(w.name) + ' takes it by winning the next round.'}</p>`}${bonusHTML(R)}<div class="res">${rows}</div>
+    <div class="row"><button class="btn alt" data-do="close">View table</button><button class="btn gold" data-do="next" ${net.on && net.room.ready.includes(0) ? 'disabled' : ''}>${net.on ? `${net.room.ready.includes(0) ? 'Starting' : 'Ready'} · <span data-count>${secs()}</span>` : 'Next round'}</button></div>`, 'result');
 }
 
 function showRules() {
@@ -1697,7 +1705,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v2.0</span></label>
+  <label>Version <span class="mono">v2.1</span></label>
   <label class="solo">Shuffle seed <span class="mono">${S.seed}·r${S.round}</span></label>
   </div>
   <h3 class="solo">Self-test</h3><p class="solo">Plays computer-only matches and checks that every move was legal and no cards or chips went missing.</p>
@@ -1824,7 +1832,7 @@ $('sheet').addEventListener('click', e => {
   const d = e.target.closest('[data-do]'); if (!d) return;
   const k = d.dataset.do;
   if (k === 'close') { closeDlg(); if (S.phase === 'over') showReplayBar(); }
-  if (k === 'next') startRound();
+  if (k === 'next') { startRound(); if (net.on) { d.disabled = true; d.firstChild.textContent = 'Starting · '; } }
   if (k === 'stakes') showStakes();
   if (k === 'rules') showRules();
   if (k === 'full') { closeDlg(); $('bFull').click(); }
@@ -1970,11 +1978,17 @@ function netAct(a) { // the server checks the move and sends the result to every
   if (!netSend({ t: 'act', a })) return false;
   net.wait = Date.now(); return true;
 }
-function netNext() { netSend({ t: 'next' }); closeDlg(); }
-const waitingFor = () => net.room.seats.filter((s, i) => s.kind === 'human' && s.on && !net.room.ready.includes(i)).map(s => s.name);
+function netNext() { netSend({ t: 'next' }); }
+// the clock: the server says how much time is left, the phone counts down
+const secs = () => (net.clock ? Math.max(0, Math.ceil(Math.min(net.clock.total, net.clock.end - Date.now()) / 1000)) : 0);
+const clockVars = () => { const c = net.clock, gone = c.total - (c.end - Date.now()); return `--t:${c.total}ms;--d:${-gone}ms;--r:${c.total - 10e3 - gone}ms`; };
+const ring = () => (net.on && net.clock ? `<svg class="ring" viewBox="0 0 100 100" aria-hidden="true" style="${clockVars()}"><circle cx="50" cy="50" r="45"/><circle class="r" cx="50" cy="50" r="45" pathLength="100"/></svg>` : '');
+const countBar = () => (net.clock ? `<div class="cbar" style="${clockVars()}"><i></i></div>` : '');
+setInterval(() => { if (net.on && net.clock) { const t = String(secs()); document.querySelectorAll('[data-count]').forEach(e => { if (e.textContent !== t) e.textContent = t; }); } }, 200);
+addEventListener('pointerdown', () => { if (net.on && net.room && net.room.idle) netSend({ t: 'here' }, true); }, true);
 
 function netSync(m) {
-  const before = net.room, R = net.room = m.room, ev = m.ev; net.wait = 0;
+  const before = net.room, R = net.room = m.room, ev = m.ev; net.wait = 0; net.clock = R.clock ? { total: R.clock.total, end: Date.now() + R.clock.left } : null;
   if (before) R.seats.forEach((s, i) => { // tell people who came and went
     const o = before.seats.find(x => x.seat === s.seat) || {}; if (!i) return;
     if (s.kind === 'human' && o.name !== s.name) toast(`${s.name} joined`);

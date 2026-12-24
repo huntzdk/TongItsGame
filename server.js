@@ -548,11 +548,12 @@ const TongitsEngine = (() => {
 const TongitsRoom = (E => {
   'use strict';
   const AWAY = 30e3;          // a player who is gone this long is played by the computer until they return
-  const SLOW = 120e3;         // a connected player who does not move for this long: the computer plays that turn
-  const CHECK = 35e3;         // how often to check that a player we wait for is still there
+  const TURN = 30e3, FIGHT = 15e3; // time for a whole turn, and to answer a fight. After that the computer does it
+  const MISSED = 2;           // this many missed turns in a row: the player counts as away until they touch the screen
+  const GRACE = 600;          // for slow connections
   const LOBBY_KEEP = 10 * 60e3; // before the match, a seat is kept this long (people leave the page to send the link)
   const ROOM_KEEP = 24 * 3600e3; // an abandoned room disappears after a day
-  const BOT = 1000, DEAL = 2200, NEXT = 30e3;
+  const BOT = 1000, DEAL = 2200, NEXT = 10e3; // NEXT: how long the results stay
   const BOTS = ['Cardo', 'Tess', 'Lito'];
   const CODE = /^[A-HJ-NP-Z2-9]{5}$/; // no I, O, 0 or 1: they look alike
   const int = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : d);
@@ -570,13 +571,12 @@ const TongitsRoom = (E => {
       if (token.length < 16 || token.length > 64) return { error: 'Please update the game and try again.' };
       if (!this.d) {
         if (!m.create) return { error: 'There is no room with that code.' };
-        this.d = { code, base: int(m.base, 1, 1000, 10), ante: Math.round(int(m.ante, 5, 5000, 50) / 5) * 5, host: 0, seats: [null, null, null], S: null, ready: [], readyAt: 0, movedAt: now, auto: null, dealt: 0 };
+        this.d = { code, base: int(m.base, 1, 1000, 10), ante: Math.round(int(m.ante, 5, 5000, 50) / 5) * 5, host: 0, seats: [null, null, null], S: null, ready: [], movedAt: now, auto: null, dealt: 0, ends: 0 };
       } else if (m.create) return { taken: true };
       const d = this.d;
       let i = d.seats.findIndex(s => s && s.token === token);
       if (i >= 0) { // the same person again
-        Object.assign(d.seats[i], { on: true, since: now });
-        if (d.auto === i) { d.auto = null; d.movedAt = now; }
+        Object.assign(d.seats[i], { on: true, since: now }); this.here(i);
       } else {
         i = d.seats.findIndex(s => !s);
         if (i < 0) i = d.seats.findIndex(s => s.kind === 'bot'); // a friend takes the computer's place, also during a match
@@ -614,6 +614,7 @@ const TongitsRoom = (E => {
       const d = this.d, s = d && d.seats[i]; if (!s || s.kind !== 'human' || !m) return;
       const fail = t => this.h.send(i, { t: 'err', m: t });
       if (m.t === 'leave') return this.leave(i);
+      if (m.t === 'here') { if (s.idle) { this.here(i); this.sync(); } return; }
       if (!d.S) { // waiting room
         const k = int(m.seat, 0, 2, -1);
         if (m.t === 'bot' || m.t === 'nobot' || m.t === 'start') {
@@ -633,11 +634,11 @@ const TongitsRoom = (E => {
         const a = this.cleanAction(m.a), err = a ? E.check(d.S, i, a) : 'That move is not possible.';
         if (err) return fail(err);
         if (d.auto === i) d.auto = null;
+        s.idle = false; s.missed = 0;
         return this.play(i, a);
       }
       if (m.t === 'next' && d.S.phase === 'over' && !d.ready.includes(i)) {
-        if (!d.ready.length) d.readyAt = this.h.now();
-        d.ready.push(i);
+        s.idle = false; s.missed = 0; d.ready.push(i);
         if (!this.checkReady()) this.sync();
       }
     }
@@ -655,13 +656,22 @@ const TongitsRoom = (E => {
       return null;
     }
 
+    // Someone who was away is back: they get a fresh turn, or the next round starts soon
+    here(i) {
+      const d = this.d, s = d.seats[i], now = this.h.now(), was = s.idle || d.auto === i;
+      s.idle = false; s.missed = 0; if (d.auto === i) d.auto = null;
+      if (!d.S || !was) return;
+      if (d.S.phase === 'over') d.ends = Math.max(d.ends, now + 3000);
+      else if (this.actors().includes(i)) { d.movedAt = now; d.ends = now + (d.S.phase === 'fight' ? FIGHT : TURN); }
+    }
+
     // ---------- the match ----------
     deal() {
       const d = this.d, S = d.S, add = startChips(d.base, d.ante), broke = [];
       S.players.forEach((P, i) => { if (P.chips < d.ante) { broke.push(i); while (P.chips < d.ante) P.chips += add; } });
       E.startRound(S, () => this.h.random());
       broke.forEach(i => S.log.push(`${S.players[i].name} ran out of chips: +${add} new practice chips.`));
-      d.ready = []; d.auto = null; d.movedAt = this.h.now(); d.dealt = 1;
+      d.ready = []; d.auto = null; d.movedAt = this.h.now(); d.dealt = 1; d.ends = d.movedAt + DEAL + TURN;
       this.sync({ start: true, broke, add });
     }
     play(i, a) {
@@ -669,12 +679,15 @@ const TongitsRoom = (E => {
       E.apply(d.S, i, a);
       d.movedAt = this.h.now(); d.dealt = 0;
       if (d.S.turn !== before || d.S.phase === 'over' || d.S.phase === 'fight') d.auto = null;
+      if (d.S.phase === 'over') d.ends = d.movedAt + (d.S.result.hit ? 2100 : 950) + NEXT;
+      else if (d.S.phase === 'fight') { if (a.type === 'callFight') d.ends = d.movedAt + FIGHT; }
+      else if (d.S.turn !== before) d.ends = d.movedAt + TURN;
       this.sync({ p: i, a });
     }
-    // The next round starts when everyone who is here has pressed the button
+    // The next round starts by itself when the time is up, or as soon as everyone who is here is ready
     checkReady() {
       const d = this.d; if (!d || !d.S || d.S.phase !== 'over' || !d.ready.length) return false;
-      const here = d.seats.map((s, i) => i).filter(i => d.seats[i].kind === 'human' && d.seats[i].on);
+      const here = d.seats.map((s, i) => i).filter(i => d.seats[i].kind === 'human' && d.seats[i].on && !d.seats[i].idle);
       if (!here.every(i => d.ready.includes(i))) return false;
       this.deal(); return true;
     }
@@ -690,17 +703,17 @@ const TongitsRoom = (E => {
         return { at: since + (d.S ? ROOM_KEEP : LOBBY_KEEP), run: () => { this.d = null; this.h.save(null); } };
       }
       if (!d.S) d.seats.forEach((s, i) => { if (s && s.kind === 'human' && !s.on) jobs.push({ at: s.since + LOBBY_KEEP, run: () => this.leave(i) }); });
-      else if (d.S.phase === 'over') { if (d.ready.length) jobs.push({ at: d.readyAt + NEXT, run: () => this.deal() }); }
+      else if (d.S.phase === 'over') { if (here.some(s => !s.idle)) jobs.push({ at: d.ends || 0, run: () => this.deal() }); } // nobody watching: wait
       else for (const i of this.actors()) {
         const s = d.seats[i], start = d.movedAt + (d.dealt ? DEAL : BOT);
         const auto = () => this.play(i, E.chooseAction(d.S, i, 'normal', () => this.h.random()));
         if (s.kind === 'bot') jobs.push({ at: start, run: auto });
-        else if (d.auto === i || !s.on) jobs.push({ at: d.auto === i ? start : Math.max(start, s.since + AWAY), run: () => { d.auto = i; auto(); } });
-        else jobs.push({ at: Math.min(d.movedAt + SLOW, Math.max(d.checked || 0, d.movedAt) + CHECK), run: () => {
-          d.checked = this.h.now();
-          if (!this.h.alive(i)) { s.on = false; s.since = this.h.now() - AWAY; this.sync(); } // the phone vanished without saying goodbye
-          else if (this.h.now() >= d.movedAt + SLOW) { d.auto = i; auto(); }
-          else this.plan();
+        else if (d.auto === i || s.idle) jobs.push({ at: start, run: () => { d.auto = i; auto(); } });
+        else if (!s.on) jobs.push({ at: Math.max(start, Math.min(s.since + AWAY, d.ends || 0)), run: () => { d.auto = i; auto(); } });
+        else jobs.push({ at: (d.ends || d.movedAt + TURN) + GRACE, run: () => { // time is up
+          if (!this.h.alive(i)) { s.on = false; s.since = this.h.now() - AWAY; } // the phone vanished without saying goodbye
+          else { s.missed = (s.missed || 0) + 1; s.idle = s.missed >= MISSED; }
+          d.auto = i; auto();
         } });
       }
       return jobs.sort((a, b) => a.at - b.at)[0] || null;
@@ -727,7 +740,7 @@ const TongitsRoom = (E => {
     }
     roomFor(v) {
       const d = this.d, at = i => (i - v + 3) % 3;
-      return { code: d.code, base: d.base, ante: d.ante, host: at(d.host), boss: this.isHost(v), playing: !!d.S, ready: d.ready.map(at), seats: [0, 1, 2].map(k => { const i = (v + k) % 3, s = d.seats[i]; return s && { kind: s.kind, name: s.name, on: s.on, seat: i }; }).map((s, k) => s || { kind: null, seat: (v + k) % 3 }) };
+      return { code: d.code, base: d.base, ante: d.ante, host: at(d.host), boss: this.isHost(v), playing: !!d.S, ready: d.ready.map(at), idle: !!d.seats[v].idle, clock: d.S ? { left: Math.max(0, d.ends - this.h.now()), total: d.S.phase === 'over' ? NEXT : d.S.phase === 'fight' ? FIGHT : TURN } : null, seats: [0, 1, 2].map(k => { const i = (v + k) % 3, s = d.seats[i]; return s && { kind: s.kind, name: s.name, on: s.on && !s.idle, seat: i }; }).map((s, k) => s || { kind: null, seat: (v + k) % 3 }) };
     }
     sync(ev, only) {
       const d = this.d; if (!d) return;
@@ -797,7 +810,7 @@ const worker = {
   async fetch(req, env) {
     const m = new URL(req.url).pathname.match(/^\/room\/([A-Z0-9]{5})$/);
     if (m && TongitsRoom.CODE.test(m[1]) && req.headers.get('Upgrade') === 'websocket') return env.TABLES.get(env.TABLES.idFromName(m[1])).fetch(req);
-    return new Response('The Tong-its server is running (v2.0).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('The Tong-its server is running (v2.1).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
 export { TongitsTable };
