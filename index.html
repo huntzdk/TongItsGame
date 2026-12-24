@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" media="(max-width:640px)" content="#04363f">
 <meta name="theme-color" content="#2a2466">
 <meta name="description" content="A three-player Tong-its card game against two computer opponents. Practice chips only.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -64,6 +65,13 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
 </style>
 <div class="app">
 <header class="top">
+<div class="tb ph">
+  <button id="nMenu" aria-label="Menu"><svg width="24" height="20" viewBox="0 0 24 20" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M2 3h20M2 10h20M2 17h20"/></svg></button>
+  <svg class="lg" viewBox="0 0 112 44" role="img" aria-label="Tong-its"><text x="55" y="28" text-anchor="middle" textLength="104" lengthAdjust="spacingAndGlyphs" transform="rotate(-3 56 22)" font-family="'Baloo 2',Nunito,sans-serif" font-weight="800" font-size="31" font-style="italic" fill="#fff">Tong-its</text><path d="M20 38C46 31 74 31 100 34 76 34 50 36 24 42c-5 1-8-3-4-4z" fill="#ffd23f"/></svg>
+  <button class="wal" data-soon="Coins" aria-label="Your coins"><span class="chip"></span><span id="nCoins">0</span><svg class="plus" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#2fb344"/><path d="M10 5.5v9M5.5 10h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <button class="wal" data-soon="Diamonds" aria-label="Diamonds"><svg class="gem" viewBox="0 0 24 21" aria-hidden="true"><path d="M5 0h14l5 7-12 14L0 7z" fill="#2f9bf5"/><path d="M5 0 0 7h7zM19 0l5 7h-7z" fill="#7cc8ff"/><path d="M5 0h14l-2 7H7z" fill="#b5e2ff"/><path d="M7 7h10l-5 14z" fill="#4fb2ff"/></svg>0<svg class="plus" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#2fb344"/><path d="M10 5.5v9M5.5 10h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <button class="gift new" id="nGift" data-soon="Gifts" aria-label="Gifts"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 9C10 9 6 8 6.500 5S12 3 14 9c2-6 7-7 7.500-4S18 9 14 9z" fill="none" stroke="#ffd23f" stroke-width="2.4"/><rect x="4" y="13" width="20" height="13" rx="2" fill="#ffc21f"/><rect x="2.500" y="8.500" width="23" height="6" rx="1.500" fill="#ffd95a"/><path d="M12 8.500h4V26h-4z" fill="#f08a12"/></svg></button>
+</div>
 <div class="lt">
   <div class="logo">
     <svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#1b1f4f" stroke-width="1.5"><rect x="6" y="10" width="20" height="28" rx="3" fill="#fff" transform="rotate(-18 16 24)"/><rect x="14" y="8" width="20" height="28" rx="3" fill="#fff"/><rect x="22" y="10" width="20" height="28" rx="3" fill="#fff" transform="rotate(18 32 24)"/></g><text x="24" y="27" font-size="11" text-anchor="middle" font-weight="800" fill="#e23a4c" font-family="Nunito">A♥</text></svg>
@@ -121,7 +129,7 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
     <div class="seat" id="seat2"></div>
     <div class="center">
       <div class="pile"><button class="stack" id="stock" aria-label="Draw from the stock"></button><span class="plabel">Stock <b id="stockN">15</b></span></div>
-      <div class="pile"><button class="dpile" id="dpile" aria-label="Discard pile"></button><span class="plabel" id="dlabel">Discard</span></div>
+      <div class="pile"><button class="dpile" id="dpile" aria-label="Discard pile"></button><span class="plabel" id="dlabel">Discard</span><svg class="pk ph" viewBox="0 0 34 40" aria-hidden="true"><path d="M1 13 15 1v7c12 1 18 12 13 30-1 2-3 2-4 0C26 25 23 19 15 19v7z" fill="#ffd23f" stroke="#f0a512" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
     </div>
     <div class="mine" id="mine"></div>
     <div class="handwrap"><div class="tray" id="tray" role="group" aria-label="Your secret groups"></div><div class="hand" id="hand" role="group" aria-label="Your hand"></div></div>
@@ -233,11 +241,11 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
 <div class="bar">
   <div class="status" id="status" aria-live="polite"></div>
   <nav class="actions" aria-label="Actions">
-    <button class="act" id="aDraw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3.5h9a2 2 0 0 1 2 2V18"/></svg><span>Draw</span></button>
+    <button class="act" id="aDraw"><svg class="pc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3.5h9a2 2 0 0 1 2 2V18"/></svg><svg class="ph" viewBox="0 0 26 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" transform="rotate(-12 8 12)"/><rect x="11" y="4" width="11" height="16" rx="2" transform="rotate(12 17 12)" fill="#1f6fe0"/></svg><span>Draw</span></button>
     <button class="act" id="aGroup"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg><span>Group</span></button>
-    <button class="act" id="aMeld"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="7" width="8" height="12" rx="1.5" transform="rotate(-10 6 13)"/><rect x="8" y="5" width="8" height="12" rx="1.5"/><rect x="14" y="7" width="8" height="12" rx="1.5" transform="rotate(10 18 13)"/></svg><span>Meld</span></button>
+    <button class="act" id="aMeld"><svg class="pc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="7" width="8" height="12" rx="1.5" transform="rotate(-10 6 13)"/><rect x="8" y="5" width="8" height="12" rx="1.5"/><rect x="14" y="7" width="8" height="12" rx="1.5" transform="rotate(10 18 13)"/></svg><svg class="ph" viewBox="0 0 26 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" transform="rotate(-12 8 12)"/><rect x="11" y="4" width="11" height="16" rx="2" transform="rotate(12 17 12)" fill="#239f3f"/></svg><span>Meld</span></button>
     <button class="act" id="aDiscard"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Discard</span></button>
-    <button class="act" id="aFight"><svg viewBox="0 0 24 24" fill="#4a2600"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span>Fight</span></button>
+    <button class="act" id="aFight"><svg class="pc" viewBox="0 0 24 24" fill="#4a2600"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><svg class="bol ph" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><svg class="tro ph" viewBox="0 0 24 24" fill="#fff"><path d="M7 3h10v2h4c0 5-2 7-5 7.500-.8 1.300-1.800 2-3 2.300V18h3v3H8v-3h3v-3.200c-1.200-.3-2.200-1-3-2.300C5 12 3 10 3 5h4zm0 4H5c.2 1.700.9 2.700 2.200 3.100zm10 0-.2 3.100C18.100 9.700 18.800 8.700 19 7z"/></svg><span>Fight</span></button>
   </nav>
   <div class="tools">
     <button class="tool" id="tSort" title="Tip: drag cards to arrange them yourself">Sort: groups</button>
@@ -325,6 +333,67 @@ body{background:linear-gradient(#2a2466 50px,#12163a 62%) no-repeat,#12163a}
 .center{--cw:44px}.plabel{font-size:13px;line-height:18px;padding:0 10px}.av{width:38px;height:38px}.count{min-width:28px;height:28px}
 .act{min-height:46px;line-height:1.1}.act svg{width:20px;height:20px}
 }
+</style>
+<style>
+/* phones: the teal look (v1.11). Cards keep the original design. Everything here is phone only; .ph shows on phones, .pc on PC */
+.tb,.pk{display:none}
+@media(max-width:640px){
+:root{--bg:#043039;--bg2:#0a5a63;--panel:#07424b;--line:#1d6f78;--dim:#a9d3d6;--felt:#0a6068;--gold:#ffd23f;--blue:#1f6fe0;--green:#1f9a3f;--red:#e02a37}
+body{background:#043039;font-family:Nunito,system-ui,sans-serif}
+.top{display:block!important;background:#04363f;padding:calc(6px + env(safe-area-inset-top)) 8px 4px}
+.top .lt,.top .rt{display:none!important}
+.tb{display:grid;grid-template-columns:36px auto minmax(0,1fr) auto 38px;align-items:center;gap:6px;height:44px}
+.tb button{border:0;background:none;padding:0;color:#fff;display:grid;place-items:center;height:44px}
+.tb .lg{width:92px;height:36px;display:block}
+.tb .wal{display:flex;align-items:center;gap:5px;height:28px;padding:0 3px 0 4px;border-radius:99px;background:#032a32;box-shadow:0 0 0 1px #14626c;font-weight:800;font-size:13px;white-space:nowrap;justify-self:end}
+.tb .wal .chip{width:19px;height:19px}.tb .wal .plus{width:18px;height:18px}
+.tb .gem{width:20px;height:18px}
+.tb .gift{position:relative;width:38px;height:38px;border-radius:50%;background:#032a32;box-shadow:0 0 0 1px #14626c}
+.tb .gift svg{width:25px;height:25px}.tb .gift.new::after{content:"";position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:#ff3b47}
+.chip{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23e79a0c'/%3E%3Ccircle cx='12' cy='12' r='9.6' fill='%23ffc928'/%3E%3Cpath d='M12 5.600l1.900 4 4.400.5-3.300 3 .9 4.300-3.900-2.200-3.900 2.200.9-4.300-3.300-3 4.400-.5z' fill='%23fff0a8'/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none}
+.pot{display:flex!important;width:max-content;margin:2px auto 0;min-height:34px;padding:0 14px;gap:10px;background:#032a32;border:2px solid var(--gold);position:relative;z-index:2}
+.pot::before{content:"";width:32px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cg stroke='%23c97f06' stroke-width='1.200'%3E%3Cg fill='%23f0a512'%3E%3Cellipse cx='11' cy='24' rx='10' ry='5'/%3E%3Cellipse cx='29' cy='24' rx='10' ry='5'/%3E%3Cellipse cx='20' cy='13' rx='10' ry='5'/%3E%3C/g%3E%3Cg fill='%23ffd23f'%3E%3Cellipse cx='11' cy='20.500' rx='10' ry='5'/%3E%3Cellipse cx='29' cy='20.500' rx='10' ry='5'/%3E%3Cellipse cx='20' cy='9' rx='10' ry='5'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23fff0a8'%3E%3Cellipse cx='11' cy='20' rx='5.500' ry='2.200'/%3E%3Cellipse cx='29' cy='20' rx='5.500' ry='2.200'/%3E%3Cellipse cx='20' cy='8.500' rx='5.500' ry='2.200'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.pot .pl{gap:12px}.pot h2{font:800 17px/1 Nunito,sans-serif;color:#fff}.pot strong{font:800 19px/1 Nunito,sans-serif;color:var(--gold)}.pot strong .chip{display:none}
+.pot .hitter{width:24px;height:24px;background:#032a32;border:1.5px solid #ffa51f}.pot .hitter svg{width:17px;height:17px}
+/* table: no wooden frame, curved top and bottom */
+.table{margin:0 -8px!important;padding:26px 14px 8px;border-radius:0 0 50% 50%/0 0 22px 22px;background:linear-gradient(#0b656c,#07525a 55%,#0a6068);box-shadow:0 3px 0 #0f7a80}
+.table::before{inset:0 0 auto;height:18px;background:#04363f;border-radius:0 0 50% 50%/0 0 100% 100%}
+.who{background:#032f38;border-color:#12616b;padding-right:8px}.who b{font:800 15px/1.15 Nunito,sans-serif}.who small{color:var(--gold)}
+.av{border-color:#a78bfa}.av svg{transform:none}.on .av{border-color:var(--gold)}
+.count{background:none;border-width:2px}
+.plabel,.dw{background:#032f38cc}
+.melds .none{color:#b9d9db}
+.meld,.sg{background:none}.meld{padding:0;border:0}.meld.target{border-radius:8px}
+.sg{background:#07474f}.sg .lk{background:#032f38}
+.pk{position:absolute;left:calc(100% + 10px);top:26%;width:32px;height:38px;filter:drop-shadow(0 0 5px #ffd23f99)}
+.pile{position:relative}.pile:has(.dpile.can) .pk{display:block}
+/* buttons */
+.bar{background:#043039}.status b{color:var(--gold)}
+.act,.act:disabled{border-radius:14px;font-family:Nunito,sans-serif;color:#fff!important;text-shadow:0 1px 2px #0006!important;box-shadow:inset 0 0 0 1.5px #ffffff3d,0 2px 5px #0006;gap:2px}
+.act:disabled{filter:saturate(.55) brightness(.62)}
+#aDraw{background:linear-gradient(#2c86f3,#0d52c4)}#aGroup{background:linear-gradient(#9440e4,#5d239f)}#aMeld{background:linear-gradient(#32b44a,#138333)}#aDiscard{background:linear-gradient(#fb4650,#cf1f2c)}#aFight{background:linear-gradient(#ffa61f,#ef7a05)}
+#aFight .tro{display:none}#aFight.go .tro{display:block}#aFight.go .bol{display:none}
+.tool{display:flex;align-items:center;gap:7px;background:#27475a;border:1.5px solid #5c7b8a;font-weight:700}
+.tool::before{content:"";width:17px;height:17px;flex:none;background:center/contain no-repeat}
+#tSort::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 21V3M2.500 7.500 7 3l4.500 4.500M17 3v18M12.500 16.500 17 21l4.500-4.500'/%3E%3C/svg%3E")}
+#tSmart::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffd23f'%3E%3Cpath d='M14 3c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9zM5 2c.4 2.300 1.200 3.100 3.500 3.500C6.200 5.900 5.400 6.700 5 9 4.600 6.700 3.800 5.900 1.500 5.500 3.800 5.100 4.600 4.300 5 2z'/%3E%3C/svg%3E")}
+#tClear::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.500-5.800M20.500 2v5h-5'/%3E%3C/svg%3E")}
+.status .tool::before{display:none}.status .tool{display:inline-flex}
+#tSmart[aria-pressed=true]{background:#0f6f78;border-color:var(--gold)}
+.side{background:#043039}.tabs button{background:#073d46}.tabs button[aria-expanded=true]{background:#0d5f69}.side .box{background:#073d46;border-color:var(--line)}
+}
+@media(max-width:640px) and (max-height:720px){.tb{height:38px}.pot{min-height:28px}.table{padding-top:20px}}
+@media(max-width:640px){
+.table{padding:22px 12px 14px;gap:4px 8px;align-items:start;border-radius:0 0 50% 50%/0 0 14px 14px}
+.center{--cw:52px;align-self:center}
+.mine{flex-wrap:nowrap;align-items:flex-start}.mebox{flex:none}.mine .melds{flex:1;gap:4px;min-height:52px;align-content:center}
+.hand{padding-top:18px;min-height:calc(var(--cw)*1.4 + 22px)}
+.sheet{background:linear-gradient(#0a4a54,#06343d);border-color:#1d7a84}.rp{background:#032a32}.btn{font-family:Nunito,sans-serif;font-size:17px;border-radius:14px}.btn.alt{background:#27475a}
+.sheet select,.sheet input{background:#073d46!important;border-color:var(--line)!important}.set .tool{display:inline-flex;justify-content:center}.set .tool::before{display:none}
+}
+@media(max-width:640px) and (max-height:720px){.table{padding-top:18px}.center{--cw:44px}.top{padding-top:calc(2px + env(safe-area-inset-top))}.pot{margin-top:0}.act{min-height:44px}.tool{min-height:36px}.tabs button{min-height:32px}}
+@media(max-width:640px) and (max-height:600px){.tb{height:34px}.pot{min-height:24px}.pot::before{height:18px}.table{padding-top:14px;gap:2px 8px}.center{--cw:36px}.av{width:34px;height:34px}.mine .melds{min-height:42px}.hand{padding-top:16px;min-height:calc(var(--cw)*1.4 + 20px)}}
+@media(max-width:385px){.tb{gap:4px}.tb .lg{width:78px}}
 </style>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast" role="alert"></div>
@@ -894,7 +963,16 @@ const AV = [
   { skin: '#e0a57c', hair: '#3a2416', shirt: '#1fae55', cap: '#e23a4c', bg: '#ffd36b' },
   { skin: '#f6cba9', hair: '#5a2e1a', shirt: '#b04fd8', cap: null, bg: '#ff9fb7' }
 ];
+// Phones have their own faces, PC keeps the first ones
+function avatarPhone(i) {
+  const A = [['#8ecbff','#1f6fe0','#f8c9a2','#17242e'],['#ffdf6e','#1f9a3f','#f3b98c','#e5262f'],['#f9a8dc','#b44fd0','#ffd9bd','#201a26']][i % 3], [bg, shirt, skin, top] = A, K = '#33211c';
+  const neck = `<path d="M8 66c1-13 11-17 24-17s23 4 24 17z" fill="${shirt}"/><path d="M26 42h12v8c-2 4-10 4-12 0z" fill="${skin}"/><path d="M26 45c4 3 8 3 12 0v3c-4 2-8 2-12 0z" fill="#0002"/>`;
+  const face = `<circle cx="17.500" cy="34" r="3.500" fill="${skin}"/><circle cx="46.500" cy="34" r="3.500" fill="${skin}"/><path d="M18 27c0-9 28-9 28 0v7c0 9-7 13-14 13s-14-4-14-13z" fill="${skin}"/><circle cx="26" cy="34" r="1.900" fill="${K}"/><circle cx="38" cy="34" r="1.900" fill="${K}"/><path d="M27.500 40.500c2.500 2.600 6.500 2.600 9 0" fill="none" stroke="${K}" stroke-width="1.700" stroke-linecap="round"/><circle cx="22.500" cy="38.500" r="2.500" fill="#ff7f7f" opacity=".4"/><circle cx="41.500" cy="38.500" r="2.500" fill="#ff7f7f" opacity=".4"/>`;
+  if (i % 3 === 2) return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${bg}"/><path d="M32 9c-15 0-20 11-20 23 0 9-1 14-3 18 6 4 40 4 46 0-2-4-3-9-3-18C52 20 47 9 32 9z" fill="${top}"/>${neck}${face}<path d="M17 33c0-14 6-19 15-19s15 5 15 19c-2-5-4-8-7-10-7 1-10-1-12-3-2 6-7 7-11 13z" fill="${top}"/></svg>`;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${bg}"/>${neck}${face}<path d="M17 32c0-3 1-6 2-8h26c1 2 2 5 2 8l-3-5H20z" fill="${K}"/><path d="M15 26C15 14 22 9 32 9s17 5 17 17z" fill="${top}"/><path d="M13 25c10-3 34-3 45 1 1 3-1 4-3 4-12-2-28-2-40 0-3 0-3-4-2-5z" fill="${top}"/><path d="M15 25.500c10-2.500 24-2.500 34 0" stroke="#fff3" stroke-width="1.500" fill="none"/></svg>`;
+}
 function avatar(i) {
+  if (isPhone()) return avatarPhone(i);
   const a = AV[i % 3];
   const hair = a.cap
     ? `<path d="M14 30c0-12 8-19 18-19s18 7 18 19z" fill="${a.cap}"/><path d="M40 27h16c2 0 2 4 0 4H40z" fill="${a.cap}"/>`
@@ -1116,7 +1194,8 @@ function renderTop() {
   $('stake').textContent = fmt(S.rules.base);
   const k = S.streak;
   const note = k.p === null ? 'Win 2 in a row' : k.p === ME ? 'Win again for hits!' : `${esc(S.players[k.p].name)} is 1 win from hits`;
-  $('pot').innerHTML = `<div class="pl"><h2>Hits pot</h2><strong><span class="chip"></span>${S.pot.toLocaleString()}</strong></div><small>${k.p === null ? '' : FLAME}<span class="nt">${note}</span></small>`;
+  $('nCoins').textContent = S.players[ME].chips.toLocaleString(); $('nGift').classList.toggle('new', !settings.gift);
+  $('pot').innerHTML = `<div class="pl"><h2><span class="pc">Hits pot</span><span class="ph">Hit Pot</span></h2><strong><span class="chip"></span>${S.pot.toLocaleString()}</strong></div><small>${k.p === null ? '' : FLAME}<span class="nt">${note}</span></small>`;
 }
 
 function render() {
@@ -1284,6 +1363,20 @@ function renderSide() {
   tabsHeight();
 }
 
+// Phones: one short line. The buttons and the glow show the rest
+function shortStatus() {
+  if (S.turn !== ME) return `<b>${esc(S.players[S.turn].name)}</b> is playing…`;
+  const s = selArr();
+  if (S.phase === 'start') {
+    if (s.length > 1 && !E.check(S, ME, { type: 'take', cards: s })) return '<b>Tap the discard</b> to pick it up';
+    return E.takeOptions(S, ME).length ? '<b>Your turn:</b> draw or pick up' : '<b>Your turn:</b> draw a card';
+  }
+  if (canTongits()) return '<b>Tong-its!</b> Press it to win';
+  if (s.length === 1) return E.layoffTargets(S, s[0]).length ? '<b>Sapaw:</b> tap the glowing meld' : `Discard ${E.label(s[0])}?`;
+  if (selectedGroup() >= 0) return '<b>Meld</b> it or keep it secret';
+  if (s.length >= 3) return E.isMeld(s) ? '<b>Group</b> or <b>Meld</b>?' : 'Not a group';
+  return '<b>Your turn:</b> discard a card';
+}
 function statusText() {
   const P = S.players[ME];
   if (S.phase === 'over') return 'Round over. <button class="tool" data-over="next">Next round</button> <button class="tool" data-over="results">Results</button>'; // part of every redraw, so the way on can't disappear
@@ -1291,6 +1384,7 @@ function statusText() {
     const c = S.players[S.fight.caller].name;
     return S.fight.pending[0] === ME ? `<b>${esc(c)}</b> called a fight. Fight or fold?` : `<b>${esc(c)}</b> called a fight. Waiting for answers…`;
   }
+  if (isPhone()) return shortStatus();
   if (S.turn !== ME && selectedGroup() >= 0) return 'Secret group selected. On your turn, draw a card, then press <b>Meld</b> to lay it down.';
   if (S.turn !== ME) return `<b>${esc(S.players[S.turn].name)}</b> is playing…`;
   const s = selArr();
@@ -1314,9 +1408,8 @@ function statusText() {
     return targets.length ? `<b>Sapaw:</b> ${E.label(s[0])} can’t be discarded. Tap the glowing meld to lay it off.` : `Discard ${E.label(s[0])}, or select more cards to make a meld.`;
   }
   if (E.bonusType(s)) return `<b>Bonus group!</b> Keep it in your hand: you don’t need to meld, and if you win each loser pays you <b>${fmt(S.rules.ante)}</b>.`;
-  if (s.length >= 3 && isPhone() && E.isMeld(s)) return E.hasHouse(S, ME) ? 'That is a group. <b>Group</b> locks it as secret, <b>Meld</b> lays it down.' : 'That is a group. <b>Meld</b> it as your house, or <b>Group</b> it to lock it.';
   if (s.length >= 3) return E.isMeld(s) ? (E.hasHouse(S, ME) ? 'That is a group. <b>Group</b> keeps it secret, <b>Meld</b> lays it down.' : 'That is a group. <b>Meld</b> it as your house, or <b>Group</b> it to set it aside.') : 'Not a meld. Use 3–4 of a kind, or 3+ in a row of one suit.';
-  return S.firstTurn && S.dealer === ME && P.hand.length === 13 ? '<b>You deal and start with 13 cards.</b> Lay down any melds, then discard one card.' : isPhone() && E.bestPartition(P.hand).melds.length ? '<b>Hold</b> a colored card to select its group, or <b>discard</b> one card to end your turn.' : 'Lay down melds or lay off cards, then <b>discard</b> one card to end your turn.';
+  return S.firstTurn && S.dealer === ME && P.hand.length === 13 ? '<b>You deal and start with 13 cards.</b> Lay down any melds, then discard one card.' : 'Lay down melds or lay off cards, then <b>discard</b> one card to end your turn.';
 }
 
 // ---------- card movement ----------
@@ -1564,7 +1657,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v1.10</span></label>
+  <label>Version <span class="mono">v1.11</span></label>
   <label>Shuffle seed <span class="mono">${S.seed}·r${S.round}</span></label>
   </div>
   <h3>Self-test</h3><p>Plays computer-only matches and checks that every move was legal and no cards or chips went missing.</p>
@@ -1650,6 +1743,8 @@ $('aMeld').onclick = () => act(ME, { type: 'meld', cards: selArr() });
 $('aDiscard').onclick = () => { const s = selArr(); if (s.length === 1) act(ME, { type: 'discard', card: s[0] }); };
 $('aFight').onclick = () => canTongits() ? act(ME, { type: 'tongits' }) : confirmFight();
 $('tSort').onclick = () => { settings.sort = { groups: 'suit', suit: 'rank', rank: 'groups', custom: 'groups', auto: 'groups' }[settings.sort]; saveLocal(); render(); };
+$('nMenu').onclick = () => $('bSettings').click();
+document.querySelectorAll('[data-soon]').forEach(b => { b.onclick = () => { if (b.id === 'nGift') { b.classList.remove('new'); settings.gift = 1; saveLocal(); } toast(b.dataset.soon + ': coming soon'); }; });
 $('tClear').onclick = () => { sel.clear(); hint.clear(); render(); };
 $('tHint').onclick = () => {
   if (!myTurn()) return;
