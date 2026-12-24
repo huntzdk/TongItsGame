@@ -400,7 +400,7 @@ body{background:#043039;font-family:Nunito,system-ui,sans-serif}
 </style>
 <style>
 /* splash page and waiting room */
-#home{position:fixed;inset:0;z-index:17;overflow:auto;background:linear-gradient(#0b656c,#07525a 45%,#043039);color:#fff;font-family:Nunito,system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}#home[hidden]{display:none}
+#home{position:fixed;inset:0;z-index:17;overflow:auto;background:#0b656c linear-gradient(#0b656c,#07525a 45%,#043039);color:#fff;font-family:Nunito,system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}#home[hidden]{display:none}
 .hp{min-height:100%;max-width:400px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
 .hp h2{font:800 28px/1.15 Nunito,sans-serif}.hp p{margin:0}.hs{color:#a9d3d6;font-size:15px}.hn{color:#ffd23f;font-weight:700}.hn:empty{display:none}.hw{font-weight:700;padding:14px 0}
 .hl0 .lg{width:min(270px,76vw);height:auto;display:block;margin:0 auto}.fan{display:flex;justify-content:center;--cw:76px;margin:14px 0 6px}.fan .card{margin:0 -12px}.fan .card:nth-child(1){transform:rotate(-14deg) translateY(8px)}.fan .card:nth-child(2){z-index:1}.fan .card:nth-child(3){transform:rotate(14deg) translateY(8px);z-index:2}
@@ -1848,7 +1848,7 @@ let lastFit = [0, 0];
 const ro = new ResizeObserver(() => S && fitHand(...lastFit)); ro.observe($('hand'));
 
 // ---------- online play: splash page, waiting room and the connection to the room ----------
-const NETURL = window.TONGITS_SERVER || ''; // from the SERVER file; empty means no online play in this build
+const NETURL = window.TONGITS_SERVER || 'https://tong-its.hydardk.workers.dev'; // from the SERVER file; empty means no online play in this build
 const netReady = () => !!(NETURL || window.TONGITS_LOOP);
 const net = { on: false, ws: null, room: null, code: '', token: '', create: null, tries: 0, live: false, wait: 0, pong: 0, retry: 0, hidden: 0 };
 let solo = null; // the match against the computer, kept while playing online
