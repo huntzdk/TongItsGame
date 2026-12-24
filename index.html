@@ -398,6 +398,26 @@ body{background:#043039;font-family:Nunito,system-ui,sans-serif}
 @media(max-width:640px) and (max-height:600px){.tb{height:34px}.pot{min-height:24px}.pot::before{height:18px}.table{padding-top:14px;gap:2px 8px}.center{--cw:36px}.av{width:34px;height:34px}.mine .melds{min-height:42px}.hand{padding-top:16px;min-height:calc(var(--cw)*1.4 + 20px)}}
 @media(max-width:385px){.tb{gap:4px}.tb .lg{width:78px}}
 </style>
+<style>
+/* splash page and waiting room */
+#home{position:fixed;inset:0;z-index:17;overflow:auto;background:linear-gradient(#0b656c,#07525a 45%,#043039);color:#fff;font-family:Nunito,system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}#home[hidden]{display:none}
+.hp{min-height:100%;max-width:400px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+.hp h2{font:800 28px/1.15 Nunito,sans-serif}.hp p{margin:0}.hs{color:#a9d3d6;font-size:15px}.hn{color:#ffd23f;font-weight:700}.hn:empty{display:none}.hw{font-weight:700;padding:14px 0}
+.hl0 .lg{width:min(270px,76vw);height:auto;display:block;margin:0 auto}.fan{display:flex;justify-content:center;--cw:76px;margin:14px 0 6px}.fan .card{margin:0 -12px}.fan .card:nth-child(1){transform:rotate(-14deg) translateY(8px)}.fan .card:nth-child(2){z-index:1}.fan .card:nth-child(3){transform:rotate(14deg) translateY(8px);z-index:2}
+.hb{display:grid;gap:10px}.h2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hor{font-weight:800;font-size:15px;color:#ffd23f;margin-top:8px}
+#home .act{flex-direction:row;min-height:54px;border-radius:14px;font:800 17px/1.2 Nunito,sans-serif;color:#fff!important;text-shadow:0 1px 2px #0006;box-shadow:inset 0 0 0 1.5px #ffffff3d,0 2px 5px #0006;padding:0 12px}
+#home .act:disabled{filter:saturate(.4) brightness(.7)}
+.hblue{background:linear-gradient(#2c86f3,#0d52c4)}.hgreen{background:linear-gradient(#32b44a,#138333)}.hviolet{background:linear-gradient(#9440e4,#5d239f)}.hgold{background:linear-gradient(#ffa61f,#e06d00)}.hgrey{background:#27475a}
+.fl{display:grid;gap:5px;text-align:left;font-weight:700;font-size:15px;color:#a9d3d6}.fl input{width:100%;min-height:50px;border-radius:12px;border:1.5px solid #1d6f78;background:#032f38;color:#fff;font:700 18px Nunito,sans-serif;padding:0 14px;user-select:text;-webkit-user-select:text}.fl input:focus{outline:3px solid #ffd23f}.fl .code{text-transform:uppercase;letter-spacing:.3em;font-size:26px;text-align:center}.fl .code::placeholder{opacity:.35}
+.bigcode{font:800 46px/1 Nunito,sans-serif;letter-spacing:.16em;padding-left:.16em;color:#ffd23f;user-select:text;-webkit-user-select:text}
+.seats{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}.seats .who{background:#032f38;border:1px solid #12616b;border-radius:16px;padding:8px 10px;gap:12px}.seats .who>div:nth-child(2){flex:1}.seats b{display:block;font:800 17px/1.2 Nunito,sans-serif}.seats small{font-size:14px;color:#a9d3d6;font-weight:600;display:block}.seats .av{width:46px;height:46px}.av.empty{display:grid;place-items:center;border-style:dashed;background:none;font-weight:800;color:#a9d3d6}
+.seats .tool{color:#fff;min-height:44px;background:#27475a;border:1.5px solid #5c7b8a;border-radius:999px;font-size:14px}.seats .tool::before{display:none}
+#netbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(92px + env(safe-area-inset-top));z-index:16;background:#7a3b00;border:1px solid #ffa61f;color:#fff;border-radius:999px;padding:5px 16px;font-weight:700;font-size:14px;white-space:nowrap}#netbar[hidden]{display:none}
+.tag.off{background:#7a3b00;color:#fff}
+body.online .solo{display:none!important}body:not(.online) .onl{display:none!important}
+</style>
+<div id="home" hidden></div>
+<div id="netbar" role="status" hidden>Reconnecting…</div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast" role="alert"></div>
 
@@ -572,9 +592,10 @@ const TongitsEngine = (() => {
     };
   }
 
-  function startRound(st) {
+  // The online server passes its own random numbers, so nobody can work out the deck from a seed
+  function startRound(st, rnd) {
     st.round++;
-    const rnd = mulberry32(st.seed + st.round * 7919);
+    rnd = rnd || mulberry32(st.seed + st.round * 7919);
     const deck = shuffle(newDeck(), rnd);
     st.players.forEach(p => { p.hand = []; p.blocked = false; });
     st.melds = []; st.discard = []; st.fight = null; st.result = null; st.log = []; st.moves = 0;
@@ -1174,7 +1195,7 @@ function seatHTML(i) {
   const on = (S.phase === 'start' || S.phase === 'play') && S.turn === i || S.phase === 'fight' && S.fight.pending[0] === i;
   const n = P.hand.length, shown = Math.min(n, 4);
   const backs = Array.from({ length: shown }, () => backHTML(true)).join('');
-  const tag = on && i !== ME ? '<span class="tag">Thinking…</span>' : P.blocked ? '<span class="tag blk" title="Someone laid off on their meld">Fight blocked</span>' : '';
+  const tag = net.on && net.room.seats[i].kind === 'human' && !net.room.seats[i].on ? '<span class="tag off">Away</span>' : on && i !== ME ? '<span class="tag">Thinking…</span>' : P.blocked ? '<span class="tag blk" title="Someone laid off on their meld">Fight blocked</span>' : '';
   return `<div class="who ${on ? 'on' : ''}">${hitter(i)}<div class="av">${avatar(i)}</div><div><b>${esc(P.name)}${S.dealer === i ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${tag}
     <div class="backs" aria-label="${n} cards">${backs}<span class="count">${n}</span></div></div>
     <div class="melds">${meldsHTML(i)}</div>`;
@@ -1383,6 +1404,7 @@ function shortStatus() {
 }
 function statusText() {
   const P = S.players[ME];
+  if (S.phase === 'over' && net.on && net.room.ready.includes(0)) return `Waiting for ${esc(waitingFor().join(' and ') || 'the next round')}… <button class="tool" data-over="results">Results</button>`;
   if (S.phase === 'over') return 'Round over. <button class="tool" data-over="next">Next round</button> <button class="tool" data-over="results">Results</button>'; // part of every redraw, so the way on can't disappear
   if (S.phase === 'fight') {
     const c = S.players[S.fight.caller].name;
@@ -1490,8 +1512,14 @@ function dealFlights() {
 function act(p, a) {
   const err = E.check(S, p, a);
   if (err) { if (p === ME) { toast(err); SFX.bad(); } return false; }
+  if (net.on) return netAct(a);
   const from = flightStart(p, a);
   E.apply(S, p, a);
+  landed(p, a, from);
+  return true;
+}
+// After a move is on the table: sound, animation and what comes next
+function landed(p, a, from) {
   if (a.type === 'draw') SFX.draw();
   else if (a.type === 'discard') SFX.discard();
   else if (a.type === 'layoff') SFX.meld(1);
@@ -1507,7 +1535,6 @@ function act(p, a) {
     clearTimeout(resultTimer); resultTimer = setTimeout(() => { if (S.phase === 'over') showResult(); }, S.result.hit && settings.anim ? 2100 : 950);
   }
   else schedule();
-  return true;
 }
 
 function schedule() {
@@ -1516,9 +1543,11 @@ function schedule() {
   if (S.phase === 'fight') {
     const p = S.fight.pending[0];
     if (p === ME) { showFightAsk(); return; }
+    if (net.on) return; // the server plays for everyone else
     aiTimer = setTimeout(() => act(p, E.chooseAction(S, p, settings.level)), 900 / settings.speed);
     return;
   }
+  if (net.on && S.turn !== ME) return;
   if (S.turn !== ME) {
     const a = E.chooseAction(S, S.turn, settings.level);
     const d = (a.type === 'draw' ? 1000 : 950) / settings.speed;
@@ -1531,18 +1560,23 @@ function schedule() {
 }
 
 function newMatch() {
+  if (net.on) return;
   settings.stake = clampStake(settings.stake); settings.potIn = clampPot(settings.potIn);
   S = E.createMatch({ names: ['You', 'Cardo', 'Tess'], dealer: 0, chips: startChips(settings.stake, settings.potIn), rules: { base: settings.stake, ante: settings.potIn } });
   startRound();
 }
 let resultTimer = 0;
 function startRound() {
+  if (net.on) return netNext();
   clearTimeout(resultTimer);
   const broke = S.players.filter(P => P.chips < S.rules.ante), add = startChips(S.rules.base, S.rules.ante);
   broke.forEach(P => { while (P.chips < S.rules.ante) P.chips += add; });
   E.startRound(S);
   broke.forEach(P => S.log.push(`${P.name} ran out of chips: +${fmt(add)} new practice chips.`));
-  if (broke.length) toast(`New practice chips (+${fmt(add)}): ${broke.map(P => P.name).join(', ')}`);
+  roundStarted(broke.map(P => P.name), add);
+}
+function roundStarted(broke, add) {
+  if (broke.length) toast(`New practice chips (+${fmt(add)}): ${broke.join(', ')}`);
   sel.clear(); hint.clear(); secrets = []; dealAnim = true; lastTop = null;
   order = S.players[ME].hand.slice().sort((a, b) => a - b);
   closeDlg(); render();
@@ -1625,6 +1659,7 @@ function showRules() {
 }
 
 function showStakes() {
+  if (net.on) { toast('The stakes were set when the room was made.'); return; }
   const pre = [1, 5, 10, 50, 100, 500, 1000];
   openDlg(`<h2 id="dlgTitle">Stakes</h2>
   <h3><label for="kStake">Stake (1 to 1,000)</label></h3><p>What each loser pays for a normal round.</p>
@@ -1651,22 +1686,23 @@ function showStakes() {
 
 function showSettings() {
   openDlg(`<h2 id="dlgTitle">Settings</h2><div class="set">
-  <h3 class="ph">Game</h3>
-  <label>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
-  <label class="ph">Stake and hits pot <button class="tool" data-do="stakes">${fmt(S.rules.base)} / ${fmt(S.rules.ante)}</button></label>
-  <label>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
+  ${netReady() ? `<h3 class="onl">Room ${esc(net.code)}</h3><label class="onl">Stake and hit pot <span class="mono">${fmt(S.rules.base)} / ${fmt(S.rules.ante)}</span></label><label class="onl">Leave this room <button class="tool" data-do="leave">Leave</button></label><label class="ph solo">Main menu <button class="tool" data-do="home">Open</button></label>` : ''}
+  <h3 class="ph solo">Game</h3>
+  <label class="solo">Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
+  <label class="ph solo">Stake and hits pot <button class="tool" data-do="stakes">${fmt(S.rules.base)} / ${fmt(S.rules.ante)}</button></label>
+  <label class="solo">Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
   <h3 class="ph">Sound and look</h3>
   <label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label>
   <label>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v1.12</span></label>
-  <label>Shuffle seed <span class="mono">${S.seed}·r${S.round}</span></label>
+  <label>Version <span class="mono">v2.0</span></label>
+  <label class="solo">Shuffle seed <span class="mono">${S.seed}·r${S.round}</span></label>
   </div>
-  <h3>Self-test</h3><p>Plays computer-only matches and checks that every move was legal and no cards or chips went missing.</p>
+  <h3 class="solo">Self-test</h3><p class="solo">Plays computer-only matches and checks that every move was legal and no cards or chips went missing.</p>
   <div class="mono" id="testOut"></div>
-  <div class="row"><button class="btn alt" data-do="selftest">Run 300 matches</button><button class="btn alt" data-do="reset">New match (reset chips)</button><button class="btn" data-do="close">Done</button></div>`, 'settings');
+  <div class="row"><button class="btn alt solo" data-do="selftest">Run 300 matches</button><button class="btn alt solo" data-do="reset">New match (reset chips)</button><button class="btn" data-do="close">Done</button></div>`, 'settings');
   $('sLevel').value = settings.level; $('sSpeed').value = String(settings.speed); $('sSound').value = !settings.sound ? '0' : settings.soft ? 'soft' : '1';
   $('sLevel').onchange = e => { settings.level = e.target.value; $('level').value = settings.level; saveLocal(); };
   $('sAnim').value = settings.anim ? '1' : '0';
@@ -1796,6 +1832,8 @@ $('sheet').addEventListener('click', e => {
   if (k === 'fight' || k === 'fold') { closeDlg(); act(ME, { type: 'respond', choice: k }); }
   if (k === 'selftest') selfTest();
   if (k === 'reset') { newMatch(); }
+  if (k === 'home') { solo = { S, order, secrets }; showHome(); }
+  if (k === 'leave') netLeave();
 });
 $('dlg').addEventListener('click', e => { if (e.target.id === 'dlg' && dlgKind !== 'fight') { closeDlg(); if (S.phase === 'over') showReplayBar(); } });
 addEventListener('keydown', e => { if (e.key === 'Escape' && dlgKind && dlgKind !== 'fight') { closeDlg(); if (S.phase === 'over') showReplayBar(); } });
@@ -1808,6 +1846,187 @@ $('status').addEventListener('click', e => {
 const tabsRo = new ResizeObserver(tabsHeight); tabsRo.observe($('side'));
 let lastFit = [0, 0];
 const ro = new ResizeObserver(() => S && fitHand(...lastFit)); ro.observe($('hand'));
+
+// ---------- online play: splash page, waiting room and the connection to the room ----------
+const NETURL = window.TONGITS_SERVER || ''; // from the SERVER file; empty means no online play in this build
+const netReady = () => !!(NETURL || window.TONGITS_LOOP);
+const net = { on: false, ws: null, room: null, code: '', token: '', create: null, tries: 0, live: false, wait: 0, pong: 0, retry: 0, hidden: 0 };
+let solo = null; // the match against the computer, kept while playing online
+const soloMatch = () => (net.on || !S ? solo || {} : { S, order, secrets });
+const ROOMKEY = 'tongits-room';
+const lastRoom = () => { try { const r = JSON.parse(localStorage.getItem(ROOMKEY) || 'null'); return r && Date.now() - r.at < 864e5 ? r : null; } catch (e) { return null; } };
+const keepRoom = r => { try { r ? localStorage.setItem(ROOMKEY, JSON.stringify(r)) : localStorage.removeItem(ROOMKEY); } catch (e) {} };
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const randomText = (n, abc) => [...crypto.getRandomValues(new Uint32Array(n))].map(x => abc[x % abc.length]).join('');
+const linkCode = () => { const m = location.hash.match(/^#room=([A-HJ-NP-Z2-9]{5})$/i); return m ? m[1].toUpperCase() : ''; };
+const roomLink = () => (window.TONGITS_LOOP ? 'https://your-game-address/' : location.origin + location.pathname) + '#room=' + net.code;
+
+// ---------- splash page ----------
+const home = html => { $('home').innerHTML = `<div class="hp">${html}</div>`; $('home').hidden = false; clearTimeout(aiTimer); clearTimeout(resultTimer); clearTimeout(dealTimer); closeDlg(); };
+const homeLogo = () => `<div class="hl0">${document.querySelector('.tb .lg').outerHTML}<div class="fan">${[23, 50, 12].map(c => cardHTML(c)).join('')}</div></div>`;
+const field = (id, label, value, extra) => `<label class="fl">${label}<input id="${id}" value="${esc(value)}" autocomplete="off" autocorrect="off" spellcheck="false" ${extra}></label>`;
+const nameField = () => field('hName', 'Your name', settings.name || '', 'maxlength="12" placeholder="For example: Ana" enterkeyhint="done"');
+function showHome(note) {
+  const r = lastRoom(), has = solo && solo.S && solo.S.players;
+  home(`${homeLogo()}${note ? `<p class="hn">${esc(note)}</p>` : ''}<div class="hb">
+    ${r ? `<button class="act hgreen" data-h="back">Back to room ${esc(r.code)}</button>` : ''}
+    ${has ? '<button class="act hblue" data-h="continue">Continue</button>' : ''}
+    <button class="act ${has ? 'hgrey' : 'hblue'}" data-h="solo">${has ? 'New game vs computer' : 'Play vs computer'}</button>
+    <div class="hor">Play with friends</div>
+    <div class="h2"><button class="act hviolet" data-h="create">Create room</button><button class="act hgold" data-h="join">Join room</button></div></div>
+    <p class="hs">Practice chips only, no real money</p>`);
+}
+function showCreate() {
+  home(`<h2>Create a room</h2><p class="hs">You get a code and a link to send to your friends.</p>${nameField()}
+    <div class="h2">${field('hStake', 'Stake', settings.stake, 'type="number" inputmode="numeric" min="1" max="1000"')}${field('hPot', 'Hit Pot entry', settings.potIn, 'type="number" inputmode="numeric" min="5" max="5000" step="5"')}</div>
+    <p class="hn" id="hErr"></p><div class="hb"><button class="act hviolet" data-h="docreate">Create room</button><button class="act hgrey" data-h="home">Back</button></div>`);
+}
+function showJoin(code = '') {
+  home(`<h2>${code ? 'You’re invited!' : 'Join a room'}</h2><p class="hs">${code ? 'Type your name to sit at the table.' : 'Type the code your friend sent you.'}</p>${nameField()}
+    ${field('hCode', 'Room code', code, 'class="code" maxlength="5" autocapitalize="characters" placeholder="ABCDE" enterkeyhint="go"')}
+    <p class="hn" id="hErr"></p><div class="hb"><button class="act hgold" data-h="dojoin">Join room</button><button class="act hgrey" data-h="home">Back</button></div>`);
+  $(code || settings.name ? 'hCode' : 'hName').focus({ preventScroll: true });
+}
+function showLobby() {
+  const R = net.room, full = R.seats.every(s => s.kind), key = JSON.stringify(R);
+  if (net.shown === key && !$('home').hidden) return; net.shown = key;
+  const seat = (s, i) => `<li class="who">${s.kind ? `<div class="av">${avatar(i)}</div><div><b>${esc(s.name)}${i ? '' : ' (you)'}</b><small>${s.kind === 'bot' ? 'Computer' : !s.on ? 'Away' : i === R.host ? 'Made the room' : 'Ready'}</small></div>${s.kind === 'bot' && R.boss ? `<button class="tool" data-h="nobot" data-seat="${s.seat}">Remove</button>` : ''}`
+    : `<div class="av empty">?</div><div><b>Empty seat</b><small>Waiting for a friend</small></div>${R.boss ? `<button class="tool" data-h="bot" data-seat="${s.seat}">Add computer</button>` : ''}`}</li>`;
+  const boss = R.seats[R.host] && R.seats[R.host].name;
+  home(`<p class="hs">Room code</p><div class="bigcode" aria-label="Room code ${R.code.split('').join(' ')}">${R.code}</div>
+    <div class="hb"><button class="act hgreen" data-h="share">Send link to friends</button></div>
+    <ul class="seats">${R.seats.map(seat).join('')}</ul><p class="hs">Stake ${fmt(R.base)} · Hit Pot entry ${fmt(R.ante)}</p>
+    <div class="hb">${R.boss ? `<button class="act hblue" data-h="start" ${full ? '' : 'disabled'}>${full ? 'Start the game' : 'Three players needed'}</button>` : `<p class="hw">${full ? `Waiting for ${esc(boss)} to start…` : 'Waiting for more players…'}</p>`}<button class="act hgrey" data-h="leave">Leave room</button></div>`);
+}
+function readName() {
+  const n = $('hName').value.trim(); if (!n) { $('hErr').textContent = 'Please type your name.'; $('hName').focus(); return false; }
+  settings.name = n.slice(0, 12); saveLocal(); return true;
+}
+$('home').addEventListener('click', e => {
+  const b = e.target.closest('[data-h]'); if (!b) return; const k = b.dataset.h; SFX.click();
+  if (k === 'home') showHome();
+  if (k === 'continue') { $('home').hidden = true; start(solo); }
+  if (k === 'solo') { $('home').hidden = true; solo = null; start({}); }
+  if (k === 'create') showCreate();
+  if (k === 'join') showJoin();
+  if (k === 'docreate' && readName()) { settings.stake = clampStake($('hStake').value); settings.potIn = clampPot($('hPot').value); saveLocal(); netStart(randomText(5, ABC), { base: settings.stake, ante: settings.potIn }); }
+  if (k === 'dojoin' && readName()) { const c = $('hCode').value.trim().toUpperCase(); if (!/^[A-HJ-NP-Z2-9]{5}$/.test(c)) { $('hErr').textContent = 'The code has 5 letters or numbers, for example K7MPQ.'; $('hCode').focus(); return; } netStart(c); }
+  if (k === 'back') { const r = lastRoom(); r ? netStart(r.code, null, r.token) : showHome(); }
+  if (k === 'share') shareRoom();
+  if (k === 'bot' || k === 'nobot') netSend({ t: k, seat: +b.dataset.seat });
+  if (k === 'start') netSend({ t: 'start' });
+  if (k === 'leave') netLeave();
+});
+$('home').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'hCode') $('home').querySelector('[data-h=dojoin]').click(); });
+async function shareRoom() {
+  const url = roomLink(), text = `Play Tong-its with me! Room code: ${net.code}`;
+  if (navigator.share) { try { await navigator.share({ title: 'Tong-its', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text + '\n' + url); toast('Link copied. Paste it in a message.'); } catch (e) { toast('Tell your friends the code: ' + net.code); }
+}
+
+// ---------- the connection ----------
+function netStart(code, create = null, token) {
+  if (S && !net.on) solo = { S, order, secrets };
+  netStop();
+  const r = lastRoom();
+  document.body.classList.add('online');
+  Object.assign(net, { on: true, code, create, token: token || (r && r.code === code ? r.token : randomText(24, ABC)), tries: 0, live: false, room: null, wait: 0, shown: '' });
+  S = null; home('<p class="hw">Connecting…</p><div class="hb"><button class="act hgrey" data-h="leave">Cancel</button></div>');
+  netConnect();
+}
+function netStop() { clearTimeout(net.retry); const w = net.ws; net.ws = null; if (w) try { w.close(1000); } catch (e) {} $('netbar').hidden = true; }
+function netConnect() {
+  clearTimeout(net.retry);
+  const old = net.ws; net.ws = null; if (old) try { old.close(1000); } catch (e) {}
+  let ws; try { ws = window.TONGITS_LOOP ? window.TONGITS_LOOP(net.code) : new WebSocket(NETURL.replace(/^http/, 'ws').replace(/\/+$/, '') + '/room/' + net.code); } catch (e) { return netLost({ code: 0 }); }
+  net.ws = ws; net.pong = Date.now(); net.opened = Date.now();
+  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, name: settings.name, ...(net.create ? { create: true, ...net.create } : {}) })); };
+  ws.onmessage = e => {
+    if (ws !== net.ws) return; net.pong = Date.now();
+    if (e.data === 'pong') return;
+    const m = JSON.parse(e.data);
+    if (m.t === 'err') { net.wait = 0; toast(m.m); SFX.bad(); }
+    if (m.t === 'sync') { net.tries = 0; net.create = null; $('netbar').hidden = true; keepRoom({ code: net.code, token: net.token, at: Date.now() }); netSync(m); }
+  };
+  ws.onclose = e => { if (ws === net.ws) netLost(e); };
+}
+function netLost(e) {
+  net.ws = null; if (!net.on) return;
+  if (e.code === 4009) { net.code = randomText(5, ABC); return netConnect(); } // that code was in use: take another
+  if (e.code === 4004) return netEnd(e.reason);
+  if (e.code === 4001) return netEnd('This room is now open in another window.', true);
+  if (!net.room && net.tries >= 3) return netEnd('Can’t reach the game server. Check your internet and try again.', true);
+  $('netbar').hidden = !net.room;
+  net.retry = setTimeout(netConnect, document.hidden ? 5000 : Math.min(8000, 400 * 2 ** net.tries++));
+}
+function netEnd(note, keep) { netStop(); document.body.classList.remove('online'); Object.assign(net, { on: false, room: null, live: false }); if (!keep) keepRoom(null); S = null; sel.clear(); secrets = []; showHome(note); }
+function netLeave() { netSend({ t: 'leave' }, true); netEnd(''); }
+function netSend(m, quiet) {
+  if (net.ws && net.ws.readyState === 1) { net.ws.send(JSON.stringify(m)); return true; }
+  if (!quiet) toast('No connection. Trying again…'); return false;
+}
+function netAct(a) { // the server checks the move and sends the result to everyone
+  if (Date.now() - net.wait < 2500) return false;
+  if (!netSend({ t: 'act', a })) return false;
+  net.wait = Date.now(); return true;
+}
+function netNext() { netSend({ t: 'next' }); closeDlg(); }
+const waitingFor = () => net.room.seats.filter((s, i) => s.kind === 'human' && s.on && !net.room.ready.includes(i)).map(s => s.name);
+
+function netSync(m) {
+  const before = net.room, R = net.room = m.room, ev = m.ev; net.wait = 0;
+  if (before) R.seats.forEach((s, i) => { // tell people who came and went
+    const o = before.seats.find(x => x.seat === s.seat) || {}; if (!i) return;
+    if (s.kind === 'human' && o.name !== s.name) toast(`${s.name} joined`);
+    else if (o.kind === 'human' && s.kind !== 'human') toast(`${o.name} left${s.kind ? '. The computer plays on' : ''}`);
+    else if (s.kind === 'human' && o.kind === 'human' && s.on && !o.on && R.playing) toast(`${s.name} is back`);
+  });
+  if (!m.s) { S = null; showLobby(); return; }
+  $('home').hidden = true; clearTimeout(aiTimer);
+  if (ev && ev.start) {
+    S = m.s; net.live = true; clearTimeout(resultTimer);
+    roundStarted(ev.broke.map(i => S.players[i].name), ev.add);
+    return;
+  }
+  if (ev && net.live && S && m.s.round === S.round && m.s.moves === S.moves + 1) {
+    const from = flightStart(ev.p, ev.a);
+    S = m.s; if (dlgKind === 'fight' || dlgKind === 'confirm') closeDlg();
+    landed(ev.p, ev.a, from);
+    return;
+  }
+  const same = S && net.live && m.s.round === S.round && m.s.moves === S.moves; // only something in the room changed
+  S = m.s;
+  if (!same) { sel.clear(); hint.clear(); closeDlg(); if (!net.live) { order = []; secrets = []; lastTop = null; } }
+  net.live = true; render();
+  if (!same) S.phase === 'over' ? showResult() : schedule();
+}
+
+// keep the line open, and notice when it is dead
+setInterval(() => {
+  if (!net.on || !net.ws || document.hidden) return;
+  if (net.ws.readyState === 1 && Date.now() - net.pong < 22e3) { try { net.ws.send('ping'); } catch (e) {} }
+  else if (Date.now() - Math.max(net.pong, net.opened) > 12e3) { $('netbar').hidden = !net.room; netConnect(); }
+}, 8000);
+let wake = null;
+const stayAwake = async () => { try { if (net.on && !document.hidden && navigator.wakeLock && (!wake || wake.released)) wake = await navigator.wakeLock.request('screen'); } catch (e) {} };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { net.hidden = Date.now(); return; }
+  stayAwake();
+  if (net.on && (!net.ws || net.ws.readyState !== 1 || Date.now() - net.hidden > 4000)) { net.tries = 0; netConnect(); } // phones cut the line in the background
+});
+addEventListener('online', () => { if (net.on && !net.ws) { net.tries = 0; netConnect(); } });
+addEventListener('pointerup', () => { if (net.on) stayAwake(); if (wake && !net.on) { wake.release().catch(() => {}); wake = null; } }, { passive: true });
+function openLink() { const c = linkCode(); if (!c) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} const r = lastRoom(); if (r && r.code === c) netStart(c, null, r.token); else { if (net.on) netEnd('', true); else if (S) { solo = { S, order, secrets }; S = null; } showJoin(c); } return true; }
+addEventListener('hashchange', () => { if (netReady()) openLink(); });
+
+// Phones start on the splash page. PC starts at the table as before, but room links work there too
+function boot(data) {
+  loadLocal();
+  if (!netReady() || !(isPhone() || linkCode())) return start(data);
+  solo = data && data.S && data.S.players ? data : null;
+  if (!openLink()) showHome();
+}
+
 
 // ---------- boot ----------
 function start(data) {
@@ -1827,12 +2046,12 @@ function start(data) {
 }
 // keep the match when the app is closed or the phone puts it to sleep
 const SAVE = 'tongits-match';
-const saveMatch = () => { try { localStorage.setItem(SAVE, JSON.stringify({ S, order, secrets })); } catch (e) {} };
+const saveMatch = () => { try { localStorage.setItem(SAVE, JSON.stringify(soloMatch())); } catch (e) {} };
 addEventListener('pagehide', saveMatch);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveMatch(); });
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(SAVE) || '{}') || {}; } catch (e) {}
-try { start(saved); } catch (e) { try { localStorage.removeItem(SAVE); } catch (x) {} start({}); }
+try { boot(saved); } catch (e) { try { localStorage.removeItem(SAVE); } catch (x) {} boot({}); }
 // Full screen button: hidden only when there is nothing left to hide
 {
   const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;

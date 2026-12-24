@@ -1,0 +1,9 @@
+{
+  // Settings for the free Cloudflare server. "name" must be the same as the project name in Cloudflare.
+  "name": "tong-its",
+  "main": "server.js",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "TABLES", "class_name": "TongitsTable" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TongitsTable"] }]
+}
