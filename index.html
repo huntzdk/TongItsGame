@@ -185,7 +185,7 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
 .hand .card{cursor:grab;touch-action:none}
 .hand .card.drag{transition:none;z-index:5;cursor:grabbing;box-shadow:0 0 0 3px #7dd3ff,0 14px 24px #000a}
 .hand .card+.card{margin-left:var(--ov,6px)}
-.hand .card.gap{margin-left:calc(var(--ov,6px) + 12px)}
+.hand .card.gap{margin-left:calc(var(--ov,6px) + var(--gp,12px))}
 .hand .card:hover{transform:translateY(-6px)}
 .hand .card.sel{transform:translateY(-18px);box-shadow:0 0 0 3px var(--gold),0 0 18px #ffc53d,0 6px 12px #0007}
 .hand .card.hint{box-shadow:0 0 0 3px #7dd3ff,0 0 16px #7dd3ff}
@@ -223,7 +223,7 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
 #aDraw{background:linear-gradient(#5b8cff,var(--blue))}
 #aMeld{background:linear-gradient(#45d27a,var(--green))}
 #aDiscard{background:linear-gradient(#ff6b7a,var(--red))}
-#aGroup{background:linear-gradient(#b38bff,#7a45e6)}
+#aGroup,#tSmart{background:linear-gradient(#b38bff,#7a45e6)}
 .act.go:not(:disabled){animation:go .7s ease-in-out infinite alternate}@keyframes go{to{filter:brightness(1.25);transform:scale(1.04)}}
 #aFight{background:linear-gradient(#ffd86b,#f29b0c);color:#4a2600;text-shadow:0 1px 0 #fff6}
 .tools{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
@@ -234,6 +234,7 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
   <div class="status" id="status" aria-live="polite"></div>
   <nav class="actions" aria-label="Actions">
     <button class="act" id="aDraw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3.5h9a2 2 0 0 1 2 2V18"/></svg><span>Draw</span></button>
+    <button class="act ph" id="tSmart" title="Groups first, then puro, then loose cards"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="7" height="11" rx="1.5"/><rect x="6.5" y="6" width="7" height="13" rx="1.5" fill="#8a5af0"/><path d="M17 12h5M17 16h3.5M17 8h5"/></svg><span>Auto sort</span></button>
     <button class="act" id="aGroup"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg><span>Group</span></button>
     <button class="act" id="aMeld"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="7" width="8" height="12" rx="1.5" transform="rotate(-10 6 13)"/><rect x="8" y="5" width="8" height="12" rx="1.5"/><rect x="14" y="7" width="8" height="12" rx="1.5" transform="rotate(10 18 13)"/></svg><span>Meld</span></button>
     <button class="act" id="aDiscard"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Discard</span></button>
@@ -241,7 +242,6 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
   </nav>
   <div class="tools">
     <button class="tool" id="tSort" title="Tip: drag cards to arrange them yourself">Sort: groups</button>
-    <button class="tool ph" id="tSmart" title="Groups first, then puro, then loose cards">Auto sort</button>
     <button class="tool" id="tAuto">Auto-group</button>
     <button class="tool" id="tHint">Hint</button>
     <button class="tool" id="tClear">Clear</button>
@@ -288,7 +288,7 @@ html{overscroll-behavior:none}
 body{background:linear-gradient(#2a2466 50px,#12163a 62%) no-repeat,#12163a}
 .app{padding-top:0}
 /* iOS 26 blurs the top of installed apps unless a full-width, solid, sticky or fixed bar sits at the top edge. Keep all four. */
-.top{position:sticky;top:0;z-index:8;margin:0 -8px;padding:calc(4px + env(safe-area-inset-top)) 8px 2px;background:#2a2466;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}.top .logo,.setg,#bRules,#bSound,#bFull,.nt,.side .foot,#aDraw,#tAuto,#tHint,.pc{display:none!important}
+.top{position:sticky;top:0;z-index:8;margin:0 -8px;padding:calc(4px + env(safe-area-inset-top)) 8px 2px;background:#2a2466;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}.top .logo,.setg,#bRules,#bSound,#bFull,.nt,.side .foot,#aDraw,#aGroup,#tAuto,#tHint,.pc{display:none!important}
 .actions{grid-template-columns:repeat(4,minmax(0,1fr))}
 /* complete groups in the hand: one color each. Secret groups are in the tray and stay white */
 .hand .card.sap::after{display:none}
@@ -311,7 +311,8 @@ body{background:linear-gradient(#2a2466 50px,#12163a 62%) no-repeat,#12163a}
 .mine{gap:6px}.mebox{gap:6px}.melds{gap:5px}
 .bar{padding:6px 8px;margin:0 -8px}
 .status{font-size:15px;line-height:1.3;min-height:20px;margin-bottom:6px}
-.act{min-height:52px}.tools{margin-top:6px;gap:6px}.tool{min-height:40px}#tSmart[aria-pressed=true]{background:#2f6bff;border-color:#8db4ff;color:#fff}
+.act{min-height:52px}.tools{margin-top:6px;gap:6px}.tool{min-height:40px}#tSmart[aria-pressed=true]{box-shadow:inset 0 -5px 0 #0004,inset 0 3px 0 #fff5,0 4px 0 #0b0f2f,0 0 0 2px #e3d4ff}
+.hand .pay{position:absolute;left:0;top:-16px;z-index:2;padding:0 6px;border-radius:999px;background:linear-gradient(#ffd86b,#f29b0c);color:#4a2600;font-weight:800;font-size:13px;line-height:18px;pointer-events:none}
 .pill select{font-size:16px!important}
 }
 @media(max-width:640px) and (min-height:760px){:root{--cw:58px;--mw:30px}}
@@ -924,7 +925,7 @@ function cardHTML(c, o = {}) {
   const r = E.RANKS[E.rank(c)], s = pipSVG(E.suit(c));
   const cls = ['card', E.isRed(c) ? 'red' : '', o.mini ? 'mini' : '', o.cls || ''].join(' ');
   const mid = E.rank(c) > 10 ? `<span class="court">${courtSVG(E.rank(c), E.suit(c))}</span>` : `<span class="pip">${s}</span>`;
-  const inner = `<span class="cr"><b${r === '10' ? ' class="ten"' : ''}>${r}</b><i>${s}</i></span>${o.mini ? '' : mid}`;
+  const inner = `<span class="cr"><b${r === '10' ? ' class="ten"' : ''}>${r}</b><i>${s}</i></span>${o.mini ? '' : mid}${o.tag || ''}`;
   if (o.button) return `<button class="${cls}" data-c="${c}" aria-label="${E.longName(c)}" aria-pressed="${!!o.pressed}" style="--i:${o.i || 0}">${inner}</button>`;
   return `<span class="${cls}" data-c="${c}" role="img" aria-label="${E.longName(c)}">${inner}</span>`;
 }
@@ -1023,7 +1024,7 @@ const selArr = () => [...sel].filter(c => S.players[ME].hand.includes(c));
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
 
 const secretSet = () => new Set(secrets.flat());
-function pruneSecrets() { const h = S.players[ME].hand; secrets = secrets.filter(g => g.every(c => h.includes(c)) && E.isMeld(g)); }
+function pruneSecrets() { if (isPhone()) secrets = []; /* no Group button on phones: groups stay in the hand */ const h = S.players[ME].hand; secrets = secrets.filter(g => g.every(c => h.includes(c)) && E.isMeld(g)); }
 const looseHand = () => { const x = secretSet(); return S.players[ME].hand.filter(c => !x.has(c)); };
 const selectedGroup = () => { const s = selArr(); return secrets.findIndex(g => g.length === s.length && g.every(c => sel.has(c))); };
 const canTongits = () => !E.check(S, ME, { type: 'tongits' });
@@ -1128,11 +1129,15 @@ function renderHand() {
   renderTray();
   const { cards, gaps } = sortedHand();
   const color = new Map(); // which complete group a card is in, shown on phones
-  E.bestPartition(looseHand()).melds.forEach((m, i) => m.forEach(c => color.set(c, i % 4 + 1)));
+  const pay = new Map(); // first card of a four of a kind or straight flush: carries the payout tag, on phones
+  E.bestPartition(looseHand()).melds.forEach((m, i) => {
+    m.forEach(c => color.set(c, i % 4 + 1));
+  });
+  E.secretBonus(S, ME).groups.forEach(g => pay.set(cards.find(c => g.cards.includes(c)), `<span class="pay ph">+${fmt(g.amount)}</span>`));
   const hand = $('hand');
   const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest('#hand .card') ? document.activeElement.dataset.c : null;
   hand.classList.toggle('deal', dealAnim);
-  hand.innerHTML = cards.map((c, i) => cardHTML(c, { button: true, pressed: sel.has(c), i, cls: (sel.has(c) ? 'sel ' : '') + (hint.has(c) ? 'hint ' : '') + (gaps.has(c) && i ? 'gap ' : '') + (sap(c) ? 'sap ' : '') + (color.has(c) ? 'g' + color.get(c) : '') })).join('');
+  hand.innerHTML = cards.map((c, i) => cardHTML(c, { button: true, pressed: sel.has(c), i, tag: pay.get(c), cls: (sel.has(c) ? 'sel ' : '') + (hint.has(c) ? 'hint ' : '') + (gaps.has(c) && i ? 'gap ' : '') + (sap(c) ? 'sap ' : '') + (color.has(c) ? 'g' + color.get(c) : '') })).join('');
   fitHand(cards.length, gaps.size);
   if (focused !== null) { const f = hand.querySelector(`[data-c="${focused}"]`); f && f.focus({ preventScroll: true }); }
 }
@@ -1141,17 +1146,28 @@ function renderHand() {
 function useCustom() {
   if (settings.sort !== 'custom') { order = sortedHand().cards; settings.sort = 'custom'; saveLocal(); }
 }
-let drag = null, skipClick = false;
+let drag = null, skipClick = false, holdTimer = 0, heldAt = 0;
+// Phones: hold a colored card to select its whole group. The cards are changed in place, because iPhones lose the touch when its card is replaced
+function holdSelect(c) {
+  if (!isPhone() || !drag || drag.moved) return;
+  const g = E.bestPartition(looseHand()).melds.find(m => m.includes(c)); if (!g) return;
+  const off = sel.size === g.length && g.every(x => sel.has(x));
+  sel.clear(); hint.clear(); if (!off) g.forEach(x => sel.add(x));
+  drag.held = true; skipClick = true;
+  $('hand').querySelectorAll('.card').forEach(el => { const on = sel.has(+el.dataset.c); el.classList.toggle('sel', on); el.classList.remove('hint'); el.setAttribute('aria-pressed', on); });
+  SFX.pick(); renderButtons(); $('status').innerHTML = statusText();
+}
 const hand$ = () => $('hand');
 hand$().addEventListener('pointerdown', e => {
   const b = e.target.closest('.card'); if (!b || e.button > 0) return;
   drag = { c: +b.dataset.c, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+  skipClick = false; clearTimeout(holdTimer); holdTimer = setTimeout(holdSelect, 420, drag.c);
 });
 hand$().addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag || e.pointerId !== drag.id || drag.held) return;
   if (!drag.moved) {
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
-    drag.moved = true; useCustom();
+    clearTimeout(holdTimer); drag.moved = true; useCustom();
     try { hand$().setPointerCapture(e.pointerId); } catch (err) {}
   }
   const hand = hand$(), r = hand.getBoundingClientRect();
@@ -1166,12 +1182,15 @@ hand$().addEventListener('pointermove', e => {
   if (el) { el.classList.add('drag'); el.style.transform = `translate(${e.clientX - centre(el)}px,${Math.max(-8, Math.min(0, e.clientY - drag.y)) - 12}px)`; }
 });
 function endDrag() {
+  clearTimeout(holdTimer);
   if (!drag) return;
+  if (drag.held) { heldAt = Date.now(); setTimeout(() => { skipClick = false; render(); }, 60); }
   if (drag.moved) { skipClick = true; setTimeout(() => (skipClick = false), 50); SFX.place(); renderHand(); $('tSort').textContent = 'Sort: custom'; }
   drag = null;
 }
 hand$().addEventListener('pointerup', endDrag);
 hand$().addEventListener('pointercancel', endDrag);
+hand$().addEventListener('contextmenu', e => { if (isPhone()) e.preventDefault(); });
 hand$().addEventListener('keydown', e => {
   const b = e.target.closest('.card');
   if (!b || !e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
@@ -1188,9 +1207,11 @@ function fitHand(n, g) {
   const hand = $('hand'), first = hand.querySelector('.card');
   if (!first || n < 2) return;
   const cw = first.offsetWidth, W = hand.clientWidth - 8;
-  const gap = settings.sort === 'groups' || settings.sort === 'auto' ? g * 12 : 0;
-  let step = Math.min(cw + 6, (W - cw - gap) / (n - 1));
-  step = Math.max(step, Math.min(cw * 0.42, 30));
+  const gaps = settings.sort === 'groups' || settings.sort === 'auto' ? g : 0, min = Math.min(cw * (isPhone() ? 0.38 : 0.42), 30);
+  // phones: a full hand narrows the gaps between groups first, so the last card is never cut off
+  const gp = isPhone() && gaps ? Math.max(0, Math.min(12, (W - cw - min * (n - 1)) / gaps)) : 12;
+  const step = Math.max(min, Math.min(cw + 6, (W - cw - gaps * gp) / (n - 1)));
+  hand.style.setProperty('--gp', gp + 'px');
   hand.style.setProperty('--ov', (step - cw) + 'px');
 }
 
@@ -1258,8 +1279,9 @@ function statusText() {
     return targets.length ? `<b>Sapaw:</b> ${E.label(s[0])} can’t be discarded. Tap the glowing meld to lay it off.` : `Discard ${E.label(s[0])}, or select more cards to make a meld.`;
   }
   if (E.bonusType(s)) return `<b>Bonus group!</b> Keep it in your hand: you don’t need to meld, and if you win each loser pays you <b>${fmt(S.rules.ante)}</b>.`;
+  if (s.length >= 3 && isPhone() && E.isMeld(s)) return E.hasHouse(S, ME) ? 'That is a group. <b>Meld</b> lays it down, or keep it secret in your hand.' : 'That is a group. <b>Meld</b> it as your house.';
   if (s.length >= 3) return E.isMeld(s) ? (E.hasHouse(S, ME) ? 'That is a group. <b>Group</b> keeps it secret, <b>Meld</b> lays it down.' : 'That is a group. <b>Meld</b> it as your house, or <b>Group</b> it to set it aside.') : 'Not a meld. Use 3–4 of a kind, or 3+ in a row of one suit.';
-  return S.firstTurn && S.dealer === ME && P.hand.length === 13 ? '<b>You deal and start with 13 cards.</b> Lay down any melds, then discard one card.' : 'Lay down melds or lay off cards, then <b>discard</b> one card to end your turn.';
+  return S.firstTurn && S.dealer === ME && P.hand.length === 13 ? '<b>You deal and start with 13 cards.</b> Lay down any melds, then discard one card.' : isPhone() && E.bestPartition(P.hand).melds.length ? '<b>Hold</b> a colored card to select its group, or <b>discard</b> one card to end your turn.' : 'Lay down melds or lay off cards, then <b>discard</b> one card to end your turn.';
 }
 
 // ---------- card movement ----------
@@ -1456,7 +1478,7 @@ function showRules() {
   <li>Lay down as many <b>melds</b> as you like: 3 or 4 cards of the same rank, or 3+ cards in a row of one suit. Ace is low only (A‑2‑3, not Q‑K‑A).</li>
   <li><b>Lay off</b> single cards onto any meld on the table, yours or an opponent’s. Select one card, then tap the glowing meld.</li>
   <li>End your turn by <b>discarding</b> one card.</li><li><b>Sapaw rule:</b> a card that fits any meld on the table can’t be discarded. Lay it off or keep it.<span class="pc"> On your turn, these cards have a gold edge on top.</span></li></ul>
-  <h3>House and secret groups</h3><ul><li>Your first meld on the table is your <b>house</b>.</li><li>A <b>four of a kind</b> or a <b>straight flush of 5 or more</b> in your hand also counts as your house. You don’t need to meld anything: you can fight, win by Tong-its, and you can’t be burned.</li><li>Once you have a house, other sets and runs can stay <b>secret</b> in your hand. They count as 0 points and opponents can’t see them or lay off on them.</li><li>Select a set or run and press <b>Group</b> to set it aside on the left. You can lay a secret group down whenever you like: on your turn, after drawing, tap the group and press <b>Meld</b>. <b>Ungroup</b> puts the cards back in your hand.</li></ul>
+  <h3>House and secret groups</h3><ul><li>Your first meld on the table is your <b>house</b>.</li><li>A <b>four of a kind</b> or a <b>straight flush of 5 or more</b> in your hand also counts as your house. You don’t need to meld anything: you can fight, win by Tong-its, and you can’t be burned.</li><li>Once you have a house, other sets and runs can stay <b>secret</b> in your hand. They count as 0 points and opponents can’t see them or lay off on them.</li><li class="ph">Complete groups in your hand are colored. <b>Hold</b> a finger on a colored card to select its whole group. You can lay it down whenever you like: on your turn, after drawing, press <b>Meld</b>. <b>Auto sort</b> puts groups first, then puro, then loose cards.</li><li class="pc">Select a set or run and press <b>Group</b> to set it aside on the left. You can lay a secret group down whenever you like: on your turn, after drawing, tap the group and press <b>Meld</b>. <b>Ungroup</b> puts the cards back in your hand.</li></ul>
   <h3>Ways to win</h3><ul><li><b>Tong-its:</b> have a house and no loose cards: every card left in your hand is in a group, or you have none left. Each loser pays ${S.rules.tongitsMult}× the stake (${fmt(S.rules.base * S.rules.tongitsMult)}), or ${fmt(S.rules.base * (S.rules.tongitsMult + S.rules.burnExtra))} if burned.</li>
   <li><b>Fight:</b> at the start of your turn, before drawing, if you have a house you may call a fight. Opponents with a house choose to fight or fold. The lowest unmatched points wins; a challenger wins a tie. If an opponent laid off on your meld since your last turn, you can’t call a fight this turn.</li>
   <li><b>Stock runs out:</b> after the last stock card is drawn and discarded, the lowest unmatched points among players with a house wins.</li></ul>
@@ -1505,7 +1527,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v1.6</span></label>
+  <label>Version <span class="mono">v1.7</span></label>
   <label>Shuffle seed <span class="mono">${S.seed}·r${S.round}</span></label>
   </div>
   <h3>Self-test</h3><p>Plays computer-only matches and checks that every move was legal and no cards or chips went missing.</p>
@@ -1550,7 +1572,7 @@ $('hand').addEventListener('click', e => {
   hint.clear(); SFX.pick(); render();
 });
 $('hand').addEventListener('dblclick', e => {
-  const b = e.target.closest('.card'); if (!b || !(myTurn() && S.phase === 'play')) return;
+  const b = e.target.closest('.card'); if (!b || !(myTurn() && S.phase === 'play') || Date.now() - heldAt < 600) return;
   sel.clear(); act(ME, { type: 'discard', card: +b.dataset.c });
 });
 $('table').addEventListener('click', e => {
