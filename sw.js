@@ -1,5 +1,5 @@
 // Makes the game work offline. Online, it always tries for the newest files first.
-const CACHE = 'tongits-v1.11';
+const CACHE = 'tongits-v1.12';
 const FILES = ['./', 'manifest.webmanifest', 'baloo2.woff2', 'nunito.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();

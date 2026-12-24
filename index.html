@@ -239,7 +239,7 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
 @media(max-width:520px){.act{flex-direction:column;gap:0;min-height:58px;font-size:14px;border-radius:18px}.tool{padding:0 12px;font-size:14px}}
 </style>
 <div class="bar">
-  <div class="status" id="status" aria-live="polite"></div>
+  <div class="status" id="status" aria-live="polite"></div><span class="hpts ph" id="hpts"></span>
   <nav class="actions" aria-label="Actions">
     <button class="act" id="aDraw"><svg class="pc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3.5h9a2 2 0 0 1 2 2V18"/></svg><svg class="ph" viewBox="0 0 26 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" transform="rotate(-12 8 12)"/><rect x="11" y="4" width="11" height="16" rx="2" transform="rotate(12 17 12)" fill="#1f6fe0"/></svg><span>Draw</span></button>
     <button class="act" id="aGroup"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg><span>Group</span></button>
@@ -386,7 +386,10 @@ body{background:#043039;font-family:Nunito,system-ui,sans-serif}
 @media(max-width:640px){
 .table{padding:22px 12px 14px;gap:4px 8px;align-items:start;border-radius:0 0 50% 50%/0 0 14px 14px}
 .center{--cw:52px;align-self:center}
-.mine{flex-wrap:nowrap;align-items:flex-start}.mebox{flex:none}.mine .melds{flex:1;gap:4px;min-height:52px;align-content:center}
+/* your panel is the same as the others, with the card count; your points sit on the message line, right above Fight, so no card can reach them */
+.mine{flex-wrap:nowrap;align-items:center}.mebox{display:contents}.mine .who{flex:none}.mine .melds{order:1}.mine .dw{display:none}
+.hpts{position:absolute;right:12px;top:6px;font-size:14px;line-height:20px;padding:0 10px;background:#0a4a54;border-radius:99px;font-weight:800}.hpts:empty{display:none}
+.mine .melds{flex:1;gap:4px;min-height:52px;align-content:center}
 .hand{padding-top:18px;min-height:calc(var(--cw)*1.4 + 22px)}
 .sheet{background:linear-gradient(#0a4a54,#06343d);border-color:#1d7a84}.rp{background:#032a32}.btn{font-family:Nunito,sans-serif;font-size:17px;border-radius:14px}.btn.alt{background:#27475a}
 .sheet select,.sheet input{background:#073d46!important;border-color:var(--line)!important}.set .tool{display:inline-flex;justify-content:center}.set .tool::before{display:none}
@@ -1222,8 +1225,9 @@ function render() {
   // me
   const P = S.players[ME];
   const on = myTurn() || S.phase === 'fight' && S.fight.pending[0] === ME;
-  $('mine').innerHTML = `<div class="mebox"><div class="who ${on ? 'on' : ''}">${hitter(ME)}<div class="av">${avatar(0)}</div><div><b>${esc(P.name)}${S.dealer === ME ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${P.blocked ? '<span class="tag blk">Fight blocked</span>' : ''}</div>
+  $('mine').innerHTML = `<div class="mebox"><div class="who ${on ? 'on' : ''}">${hitter(ME)}<div class="av">${avatar(0)}</div><div><b>${esc(P.name)}${S.dealer === ME ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${P.blocked ? '<span class="tag blk">Fight blocked</span>' : ''}<span class="count ph" aria-label="${P.hand.length} cards">${P.hand.length}</span></div>
     <span class="dw" title="Points of unmatched cards"><span class="hl">Hand: </span>${E.deadwoodValue(P.hand)} pts</span></div><div class="melds">${meldsHTML(ME)}</div>`;
+  $('hpts').textContent = S.phase === 'over' || S.phase === 'fight' ? '' : E.deadwoodValue(P.hand) + ' pts';
   renderHand();
   dealAnim = false;
   renderButtons();
@@ -1657,7 +1661,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v1.11</span></label>
+  <label>Version <span class="mono">v1.12</span></label>
   <label>Shuffle seed <span class="mono">${S.seed}·r${S.round}</span></label>
   </div>
   <h3>Self-test</h3><p>Plays computer-only matches and checks that every move was legal and no cards or chips went missing.</p>
