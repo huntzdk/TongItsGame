@@ -306,7 +306,10 @@ body{background:linear-gradient(#2a2466 50px,#12163a 62%) no-repeat,#12163a}
 .tabs button[aria-expanded=true]{color:var(--ink);background:#263088}.tabs button[aria-expanded=false] svg{transform:rotate(180deg)}
 .table{margin:6px;padding:10px 6px 6px;gap:5px 8px}
 .pile{gap:4px}.hl{display:none}
-.handwrap{gap:6px}.handwrap .tray{max-width:62vw;gap:12px 5px;padding:12px 0 4px}
+.handwrap{gap:6px}
+/* locked groups are stacked, so the loose cards get the width: every group shows a strip of 40 px or more to tap, the lowest one is whole */
+.handwrap .tray{flex-flow:column nowrap;align-items:flex-start;gap:0;padding:12px 0 4px}
+.sg{background:#0c4549;box-shadow:0 -2px 6px #0006}.sg+.sg{margin-top:-24px}.sg[aria-pressed=true]{transform:none}
 .hand{padding:20px 2px 4px;min-height:calc(var(--cw)*1.4 + 24px)}
 .mine{gap:6px}.mebox{gap:6px}.melds{gap:5px}
 .bar{padding:6px 8px;margin:0 -8px}
@@ -1561,7 +1564,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v1.9</span></label>
+  <label>Version <span class="mono">v1.10</span></label>
   <label>Shuffle seed <span class="mono">${S.seed}·r${S.round}</span></label>
   </div>
   <h3>Self-test</h3><p>Plays computer-only matches and checks that every move was legal and no cards or chips went missing.</p>
