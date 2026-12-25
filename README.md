@@ -9,7 +9,7 @@ It is a plain static site with no build step: `index.html` holds the game, `sw.j
 1. Upload all the files in this folder to the top level of a public repository.
 2. Open **Settings > Pages**.
 3. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose **main** and **/ (root)**, and save.
-4. The game appears at `https://YOUR-NAME.github.io/YOUR-REPO/`.
+4. The game appears at `https:tongits.live`.
 
 ## Install it
 
