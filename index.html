@@ -403,7 +403,7 @@ body{background:#043039;font-family:Nunito,system-ui,sans-serif}
 #home{position:fixed;inset:0;z-index:17;overflow:auto;background:#0b656c linear-gradient(#0b656c,#07525a 45%,#043039);color:#fff;font-family:Nunito,system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}#home[hidden]{display:none}
 .hp{min-height:100%;max-width:400px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
 .hp h2{font:800 28px/1.15 Nunito,sans-serif}.hp p{margin:0}.hs{color:#a9d3d6;font-size:15px}.hn{color:#ffd23f;font-weight:700}.hn:empty{display:none}.hw{font-weight:700;padding:14px 0}
-.hl0 .lg{width:min(270px,76vw);height:auto;display:block;margin:0 auto}.fan{display:flex;justify-content:center;--cw:76px;margin:14px 0 6px}.fan .card{margin:0 -12px}.fan .card:nth-child(1){transform:rotate(-14deg) translateY(8px)}.fan .card:nth-child(2){z-index:1}.fan .card:nth-child(3){transform:rotate(14deg) translateY(8px);z-index:2}
+.hl0 .lg{width:min(320px,84vw);height:auto;display:block;margin:0 auto}.hl0{flex:1;display:grid;place-items:center;padding-top:52px}
 .hb{display:grid;gap:10px}.h2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hor{font-weight:800;font-size:15px;color:#ffd23f;margin-top:8px}
 #home .act{flex-direction:row;min-height:54px;border-radius:14px;font:800 17px/1.2 Nunito,sans-serif;color:#fff!important;text-shadow:0 1px 2px #0006;box-shadow:inset 0 0 0 1.5px #ffffff3d,0 2px 5px #0006;padding:0 12px}
 #home .act:disabled{filter:saturate(.4) brightness(.7)}
@@ -421,6 +421,32 @@ body{background:#043039;font-family:Nunito,system-ui,sans-serif}
 .cbar{height:6px;border-radius:9px;background:#032a32;overflow:hidden;margin:0 0 12px}.cbar i{display:block;height:100%;background:#ffd23f;transform-origin:0 50%;animation:cbar var(--t) linear var(--d) both}@keyframes cbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .btn:disabled{opacity:.6}[data-count]{font-variant-numeric:tabular-nums}
 .tag.off{background:#7a3b00;color:#fff}
+/* coins, gift and leaderboard */
+.ht{display:flex;justify-content:space-between;align-items:center;position:absolute;left:20px;right:20px;top:calc(14px + env(safe-area-inset-top));max-width:400px;margin:0 auto}
+.ht button{border:0;color:#fff;font:800 17px Nunito,sans-serif;background:#032a32;box-shadow:0 0 0 1px #14626c;cursor:pointer}.ht .wal{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 10px;border-radius:99px}.ht .chip,.big .chip{width:26px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23e79a0c'/%3E%3Ccircle cx='12' cy='12' r='9.6' fill='%23ffc928'/%3E%3Cpath d='M12 5.6l1.9 4 4.4.5-3.3 3 .9 4.3-3.9-2.2-3.9 2.200.9-4.300-3.300-3 4.400-.5z' fill='%23fff0a8'/%3E%3C/svg%3E") center/contain;box-shadow:none}
+.ht .gift{position:relative;width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center}.ht .gift svg{width:30px;height:30px}.ht .gift.new::after{content:"";position:absolute;right:1px;top:1px;width:12px;height:12px;border-radius:50%;background:#ff3b47}
+.hteal{background:#0c6f78}.hs b{color:#fff}
+.big{display:flex;align-items:center;gap:10px;font:800 34px/1 Nunito,sans-serif;color:#ffd23f;margin:14px 0}.big .chip{width:34px;height:34px}
+.row.wide{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row.wide .btn{padding:8px 10px;font-size:16px;line-height:1.2}
+.code16{font:800 20px/1.3 ui-monospace,monospace;letter-spacing:.03em;text-align:center;background:#0004;border-radius:12px;padding:12px 6px;margin:0 0 12px;user-select:text;-webkit-user-select:text}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0004;border-radius:12px;padding:4px;margin:12px 0}.seg button{min-height:42px;border:0;border-radius:9px;background:none;color:inherit;font-weight:800;opacity:.75}.seg button[aria-pressed=true]{background:#0f7f89;opacity:1}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:5px;max-height:52vh;overflow:auto}.board li{display:flex;align-items:center;gap:12px;background:#0003;border-radius:12px;padding:9px 14px 9px 10px;font-weight:700}.board span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board .me{outline:2px solid #ffd23f;outline-offset:-2px}.rk{min-width:30px;height:30px;border-radius:99px;display:grid;place-items:center;background:#0004;font-size:14px}.r1{background:#ffd23f;color:#4a2600}.r2{background:#d5dde6;color:#23303c}.r3{background:#e09a5b;color:#3b1d05}.board .plus{color:#6ff09a}.board .minus{color:#ff9aa4}.small{font-size:14px;opacity:.8}
+.sheet .hn{color:#ffd23f;font-weight:700;margin:6px 0 0}
+/* Bumbay */
+.bub{position:relative;margin:0!important;background:#fff;color:#17303a!important;border-radius:16px;padding:10px 14px;font:700 15px/1.3 Nunito,sans-serif;text-align:left}.bub b{color:#c21f2c}.bub::after{content:"";position:absolute;right:-9px;top:55%;border:6px solid transparent;border-left:10px solid #fff;border-right:0}
+.bum{display:flex;align-items:center;justify-content:flex-end;gap:12px;border:0;background:none;padding:0;margin-top:2px;cursor:pointer;color:inherit}.bum .bub{flex:0 1 auto}.br{width:158px;flex:none;height:auto}@media(max-height:700px){.br{width:112px}}
+@media(prefers-reduced-motion:no-preference){.bum .br{animation:brum 2.6s ease-in-out infinite}@keyframes brum{50%{transform:translateY(-3px) rotate(-.6deg)}}}
+.bhead{display:flex;align-items:center;gap:14px;margin:0 0 10px}.bhead .bb{width:96px;flex:none;order:2;margin-left:auto}.bhead .bub{flex:1;font-size:17px}
+.offer{display:flex;align-items:center;justify-content:center;gap:16px;background:#0004;border-radius:14px;padding:12px;margin:10px 0;text-align:center}.offer small{display:block;opacity:.8;font-size:14px}.offer b{font:800 26px/1.1 Nunito,sans-serif;color:#ffd23f}.offer>span{font-size:24px}
+.dots{display:flex;align-items:center;gap:7px;margin:10px 0;font-weight:700;font-size:14px}.dots i{width:16px;height:16px;border-radius:4px;border:2px solid #ffd23f}.dots i.on{background:#ffd23f}.dots span{margin-left:4px}.debt{color:#ff9aa4}
+.brk{color:#ffd23f;font-weight:700}.good{background:#ffd23f;color:#3b2a00;border-radius:99px;padding:1px 8px;font-size:13px;font-weight:700;white-space:nowrap}.who .ntag{display:none}@media(max-width:640px){.who .ntag{display:block;width:20px;height:20px;flex:none}}.row.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row.three .btn{padding:8px}
+#bpop{position:fixed;right:0;bottom:44%;z-index:29;display:flex;align-items:center;gap:12px;transform:translateX(110%);transition:transform .35s cubic-bezier(.2,1.3,.4,1);pointer-events:none;max-width:92vw;font-family:Nunito,sans-serif}#bpop.in{transform:none}#bpop .bb{width:120px;flex:none;margin-right:-10px}#bpop .bub{font-size:17px;box-shadow:0 4px 18px #0007}
+/* create a room */
+.seg.three{grid-template-columns:repeat(3,1fr)}.seg.four{grid-template-columns:repeat(4,1fr);margin:0}.seg button{color:#fff;font-family:Nunito,sans-serif;font-size:15px}
+.pays{display:grid;gap:5px}.hp:has(.pays){gap:9px}.hp:has(.pays) h2{font-size:24px}.pay1{display:grid;grid-template-columns:1fr 44px 66px 44px;align-items:center;background:#032f38;border-radius:12px;padding:2px 2px 2px 12px;text-align:left}.pay1 label{font-weight:800;font-size:15px;line-height:1.15}.pay1 small{display:block;font-weight:600;font-size:13px;color:#a9d3d6}.pay1 button{height:44px;border:0;border-radius:10px;background:#0f5f69;color:#fff;font:800 22px Nunito,sans-serif}.pay1 input{width:100%;height:44px;border:0;background:none;color:#ffd23f;font:800 18px Nunito,sans-serif;text-align:center;user-select:text;-webkit-user-select:text}
+#home .ntag{display:inline-block;width:20px;height:20px;margin-left:6px;vertical-align:-4px}.ntag svg{display:block}
+.ptab{border-radius:14px;overflow:hidden;background:#032f38}.ptab dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 4px;margin:0;padding:10px 6px}.ptab dt{font-size:14px;color:#a9d3d6;font-weight:600}.ptab dd{margin:0;font-weight:800;font-size:18px;color:#ffd23f}.ptab p{background:#ffd23f;color:#3b2a00;padding:6px 12px;font-size:15px}#tCoins{font-weight:600}#tCoins b{color:#ffd23f}.hp:has(.seats){gap:10px}
+#hMin{background:#ffd23f;color:#3b2a00;border-radius:12px;padding:6px 14px}#hMin b{display:block;font-size:18px}#hMin small{font-size:14px;font-weight:600}
 body.online .solo{display:none!important}body:not(.online) .onl{display:none!important}
 </style>
 <div id="home" hidden></div>
@@ -454,9 +480,18 @@ const TongitsEngine = (() => {
     base: 10,               // practice chips per loser
     tongitsMult: 2,         // Tong-its win: each loser pays this many stakes
     fightLoserMult: 2,      // players who fought and lost pay double
+    laban: null, tongits: null, ace: null, special: null, // online tables can set each payment. null: worked out from the stake and the hits pot entry
+    noDebt: false,          // online: nobody pays more than they have, and the winner gets what is left
     burnExtra: 1,           // burned (no house): a fee of this many hits pot entries, paid to the winner
     challengerWinsTie: true // in a fight, a challenger beats the caller on a tie
   };
+
+  // Every payment of a table in one place
+  const amounts = R => ({ entry: R.ante, win: R.base, laban: R.laban ?? R.base * (R.fightLoserMult ?? 2), tongits: R.tongits ?? R.base * (R.tongitsMult ?? 2), ace: R.ace ?? R.base, special: R.special ?? R.ante, burned: R.ante * (R.burnExtra ?? 1) });
+  // Coins needed to sit down at an online table: enough for two unlucky rounds, rounded up to 50.
+  // Unlucky: the entry, the highest payment, burned, two aces and one special secret
+  const badRound = R => { const A = amounts(R); return A.entry + Math.max(A.win, A.laban, A.tongits) + A.burned + A.ace * 2 + A.special; };
+  const minCoins = R => Math.ceil(badRound(R) * 2 / 50) * 50;
 
   // ---------- rng ----------
   function mulberry32(seed) {
@@ -730,8 +765,9 @@ const TongitsEngine = (() => {
         const m = st.melds[a.meld];
         removeFromHand(st, p, [a.card]);
         m.cards = sortMeld(m.cards.concat([a.card]));
+        if (rank(a.card) === 1) m.aces = (m.aces || []).concat([a.card]); // pays the owner of the meld like a pocket ace
         if (m.owner !== p) st.players[m.owner].blocked = true;
-        log(st, `${P.name} laid off ${label(a.card)} on ${m.owner === p ? 'own' : (st.players[m.owner].name === 'You' ? 'your' : st.players[m.owner].name + '’s')} meld.`);
+        log(st, `${P.name} laid off ${label(a.card)} on ${m.owner === p ? 'own' : (st.players[m.owner].name === 'You' ? 'your' : st.players[m.owner].name + '’s')} meld.${rank(a.card) === 1 ? ' The ace counts as a special card.' : ''}`);
         afterHandChange(st, p);
         break;
       }
@@ -776,25 +812,28 @@ const TongitsEngine = (() => {
     if (!st.players[p].hand.length) endTongits(st, p);
   }
 
-  // What the winner's hidden cards are worth: each loser pays `each`
+  // What the winner's special cards are worth: each loser pays `each`. Hidden four of a kinds and straight flushes,
+  // aces in the hand, and aces that were added (sapaw) to the winner's melds, by anyone
   function secretBonus(st, p) {
-    const hand = st.players[p].hand, R = st.rules;
-    const groups = bestPartition(hand, true).melds.filter(m => bonusType(m)).map(m => ({ type: bonusType(m), cards: sortMeld(m), amount: R.ante }));
+    const hand = st.players[p].hand, A = amounts(st.rules);
+    const groups = bestPartition(hand, true).melds.filter(m => bonusType(m)).map(m => ({ type: bonusType(m), cards: sortMeld(m), amount: A.special }));
     const aces = hand.filter(c => rank(c) === 1);
-    return { groups, aces, acesAmount: aces.length * R.base, each: groups.length * R.ante + aces.length * R.base };
+    const laid = st.melds.filter(m => m.owner === p).flatMap(m => m.aces || []);
+    return { groups, aces, laid, ace: A.ace, acesAmount: aces.length * A.ace, laidAmount: laid.length * A.ace, each: groups.length * A.special + (aces.length + laid.length) * A.ace };
   }
 
-  function settle(st, winner, kind, multFor, extra) {
-    const R = st.rules;
+  // whyFor(i): what loser i pays for: 'win', 'laban' or 'tongits'
+  function settle(st, winner, kind, whyFor, extra) {
+    const R = st.rules, A = amounts(R);
     const bonus = secretBonus(st, winner);
     const pays = {};
     let total = 0;
     st.players.forEach((P, i) => {
       if (i === winner) return;
       const burned = !hasHouse(st, i);
-      const normal = R.base * multFor(i), burnFee = burned ? R.ante * R.burnExtra : 0;
-      const amt = normal + burnFee + bonus.each;
-      pays[i] = { amount: amt, burned, normal, burnFee, bonus: bonus.each };
+      const why = whyFor(i), normal = A[why], burnFee = burned ? A.burned : 0;
+      const full = normal + burnFee + bonus.each, amt = R.noDebt ? Math.min(full, Math.max(0, P.chips)) : full;
+      pays[i] = { amount: amt, short: full - amt, burned, why, normal, burnFee, bonus: bonus.each };
       P.chips -= amt; total += amt;
     });
     st.players[winner].chips += total;
@@ -819,7 +858,7 @@ const TongitsEngine = (() => {
 
   function endTongits(st, p) {
     log(st, `Tong-its! ${st.players[p].name}: ${st.players[p].hand.length ? 'every card grouped' : 'no cards left'}.`);
-    settle(st, p, 'tongits', () => st.rules.tongitsMult);
+    settle(st, p, 'tongits', () => 'tongits');
   }
 
   // Lowest deadwood wins; ties go to `tieOrder` order
@@ -837,7 +876,7 @@ const TongitsEngine = (() => {
     const tieOrder = st.rules.challengerWinsTie ? fighters.concat([c]) : [c].concat(fighters);
     const winner = fighters.length ? lowest(st, contenders, tieOrder) : c;
     log(st, fighters.length ? `Fight won by ${st.players[winner].name}.` : `Nobody fought, so the caller ${st.players[c].name} wins.`);
-    settle(st, winner, 'fight', i => (contenders.includes(i) ? st.rules.fightLoserMult : 1), { caller: c, responses: Object.assign({}, f.responses) });
+    settle(st, winner, 'fight', i => (contenders.includes(i) ? 'laban' : 'win'), { caller: c, responses: Object.assign({}, f.responses) });
   }
 
   function endStockOut(st) {
@@ -846,7 +885,7 @@ const TongitsEngine = (() => {
     if (!contenders.length) contenders = order;
     const winner = lowest(st, contenders, order);
     log(st, `The stock ran out. Lowest hand: ${st.players[winner].name}.`);
-    settle(st, winner, 'stock', () => 1);
+    settle(st, winner, 'stock', () => 'win');
   }
 
   // ---------- helpers for the UI ----------
@@ -954,6 +993,11 @@ const TongitsEngine = (() => {
     for (const c of part.deadwood) {
       const t = layoffTargets(st, c);
       if (t.length) {
+        const own = t.find(i => st.melds[i].owner === p);
+        if (rank(c) === 1) { // an ace pays the owner of the meld
+          if (own === undefined && part.deadwood.length > 1) continue;
+          return { type: 'layoff', card: c, meld: own ?? t[0] };
+        }
         const other = t.find(i => st.melds[i].owner !== p); // laying on others also blocks their fight call
         return { type: 'layoff', card: c, meld: other ?? t[0] };
       }
@@ -964,7 +1008,7 @@ const TongitsEngine = (() => {
   }
 
   return {
-    SUITS, RANKS, DEFAULT_RULES, LEVELS,
+    SUITS, RANKS, DEFAULT_RULES, LEVELS, amounts, minCoins,
     suit, rank, value, isRed, label, longName,
     mulberry32, shuffle, newDeck,
     meldType, bonusType, secretBonus, isMeld, sortMeld, canLayOff, handValue, candidateMelds, bestPartition, isPuro, puroPairs, deadwoodValue,
@@ -1202,8 +1246,8 @@ function seatHTML(i) {
   const on = (S.phase === 'start' || S.phase === 'play') && S.turn === i || S.phase === 'fight' && (net.on ? S.fight.pending.includes(i) : S.fight.pending[0] === i);
   const n = P.hand.length, shown = Math.min(n, 4);
   const backs = Array.from({ length: shown }, () => backHTML(true)).join('');
-  const tag = net.on && net.room.seats[i].kind === 'human' && !net.room.seats[i].on ? '<span class="tag off">Away</span>' : on && i !== ME ? '<span class="tag">Thinking…</span>' : P.blocked ? '<span class="tag blk" title="Someone laid off on their meld">Fight blocked</span>' : '';
-  return `<div class="who ${on ? 'on' : ''}">${hitter(i)}<div class="av">${avatar(i)}${on ? ring() : ''}</div><div><b>${esc(P.name)}${S.dealer === i ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${tag}
+  const tag = net.on && net.room.seats[i].kind === 'human' && !net.room.seats[i].on ? `<span class="tag off">${net.room.seats[i].left ? 'Left' : 'Away'}</span>` : on && i !== ME ? '<span class="tag">Thinking…</span>' : P.blocked ? '<span class="tag blk" title="Someone laid off on their meld">Fight blocked</span>' : '';
+  return `<div class="who ${on ? 'on' : ''}">${hitter(i)}<div class="av">${avatar(i)}${on ? ring() : ''}</div><div><b>${esc(P.name)}${S.dealer === i ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${net.on && net.room.seats[i].owes ? noteTag : ''}${tag}
     <div class="backs" aria-label="${n} cards">${backs}<span class="count">${n}</span></div></div>
     <div class="melds">${meldsHTML(i)}</div>`;
 }
@@ -1225,7 +1269,7 @@ function renderTop() {
   $('stake').textContent = fmt(S.rules.base);
   const k = S.streak;
   const note = k.p === null ? 'Win 2 in a row' : k.p === ME ? 'Win again for hits!' : `${esc(S.players[k.p].name)} is 1 win from hits`;
-  $('nCoins').textContent = S.players[ME].chips.toLocaleString(); $('nGift').classList.toggle('new', !settings.gift);
+  $('nCoins').textContent = myCoins(); $('nGift').classList.toggle('new', netReady() ? giftReady() : !settings.gift);
   $('pot').innerHTML = `<div class="pl"><h2><span class="pc">Hits pot</span><span class="ph">Hit Pot</span></h2><strong><span class="chip"></span>${S.pot.toLocaleString()}</strong></div><small>${k.p === null ? '' : FLAME}<span class="nt">${note}</span></small>`;
 }
 
@@ -1267,7 +1311,7 @@ function renderTray() {
   const lock = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffe08a" stroke-width="2.6"><rect x="4" y="10" width="16" height="11" rx="2.5" fill="#ffe08a"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
   const tray = $('tray');
   tray.classList.toggle('none', !secrets.length);
-  tray.innerHTML = secrets.map((g, i) => `<button class="sg" data-g="${i}" aria-pressed="${g.every(c => sel.has(c))}" aria-label="Secret group ${g.map(E.label).join(' ')}">${g.map(c => cardHTML(c, { mini: true })).join('')}${E.bonusType(g) ? `<span class="lk pay" title="Win with this secret and each loser pays you ${fmt(S.rules.ante)}">+${fmt(S.rules.ante)}</span>` : `<span class="lk">${lock}</span>`}</button>`).join('');
+  tray.innerHTML = secrets.map((g, i) => `<button class="sg" data-g="${i}" aria-pressed="${g.every(c => sel.has(c))}" aria-label="Secret group ${g.map(E.label).join(' ')}">${g.map(c => cardHTML(c, { mini: true })).join('')}${E.bonusType(g) ? `<span class="lk pay" title="Win with this secret and each loser pays you ${fmt(E.amounts(S.rules).special)}">+${fmt(E.amounts(S.rules).special)}</span>` : `<span class="lk">${lock}</span>`}</button>`).join('');
 }
 
 function renderHand() {
@@ -1435,13 +1479,13 @@ function statusText() {
     return msg + '.';
   }
   if (canTongits()) return '<b>Every card is grouped.</b> Press Tong-its to win the round!';
-  if (selectedGroup() >= 0 && E.bonusType(s)) return `Press <b>Meld</b> to lay it down, or keep it secret: if you win, each loser pays you <b>${fmt(S.rules.ante)}</b> for it. In your hand it counts as your house.`;
+  if (selectedGroup() >= 0 && E.bonusType(s)) return `Press <b>Meld</b> to lay it down, or keep it secret: if you win, each loser pays you <b>${fmt(E.amounts(S.rules).special)}</b> for it. In your hand it counts as your house.`;
   if (selectedGroup() >= 0) return E.hasHouse(S, ME) ? 'Press <b>Meld</b> to lay this group down, or keep it secret.' : 'Press <b>Meld</b> to lay this group down as your house.';
   if (s.length === 1) {
     const targets = E.layoffTargets(S, s[0]);
     return targets.length ? `<b>Sapaw:</b> ${E.label(s[0])} can’t be discarded. Tap the glowing meld to lay it off.` : `Discard ${E.label(s[0])}, or select more cards to make a meld.`;
   }
-  if (E.bonusType(s)) return `<b>Bonus group!</b> Keep it in your hand: you don’t need to meld, and if you win each loser pays you <b>${fmt(S.rules.ante)}</b>.`;
+  if (E.bonusType(s)) return `<b>Bonus group!</b> Keep it in your hand: you don’t need to meld, and if you win each loser pays you <b>${fmt(E.amounts(S.rules).special)}</b>.`;
   if (s.length >= 3) return E.isMeld(s) ? (E.hasHouse(S, ME) ? 'That is a group. <b>Group</b> keeps it secret, <b>Meld</b> lays it down.' : 'That is a group. <b>Meld</b> it as your house, or <b>Group</b> it to set it aside.') : 'Not a meld. Use 3–4 of a kind, or 3+ in a row of one suit.';
   return S.firstTurn && S.dealer === ME && P.hand.length === 13 ? '<b>You deal and start with 13 cards.</b> Lay down any melds, then discard one card.' : 'Lay down melds or lay off cards, then <b>discard</b> one card to end your turn.';
 }
@@ -1625,7 +1669,7 @@ function handGroups(h) {
 function bonusHTML(R) {
   const b = R.bonus; if (!b || !b.each) return '';
   const names = { quads: 'Secret four of a kind', flush: 'Secret straight flush' };
-  return `<ul class="bon">${b.groups.map(g => `<li><span>${names[g.type]} (${g.cards.map(E.label).join(' ')})</span><b>+${fmt(g.amount)} each</b></li>`).join('')}${b.aces.length ? `<li><span>${b.aces.length} pocket ace${b.aces.length > 1 ? 's' : ''} × ${fmt(S.rules.base)}</span><b>+${fmt(b.acesAmount)} each</b></li>` : ''}</ul>`;
+  return `<ul class="bon">${b.groups.map(g => `<li><span>${names[g.type]} (${g.cards.map(E.label).join(' ')})</span><b>+${fmt(g.amount)} each</b></li>`).join('')}${b.aces.length ? `<li><span>${b.aces.length} pocket ace${b.aces.length > 1 ? 's' : ''} × ${fmt(b.ace ?? S.rules.base)}</span><b>+${fmt(b.acesAmount)} each</b></li>` : ''}${b.laid && b.laid.length ? `<li><span>${b.laid.length} ace${b.laid.length > 1 ? 's' : ''} added to the bahay × ${fmt(b.ace)}</span><b>+${fmt(b.laidAmount)} each</b></li>` : ''}</ul>`;
 }
 function showResult() {
   const R = S.result, w = S.players[R.winner];
@@ -1638,15 +1682,17 @@ function showResult() {
     const notes = [];
     if (pay && pay.burned) notes.push('burned');
     if (R.kind === 'fight') notes.push(i === R.caller ? 'called the fight' : R.responses[i] === 'fight' ? 'fought' : R.responses[i] === 'fold' ? 'folded' : '');
-    const parts = pay && pay.normal !== undefined ? [`${fmt(pay.normal)} ${R.kind === 'tongits' ? 'Tong-its' : pay.normal > S.rules.base ? 'lost fight' : 'stake'}`, pay.burnFee ? `${fmt(pay.burnFee)} burned` : '', pay.bonus ? `${fmt(pay.bonus)} secrets` : ''].filter(Boolean) : [];
+    const parts = pay && pay.normal !== undefined ? [`${fmt(pay.normal)} ${{ tongits: 'Tong-its', laban: 'lost fight', win: 'stake' }[pay.why] || 'stake'}`, pay.burnFee ? `${fmt(pay.burnFee)} burned` : '', pay.bonus ? `${fmt(pay.bonus)} ${R.bonus.laid && R.bonus.laid.length ? 'special cards' : 'secrets'}` : ''].filter(Boolean) : [];
+    if (pay && pay.short) notes.push('all they had');
     const why = parts.length ? `<div class="why">Pays ${parts.join(' + ')}</div>` : '';
     return `<div class="rp ${i === R.winner ? 'win' : ''}"><div class="av">${avatar(i)}</div><div>${hitter(i)}<b>${esc(P.name)}</b> · ${R.deadwood[i]} pts ${notes.filter(Boolean).length ? '<small>(' + notes.filter(Boolean).join(', ') + ')</small>' : ''}${why}<div class="cards">${R.hands[i].length ? handGroups(R.hands[i]) : '<small>No cards left</small>'}</div></div>${amt}</div>`;
   }).join('');
-  openDlg(`${net.on ? countBar() : ''}<h2 id="dlgTitle">${esc(title)}</h2><p>${R.winner === ME ? 'Nice round!' : 'Better luck next round.'} Next dealer: ${esc(w.name)}.</p>${R.hit ? `<p class="hits">Hits! ${esc(w.name)} won 2 in a row: +${R.hit.toLocaleString()} from the pot</p>` : `<p>Hits pot: <b>${S.pot.toLocaleString()}</b>. ${w.name === 'You' ? 'Win the next round to take it.' : esc(w.name) + ' takes it by winning the next round.'}</p>`}${bonusHTML(R)}<div class="res">${rows}</div>
+  openDlg(`${net.on ? countBar() : ''}<h2 id="dlgTitle">${esc(title)}</h2>${isBroke() ? '<p class="brk">You have no coins left for the next round.</p><div class="row wide"><button class="btn gold" data-do="bumbay">Utang kay Bumbay</button></div>' : ''}<p>${R.winner === ME ? 'Nice round!' : 'Better luck next round.'} Next dealer: ${esc(w.name)}.</p>${R.hit ? `<p class="hits">Hits! ${esc(w.name)} won 2 in a row: +${R.hit.toLocaleString()} from the pot</p>` : `<p>Hits pot: <b>${S.pot.toLocaleString()}</b>. ${w.name === 'You' ? 'Win the next round to take it.' : esc(w.name) + ' takes it by winning the next round.'}</p>`}${bonusHTML(R)}<div class="res">${rows}</div>
     <div class="row"><button class="btn alt" data-do="close">View table</button><button class="btn gold" data-do="next" ${net.on && net.room.ready.includes(0) ? 'disabled' : ''}>${net.on ? `${net.room.ready.includes(0) ? 'Starting' : 'Ready'} · <span data-count>${secs()}</span>` : 'Next round'}</button></div>`, 'result');
 }
 
 function showRules() {
+  const A = E.amounts(S.rules);
   openDlg(`<h2 id="dlgTitle">How to play Tong-its</h2>
   <p>Three players, one 52-card deck, no jokers. Get rid of your cards by laying down melds, or finish with the lowest unmatched points.</p>
   <h3>Deal</h3><ul><li>The dealer gets 13 cards, the others 12. The other 15 cards are the stock.</li><li>The dealer starts and skips the draw on the first turn. The winner of a round deals the next one.</li></ul>
@@ -1655,13 +1701,13 @@ function showRules() {
   <li><b>Lay off</b> single cards onto any meld on the table, yours or an opponent’s. Select one card, then tap the glowing meld.</li>
   <li>End your turn by <b>discarding</b> one card.</li><li><b>Sapaw rule:</b> a card that fits any meld on the table can’t be discarded. Lay it off or keep it.<span class="pc"> On your turn, these cards have a gold edge on top.</span></li></ul>
   <h3>House and secret groups</h3><ul><li>Your first meld on the table is your <b>house</b>.</li><li>A <b>four of a kind</b> or a <b>straight flush of 5 or more</b> in your hand also counts as your house. You don’t need to meld anything: you can fight, win by Tong-its, and you can’t be burned.</li><li>Once you have a house, other sets and runs can stay <b>secret</b> in your hand. They count as 0 points and opponents can’t see them or lay off on them.</li><li class="ph">Complete groups in your hand are colored. <b>Hold</b> a finger on a colored card to select its whole group. You can lay it down whenever you like: on your turn, after drawing, press <b>Meld</b>. Complete groups move to the left by themselves. <b>Auto sort</b> also puts puro (almost complete groups) before loose cards.</li><li class="pc">Select a set or run and press <b>Group</b> to set it aside on the left. You can lay a secret group down whenever you like: on your turn, after drawing, tap the group and press <b>Meld</b>. <b>Ungroup</b> puts the cards back in your hand.</li></ul>
-  <h3>Ways to win</h3><ul><li><b>Tong-its:</b> have a house and no loose cards: every card left in your hand is in a group, or you have none left. Each loser pays ${S.rules.tongitsMult}× the stake (${fmt(S.rules.base * S.rules.tongitsMult)}), or ${fmt(S.rules.base * S.rules.tongitsMult + S.rules.ante * S.rules.burnExtra)} if burned.</li>
+  <h3>Ways to win</h3><ul><li><b>Tong-its:</b> have a house and no loose cards: every card left in your hand is in a group, or you have none left. Each loser pays ${fmt(A.tongits)}, or ${fmt(A.tongits + A.burned)} if burned.</li>
   <li><b>Fight:</b> at the start of your turn, before drawing, if you have a house you may call a fight. Opponents with a house choose to fight or fold. The lowest unmatched points wins; a challenger wins a tie. If an opponent laid off on your meld since your last turn, you can’t call a fight this turn.</li>
   <li><b>Stock runs out:</b> after the last stock card is drawn and discarded, the lowest unmatched points among players with a house wins.</li></ul>
-  <h3>Secret bonuses</h3><ul><li>Only the winner is paid, and only for cards still hidden in hand. Cards on the table don’t count.</li><li><b>Secret four of a kind</b> (such as four aces) or <b>secret straight flush</b> (5 or more in a row of one suit): each loser pays the winner ${fmt(S.rules.ante)}, the same as one player’s hits pot contribution, for each group.</li><li><b>Pocket aces:</b> each loser pays the stake (${fmt(S.rules.base)}) for every ace in the winner’s hand. Four secret aces earn both bonuses.</li></ul>
+  <h3>Special cards</h3><ul><li>Only the winner is paid for these. Groups on the table don’t count, only the ones still hidden in the hand.</li><li><b>Secret four of a kind</b> (such as four aces) or <b>secret straight flush</b> (5 or more in a row of one suit): each loser pays the winner ${fmt(A.special)} for each group.</li><li><b>Pocket aces:</b> each loser pays ${fmt(A.ace)} for every ace in the winner’s hand. Four secret aces earn both bonuses.</li><li><b>Ace on your bahay:</b> an ace added (sapaw) to your meld on the table also pays you ${fmt(A.ace)} when you win, even if another player added it. Aces that were in the meld from the start don’t count.</li></ul>
   <h3>Hits pot</h3><ul><li>Every player puts ${fmt(S.rules.ante)} chips in the pot at the start of each round.</li><li>Win <b>2 rounds in a row</b> and that is <b>hits</b>: you take the whole pot, on top of the round’s winnings.</li><li>The <b>flame</b> marks the <b>hitter</b>: the player who won the last round and takes the pot with one more win.</li><li>If someone else wins, the flame moves to them and the pot keeps growing. After hits, the count and the pot start again from zero.</li></ul>
   <h3>Points and chips</h3><ul><li>A = 1, 2–10 face value, J/Q/K = 10. Cards that form melds still in your hand don’t count.</li>
-  <li>Each loser pays the stake (${fmt(S.rules.base)}). Losing a fight, whether you called it or joined it, costs double (${fmt(S.rules.base * 2)}), plus the winner’s aces and secret bonuses.</li><li><b>Burned</b> means you have no house when the round ends: no meld on the table, and no four of a kind or straight flush in your hand. You also pay the winner a burned fee of ${fmt(S.rules.ante * S.rules.burnExtra)}, the same as one player’s hits pot entry: ${fmt(S.rules.base + S.rules.ante * S.rules.burnExtra)} instead of ${fmt(S.rules.base)} in a normal win.</li>
+  <li>Each loser pays the stake (${fmt(S.rules.base)}). Losing a fight, whether you called it or joined it, costs ${fmt(A.laban)}, plus the winner’s aces and secret bonuses.</li><li><b>Burned</b> means you have no house when the round ends: no meld on the table, and no four of a kind or straight flush in your hand. You also pay the winner a burned fee of ${fmt(S.rules.ante * S.rules.burnExtra)}, the same as one player’s hits pot entry: ${fmt(S.rules.base + S.rules.ante * S.rules.burnExtra)} instead of ${fmt(S.rules.base)} in a normal win.</li>
   <li>Tap <b>Stake</b> at the top to choose a stake from 1 to 1,000 and a hits pot from 5 to 5,000.</li><li>Chips are practice points only. A player who can’t pay into the pot gets new practice chips.</li></ul>
   <div class="row"><button class="btn" data-do="close">Got it</button></div>`, 'rules');
 }
@@ -1694,7 +1740,7 @@ function showStakes() {
 
 function showSettings() {
   openDlg(`<h2 id="dlgTitle">Settings</h2><div class="set">
-  ${netReady() ? `<h3 class="onl">Room ${esc(net.code)}</h3><label class="onl">Stake and hit pot <span class="mono">${fmt(S.rules.base)} / ${fmt(S.rules.ante)}</span></label><label class="onl">Leave this room <button class="tool" data-do="leave">Leave</button></label><label class="ph solo">Main menu <button class="tool" data-do="home">Open</button></label>` : ''}
+  ${netReady() ? `<h3 class="onl">Room ${esc(net.code)}</h3><label class="onl">Normal win and Hit Pot <span class="mono">${fmt(S.rules.base)} / ${fmt(S.rules.ante)}</span></label><label class="ph">My coins <button class="tool" data-do="purse">Open</button></label><label class="ph">Leaderboard <button class="tool" data-do="top">Open</button></label><label class="onl">Leave this room <button class="tool" data-do="leave">Leave</button></label><label class="ph solo">Main menu <button class="tool" data-do="home">Open</button></label>` : ''}
   <h3 class="ph solo">Game</h3>
   <label class="solo">Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
   <label class="ph solo">Stake and hits pot <button class="tool" data-do="stakes">${fmt(S.rules.base)} / ${fmt(S.rules.ante)}</button></label>
@@ -1705,7 +1751,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v2.1</span></label>
+  <label>Version <span class="mono">v2.3</span></label>
   <label class="solo">Shuffle seed <span class="mono">${S.seed}·r${S.round}</span></label>
   </div>
   <h3 class="solo">Self-test</h3><p class="solo">Plays computer-only matches and checks that every move was legal and no cards or chips went missing.</p>
@@ -1792,7 +1838,7 @@ $('aDiscard').onclick = () => { const s = selArr(); if (s.length === 1) act(ME, 
 $('aFight').onclick = () => canTongits() ? act(ME, { type: 'tongits' }) : confirmFight();
 $('tSort').onclick = () => { settings.sort = { groups: 'suit', suit: 'rank', rank: 'groups', custom: 'groups', auto: 'groups' }[settings.sort]; saveLocal(); render(); };
 $('nMenu').onclick = () => $('bSettings').click();
-document.querySelectorAll('[data-soon]').forEach(b => { b.onclick = () => { if (b.id === 'nGift') { b.classList.remove('new'); settings.gift = 1; saveLocal(); } toast(b.dataset.soon + ': coming soon'); }; });
+document.querySelectorAll('[data-soon]').forEach(b => { b.onclick = () => { if (netReady() && b.dataset.soon !== 'Diamonds') { b.id === 'nGift' ? takeGift() : showMyCoins(); return; } if (b.id === 'nGift') { b.classList.remove('new'); settings.gift = 1; saveLocal(); } toast(b.dataset.soon + ': coming soon'); }; });
 $('tClear').onclick = () => { sel.clear(); hint.clear(); render(); };
 $('tHint').onclick = () => {
   if (!myTurn()) return;
@@ -1831,7 +1877,7 @@ $('bSound').onclick = () => { settings.sound = !settings.sound; wakeAudio(); $('
 $('sheet').addEventListener('click', e => {
   const d = e.target.closest('[data-do]'); if (!d) return;
   const k = d.dataset.do;
-  if (k === 'close') { closeDlg(); if (S.phase === 'over') showReplayBar(); }
+  if (k === 'close') { closeDlg(); if (S && S.phase === 'over') showReplayBar(); }
   if (k === 'next') { startRound(); if (net.on) { d.disabled = true; d.firstChild.textContent = 'Starting · '; } }
   if (k === 'stakes') showStakes();
   if (k === 'rules') showRules();
@@ -1841,10 +1887,13 @@ $('sheet').addEventListener('click', e => {
   if (k === 'selftest') selfTest();
   if (k === 'reset') { newMatch(); }
   if (k === 'home') { solo = { S, order, secrets }; showHome(); }
-  if (k === 'leave') netLeave();
+  if (k === 'leave') askLeave();
+  if (k === 'reallyleave') { closeDlg(); netLeave(); }
+  if (k === 'bumbay') showBumbay(S.rules.ante);
+  coinDo(k, +d.dataset.n);
 });
-$('dlg').addEventListener('click', e => { if (e.target.id === 'dlg' && dlgKind !== 'fight') { closeDlg(); if (S.phase === 'over') showReplayBar(); } });
-addEventListener('keydown', e => { if (e.key === 'Escape' && dlgKind && dlgKind !== 'fight') { closeDlg(); if (S.phase === 'over') showReplayBar(); } });
+$('dlg').addEventListener('click', e => { if (e.target.id === 'dlg' && dlgKind !== 'fight') { closeDlg(); if (S && S.phase === 'over') showReplayBar(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && dlgKind && dlgKind !== 'fight') { closeDlg(); if (S && S.phase === 'over') showReplayBar(); } });
 function showReplayBar() { $('status').innerHTML = statusText(); }
 $('status').addEventListener('click', e => {
   const b = e.target.closest('[data-over]'); if (!b || S.phase !== 'over') return;
@@ -1869,25 +1918,99 @@ const randomText = (n, abc) => [...crypto.getRandomValues(new Uint32Array(n))].m
 const linkCode = () => { const m = location.hash.match(/^#room=([A-HJ-NP-Z2-9]{5})$/i); return m ? m[1].toUpperCase() : ''; };
 const roomLink = () => (window.TONGITS_LOOP ? 'https://your-game-address/' : location.origin + location.pathname) + '#room=' + net.code;
 
+// ---------- my coins: the server keeps them, the phone only shows them ----------
+const purse = { coins: null, gift: 500, next: 0, week: 0, won: 0, rounds: 0 };
+const KEYNAME = 'tongits-player', isKey = k => /^[A-HJ-NP-Z2-9]{16}$/.test(k);
+let keyNow = '';
+const myKey = () => { if (keyNow) return keyNow; try { keyNow = localStorage.getItem(KEYNAME) || ''; } catch (e) {} if (!isKey(keyNow)) { keyNow = randomText(16, ABC); try { localStorage.setItem(KEYNAME, keyNow); } catch (e) {} } return keyNow; };
+async function api(what, body = {}) {
+  if (window.TONGITS_API) return window.TONGITS_API(what, body);
+  const r = await fetch(NETURL.replace(/\/+$/, '') + '/' + what, { method: 'POST', body: JSON.stringify({ key: myKey(), name: settings.name || '', ...body }) });
+  if (!r.ok) throw new Error(r.status); return r.json();
+}
+const giftReady = () => purse.coins !== null && Date.now() >= purse.next;
+function gotPurse(w) { Object.assign(purse, { coins: w.coins, gift: w.gift, next: w.giftIn ? Date.now() + w.giftIn : 0, week: w.week, won: w.won, rounds: w.rounds, debt: w.debt || 0, loans: w.loans || 0, good: !!w.good }); showPurse(); }
+function showPurse() { // every place that shows my coins
+  const t = purse.coins === null ? '…' : fmt(purse.coins);
+  document.querySelectorAll('[data-coins]').forEach(e => { e.textContent = t; });
+  document.querySelectorAll('.gift').forEach(e => e.classList.toggle('new', giftReady()));
+  if (S) $('nCoins').textContent = myCoins();
+}
+// The top bar: the wallet, or in a room the coins on the table
+const myCoins = () => fmt(net.on || purse.coins === null ? S.players[ME].chips : purse.coins);
+async function loadPurse() { if (!netReady()) return; try { gotPurse(await api('me')); } catch (e) {} }
+const inTime = ms => { const m = Math.max(1, Math.ceil(ms / 6e4)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+let giving = false;
+async function takeGift() {
+  if (giving) return; if (purse.coins !== null && !giftReady()) { toast(`Next free coins in ${inTime(purse.next - Date.now())}`); return; }
+  giving = true;
+  try { const w = await api('gift'); gotPurse(w); if (w.got) { SFX.win(); toast(`+${fmt(w.gift)} coins! ${net.on && net.room && net.room.playing ? 'You see them after this round.' : 'Come back tomorrow for more.'}`); } else toast(`Next free coins in ${inTime(w.giftIn)}`); }
+  catch (e) { toast('No connection. Try again later.'); }
+  giving = false; if (dlgKind === 'purse') showMyCoins();
+}
+function showMyCoins() {
+  const k = myKey().match(/.{4}/g).join('-');
+  openDlg(`<h2 id="dlgTitle">My coins</h2><p class="big"><span class="chip"></span> <span data-coins></span></p>
+    <p>This week: <b>${purse.week > 0 ? '+' : ''}${fmt(purse.week)}</b> · All time: <b>${purse.won > 0 ? '+' : ''}${fmt(purse.won)}</b></p>
+    <div class="row wide"><button class="btn gold" data-do="gift" ${giftReady() ? '' : 'disabled'}>${giftReady() ? `Get ${fmt(purse.gift)} free coins` : purse.coins === null ? 'No connection' : `Free coins in ${inTime(purse.next - Date.now())}`}</button><button class="btn" data-do="top">Leaderboard</button></div>
+    <h3>Recovery code</h3><p>Your coins belong to this phone. With this code you get them back on a new phone or after deleting the app. Keep it secret, like a password.</p>
+    <div class="code16">${k}</div><div class="row wide"><button class="btn alt" data-do="copycode">Copy code</button><button class="btn alt" data-do="usecode">Use another code</button></div>
+    <div class="row"><button class="btn" data-do="close">Done</button></div>`, 'purse');
+  showPurse();
+}
+function showUseCode() {
+  openDlg(`<h2 id="dlgTitle">Use a recovery code</h2><p>Type the code from your other phone. This phone then uses those coins. The coins on this phone now stay under their own code, so copy that first if you want to keep them.</p>
+    <label class="fl">Recovery code<input id="rCode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM-NPQR"></label><p class="hn" id="rErr"></p>
+    <div class="row"><button class="btn alt" data-do="purse">Back</button><button class="btn gold" data-do="setcode">Use this code</button></div>`, 'usecode');
+}
+async function useCode() {
+  const k = $('rCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), err = t => { const e = $('rErr'); if (e) e.textContent = t; };
+  if (!isKey(k)) return err('A code has 16 letters and numbers.');
+  if (net.on) return err('Leave the room first.');
+  err('Checking…');
+  try {
+    if (!(await api('known', { key: k })).known) return err('No wallet with that code. Check every letter.');
+    keyNow = k; try { localStorage.setItem(KEYNAME, k); } catch (e) {} keepRoom(null); purse.coins = null;
+    const w = await api('me', { name: '' }); if (w.name) { settings.name = w.name; saveLocal(); } gotPurse(w); toast('Welcome back! Your coins are here.'); showMyCoins(); if (!$('home').hidden) { const d = $('sheet').innerHTML; showHome(); openDlg(d, 'purse'); showPurse(); }
+  } catch (e) { err('No connection. Try again later.'); }
+}
+let board = null, boardTab = 'week';
+async function showBoard() {
+  openDlg('<h2 id="dlgTitle">Leaderboard</h2><p>Loading…</p><div class="row"><button class="btn" data-do="close">Done</button></div>', 'top');
+  try { board = await api('top'); if (dlgKind === 'top') drawBoard(); } catch (e) { if (dlgKind === 'top') $('sheet').querySelector('p').textContent = 'No connection. Try again later.'; }
+}
+function drawBoard() {
+  const utang = boardTab === 'utang';
+  const L = board[boardTab] || [], me = board.me && board.me[boardTab], n = w => utang ? fmt(w) : `${w > 0 ? '+' : w < 0 ? '−' : ''}${fmt(Math.abs(w))}`;
+  const row = (x, rank) => `<li class="${x.me ? 'me' : ''}"><b class="rk r${rank}">${rank}</b><span>${esc(x.name)}${x.me ? ' (you)' : ''}${x.good ? ' <small class="good">Good payer</small>' : ''}</span><b class="${x.won < 0 || utang ? 'minus' : 'plus'}">${n(x.won)}</b></li>`;
+  openDlg(`<h2 id="dlgTitle">Leaderboard</h2><div class="seg three" role="group" aria-label="Period">${[['week', 'This week'], ['all', 'All time'], ['utang', 'Utang']].map(([k, t]) => `<button data-do="tab-${k}" aria-pressed="${boardTab === k}">${t}</button>`).join('')}</div>
+    ${L.length ? `<ol class="board">${L.map((x, i) => row(x, i && L[i - 1].won === x.won ? L.findIndex(y => y.won === x.won) + 1 : i + 1)).join('')}${me && !L.some(x => x.me) ? row({ name: settings.name || 'Player', won: me.won, me: true, good: purse.good && !utang }, me.rank) : ''}</ol>` : utang ? '<p>Nobody owes Bumbay anything. Good payers!</p>' : `<p>Nobody yet${boardTab === 'week' ? ' this week' : ''}. Play a round with a friend and you’re first!</p>`}
+    <p class="small">${utang ? 'Who owes Bumbay the most. 😄' : 'Coins won in rounds with at least two real people.'}${boardTab === 'week' ? ` A new week starts in ${board.endsIn > 864e5 ? Math.ceil(board.endsIn / 864e5) + ' days' : inTime(board.endsIn)}.` : ''}</p>
+    <div class="row"><button class="btn" data-do="close">Done</button></div>`, 'top');
+}
+function coinDo(k, n) {
+  if (k === 'loan' || k === 'repay') bumbayDo(k, n);
+  if (k === 'gift') takeGift(); if (k === 'top') showBoard(); if (k === 'purse') showMyCoins(); if (k === 'usecode') showUseCode(); if (k === 'setcode') useCode();
+  if (k === 'copycode') navigator.clipboard.writeText(myKey().match(/.{4}/g).join('-')).then(() => toast('Code copied'), () => toast('Couldn’t copy. Write it down instead.'));
+  if (k === 'tab-week' || k === 'tab-all' || k === 'tab-utang') { boardTab = k.slice(4); drawBoard(); }
+}
+
 // ---------- splash page ----------
 const home = html => { $('home').innerHTML = `<div class="hp">${html}</div>`; $('home').hidden = false; clearTimeout(aiTimer); clearTimeout(resultTimer); clearTimeout(dealTimer); closeDlg(); };
-const homeLogo = () => `<div class="hl0">${document.querySelector('.tb .lg').outerHTML}<div class="fan">${[23, 50, 12].map(c => cardHTML(c)).join('')}</div></div>`;
+const homeLogo = () => `<div class="hl0">${document.querySelector('.tb .lg').outerHTML}</div>`;
 const field = (id, label, value, extra) => `<label class="fl">${label}<input id="${id}" value="${esc(value)}" autocomplete="off" autocorrect="off" spellcheck="false" ${extra}></label>`;
 const nameField = () => field('hName', 'Your name', settings.name || '', 'maxlength="12" placeholder="For example: Ana" enterkeyhint="done"');
 function showHome(note) {
   const r = lastRoom(), has = solo && solo.S && solo.S.players;
-  home(`${homeLogo()}${note ? `<p class="hn">${esc(note)}</p>` : ''}<div class="hb">
+  home(`<div class="ht"><button class="wal" data-h="purse" aria-label="My coins"><span class="chip"></span><span data-coins></span></button><button class="gift" data-h="gift" aria-label="Daily free coins">${$('nGift').innerHTML}</button></div>${homeLogo()}${note ? `<p class="hn">${esc(note)}</p>` : ''}<div class="hb">
     ${r ? `<button class="act hgreen" data-h="back">Back to room ${esc(r.code)}</button>` : ''}
     ${has ? '<button class="act hblue" data-h="continue">Continue</button>' : ''}
     <button class="act ${has ? 'hgrey' : 'hblue'}" data-h="solo">${has ? 'New game vs computer' : 'Play vs computer'}</button>
     <div class="hor">Play with friends</div>
-    <div class="h2"><button class="act hviolet" data-h="create">Create room</button><button class="act hgold" data-h="join">Join room</button></div></div>
-    <p class="hs">Practice chips only, no real money</p>`);
-}
-function showCreate() {
-  home(`<h2>Create a room</h2><p class="hs">You get a code and a link to send to your friends.</p>${nameField()}
-    <div class="h2">${field('hStake', 'Stake', settings.stake, 'type="number" inputmode="numeric" min="1" max="1000"')}${field('hPot', 'Hit Pot entry', settings.potIn, 'type="number" inputmode="numeric" min="5" max="5000" step="5"')}</div>
-    <p class="hn" id="hErr"></p><div class="hb"><button class="act hviolet" data-h="docreate">Create room</button><button class="act hgrey" data-h="home">Back</button></div>`);
+    <div class="h2"><button class="act hviolet" data-h="create">Create room</button><button class="act hgold" data-h="join">Join room</button></div>
+    <button class="act hteal" data-h="top">Leaderboard</button></div>
+    <button class="bum" data-h="bumbay" aria-label="Visit Bumbay"><span class="bub">${bumbayLine()}</span>${bumbayRide()}</button>`);
+  showPurse(); loadPurse().then(refreshBumbay);
 }
 function showJoin(code = '') {
   home(`<h2>${code ? 'You’re invited!' : 'Join a room'}</h2><p class="hs">${code ? 'Type your name to sit at the table.' : 'Type the code your friend sent you.'}</p>${nameField()}
@@ -1896,14 +2019,15 @@ function showJoin(code = '') {
   $(code || settings.name ? 'hCode' : 'hName').focus({ preventScroll: true });
 }
 function showLobby() {
-  const R = net.room, full = R.seats.every(s => s.kind), key = JSON.stringify(R);
+  const R = net.room, full = R.seats.every(s => s.kind), key = JSON.stringify(R), people = R.seats.filter(s => s.kind === 'human').length;
+  if (R.wait) { if (net.shown === 'wait' && !$('home').hidden) return; net.shown = 'wait'; home(`<div class="bigcode">${R.code}</div><p class="hw">They’re playing a round.<br>You sit down when the next one starts.</p><div class="hb"><button class="act hgrey" data-h="leave">Leave room</button></div>`); return; }
   if (net.shown === key && !$('home').hidden) return; net.shown = key;
-  const seat = (s, i) => `<li class="who">${s.kind ? `<div class="av">${avatar(i)}</div><div><b>${esc(s.name)}${i ? '' : ' (you)'}</b><small>${s.kind === 'bot' ? 'Computer' : !s.on ? 'Away' : i === R.host ? 'Made the room' : 'Ready'}</small></div>${s.kind === 'bot' && R.boss ? `<button class="tool" data-h="nobot" data-seat="${s.seat}">Remove</button>` : ''}`
+  const seat = (s, i) => `<li class="who">${s.kind ? `<div class="av">${avatar(i)}</div><div><b>${esc(s.name)}${i ? '' : ' (you)'}${s.owes ? noteTag : ''}</b><small>${s.kind === 'bot' ? 'Computer' : `${!s.on ? 'Away' : i === R.host ? 'Made the room' : 'Ready'} · ${fmt(s.coins)} coins`}</small></div>${s.kind === 'bot' && R.boss ? `<button class="tool" data-h="nobot" data-seat="${s.seat}">Remove</button>` : ''}`
     : `<div class="av empty">?</div><div><b>Empty seat</b><small>Waiting for a friend</small></div>${R.boss ? `<button class="tool" data-h="bot" data-seat="${s.seat}">Add computer</button>` : ''}`}</li>`;
   const boss = R.seats[R.host] && R.seats[R.host].name;
   home(`<p class="hs">Room code</p><div class="bigcode" aria-label="Room code ${R.code.split('').join(' ')}">${R.code}</div>
     <div class="hb"><button class="act hgreen" data-h="share">Send link to friends</button></div>
-    <ul class="seats">${R.seats.map(seat).join('')}</ul><p class="hs">Stake ${fmt(R.base)} · Hit Pot entry ${fmt(R.ante)}</p>
+    <ul class="seats">${R.seats.map(seat).join('')}</ul>${payTable(R.rules || { base: R.base, ante: R.ante })}${full && people < 2 ? '<p class="hs">With one real player, it’s practice: your coins don’t change.</p>' : ''}
     <div class="hb">${R.boss ? `<button class="act hblue" data-h="start" ${full ? '' : 'disabled'}>${full ? 'Start the game' : 'Three players needed'}</button>` : `<p class="hw">${full ? `Waiting for ${esc(boss)} to start…` : 'Waiting for more players…'}</p>`}<button class="act hgrey" data-h="leave">Leave room</button></div>`);
 }
 function readName() {
@@ -1911,14 +2035,18 @@ function readName() {
   settings.name = n.slice(0, 12); saveLocal(); return true;
 }
 $('home').addEventListener('click', e => {
-  const b = e.target.closest('[data-h]'); if (!b) return; const k = b.dataset.h; SFX.click();
+  const b = e.target.closest('[data-h]'); if (!b) return; const k = b.dataset.h; SFX.click(); coinDo(k);
   if (k === 'home') showHome();
   if (k === 'continue') { $('home').hidden = true; start(solo); }
   if (k === 'solo') { $('home').hidden = true; solo = null; start({}); }
   if (k === 'create') showCreate();
   if (k === 'join') showJoin();
-  if (k === 'docreate' && readName()) { settings.stake = clampStake($('hStake').value); settings.potIn = clampPot($('hPot').value); saveLocal(); netStart(randomText(5, ABC), { base: settings.stake, ante: settings.potIn }); }
-  if (k === 'dojoin' && readName()) { const c = $('hCode').value.trim().toUpperCase(); if (!/^[A-HJ-NP-Z2-9]{5}$/.test(c)) { $('hErr').textContent = 'The code has 5 letters or numbers, for example K7MPQ.'; $('hCode').focus(); return; } netStart(c); }
+  if (k === 'bumbay') showBumbay();
+  if (k === 'table') { tableKind = b.dataset.k; if (TABLES[tableKind]) pays = asPays(TABLES[tableKind]); const n = $('hName').value; showCreate(); $('hName').value = n; $('home').querySelector(`[data-k="${b.dataset.k}"]`).focus({ preventScroll: true }); }
+  if (k === 'less' || k === 'more') { const [, , , , , step] = PAYS.find(p => p[0] === b.dataset.k); setPay(b.dataset.k, pays[b.dataset.k] + (k === 'more' ? step : -step)); }
+  if (k === 'docreate' && readName()) { settings.pays = { ...pays }; saveLocal(); const m = minOf(pays); if (purse.coins !== null && purse.coins < m) return showBumbay(m); netStart(randomText(5, ABC), rulesOf(pays)); }
+  if (k === 'dojoin' && readName()) { const c = $('hCode').value.trim().toUpperCase(); if (!/^[A-HJ-NP-Z2-9]{5}$/.test(c)) { $('hErr').textContent = 'The code has 5 letters or numbers, for example K7MPQ.'; $('hCode').focus(); return; } lookAt(c); }
+  if (k === 'sit') { if (purse.coins !== null && purse.coins < looked.min) return showBumbay(looked.min); netStart(looked.code); }
   if (k === 'back') { const r = lastRoom(); r ? netStart(r.code, null, r.token) : showHome(); }
   if (k === 'share') shareRoom();
   if (k === 'bot' || k === 'nobot') netSend({ t: k, seat: +b.dataset.seat });
@@ -1948,12 +2076,13 @@ function netConnect() {
   const old = net.ws; net.ws = null; if (old) try { old.close(1000); } catch (e) {}
   let ws; try { ws = window.TONGITS_LOOP ? window.TONGITS_LOOP(net.code) : new WebSocket(NETURL.replace(/^http/, 'ws').replace(/\/+$/, '') + '/room/' + net.code); } catch (e) { return netLost({ code: 0 }); }
   net.ws = ws; net.pong = Date.now(); net.opened = Date.now();
-  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, name: settings.name, ...(net.create ? { create: true, ...net.create } : {}) })); };
+  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, key: myKey(), name: settings.name, ...(net.create ? { create: true, ...net.create } : {}) })); };
   ws.onmessage = e => {
     if (ws !== net.ws) return; net.pong = Date.now();
     if (e.data === 'pong') return;
     const m = JSON.parse(e.data);
     if (m.t === 'err') { net.wait = 0; toast(m.m); SFX.bad(); }
+    if (m.t === 'bumbay') setTimeout(() => bumbayCut(m), 1600);
     if (m.t === 'sync') { net.tries = 0; net.create = null; $('netbar').hidden = true; keepRoom({ code: net.code, token: net.token, at: Date.now() }); netSync(m); }
   };
   ws.onclose = e => { if (ws === net.ws) netLost(e); };
@@ -1962,12 +2091,17 @@ function netLost(e) {
   net.ws = null; if (!net.on) return;
   if (e.code === 4009) { net.code = randomText(5, ABC); return netConnect(); } // that code was in use: take another
   if (e.code === 4004) return netEnd(e.reason);
+  if (e.code === 4010) { const again = net.code, r = lastRoom(); netEnd(e.reason, true); if (r && r.code === again) keepRoom(r); return; }
   if (e.code === 4001) return netEnd('This room is now open in another window.', true);
   if (!net.room && net.tries >= 3) return netEnd('Can’t reach the game server. Check your internet and try again.', true);
   $('netbar').hidden = !net.room;
   net.retry = setTimeout(netConnect, document.hidden ? 5000 : Math.min(8000, 400 * 2 ** net.tries++));
 }
 function netEnd(note, keep) { netStop(); document.body.classList.remove('online'); Object.assign(net, { on: false, room: null, live: false }); if (!keep) keepRoom(null); S = null; sel.clear(); secrets = []; showHome(note); }
+function askLeave() {
+  if (!net.room || !net.room.playing || net.room.wait || !S || S.phase === 'over') return netLeave();
+  openDlg(`<h2 id="dlgTitle">Leave the room?</h2><p>The computer finishes this round for you${net.room.counts ? ', <b>with your coins</b>, win or lose. After that you pay nothing more' : ''}.</p><div class="row"><button class="btn alt" data-do="close">Stay</button><button class="btn gold" data-do="reallyleave">Leave</button></div>`, 'leave');
+}
 function netLeave() { netSend({ t: 'leave' }, true); netEnd(''); }
 function netSend(m, quiet) {
   if (net.ws && net.ws.readyState === 1) { net.ws.send(JSON.stringify(m)); return true; }
@@ -1991,8 +2125,10 @@ function netSync(m) {
   const before = net.room, R = net.room = m.room, ev = m.ev; net.wait = 0; net.clock = R.clock ? { total: R.clock.total, end: Date.now() + R.clock.left } : null;
   if (before) R.seats.forEach((s, i) => { // tell people who came and went
     const o = before.seats.find(x => x.seat === s.seat) || {}; if (!i) return;
-    if (s.kind === 'human' && o.name !== s.name) toast(`${s.name} joined`);
-    else if (o.kind === 'human' && s.kind !== 'human') toast(`${o.name} left${s.kind ? '. The computer plays on' : ''}`);
+    if (s.kind === 'human' && o.name !== s.name) { if (o.next !== s.name) toast(`${s.name} joined`); }
+    else if (s.left && !o.left) toast(`${s.name} left. The computer finishes the round`);
+    else if (s.next && s.next !== o.next) toast(`${s.next} joins the next round`);
+    else if (o.kind === 'human' && !o.left && s.kind !== 'human') toast(`${o.name} left the table`);
     else if (s.kind === 'human' && o.kind === 'human' && s.on && !o.on && R.playing) toast(`${s.name} is back`);
   });
   if (!m.s) { S = null; showLobby(); return; }
@@ -2000,6 +2136,7 @@ function netSync(m) {
   if (ev && ev.start) {
     S = m.s; net.live = true; clearTimeout(resultTimer);
     roundStarted(ev.broke.map(i => S.players[i].name), ev.add);
+    if (ev.news) toast(R.counts ? 'This round counts: play for coins!' : 'Practice round: coins count with two real people');
     return;
   }
   if (ev && net.live && S && m.s.round === S.round && m.s.moves === S.moves + 1) {
@@ -2037,8 +2174,125 @@ addEventListener('hashchange', () => { if (netReady()) openLink(); });
 function boot(data) {
   loadLocal();
   if (!netReady() || !(isPhone() || linkCode())) return start(data);
-  solo = data && data.S && data.S.players ? data : null;
+  solo = data && data.S && data.S.players ? data : null; document.body.classList.add('coins');
   if (!openLink()) showHome();
+}
+// ---------- Bumbay: lends coins 5-6 to players who ran out ----------
+// The server decides about every loan and payment (server/bank.js). These numbers are only for the texts.
+const LOAN = { get: 1000, back: 1200, max: 5, cut: 0.2 };
+const bumbayFace = (mood = 'smile') => `<g><path d="M52 118c4-24 24-32 48-32s44 8 48 32v12H52z" fill="#e8942a"/><path d="M84 84h32v14c-6 9-26 9-32 0z" fill="#b9774a"/><path d="M80 90l20 20 20-20 8 6-20 26h-16L72 96z" fill="#f7b457"/>
+  <ellipse cx="68" cy="58" rx="6" ry="8" fill="#b9774a"/><ellipse cx="132" cy="58" rx="6" ry="8" fill="#b9774a"/><path d="M68 44h64v20c0 20-14 32-32 32S68 84 68 64z" fill="#c98556"/>
+  <path d="M69 64c1 22 14 33 31 33s30-11 31-33c-5 10-10 12-16 12-5-4-25-4-30 0-6 0-11-2-16-12z" fill="#2b2224"/><path d="M84 74c5-5 12-4 16-1 4-3 11-4 16 1-5 4-11 4-16 2-5 2-11 2-16-2z" fill="#2b2224"/>
+  ${mood === 'laugh' ? '<path d="M88 79c4 11 20 11 24 0z" fill="#fff"/><path d="M80 58q5-6 10 0M110 58q5-6 10 0" stroke="#2b2224" stroke-width="3" fill="none" stroke-linecap="round"/>' : '<path d="M91 80c4 5 14 5 18 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="85" cy="57" r="3.600" fill="#2b2224"/><circle cx="115" cy="57" r="3.600" fill="#2b2224"/><circle cx="86.300" cy="55.700" r="1.200" fill="#fff"/><circle cx="116.300" cy="55.700" r="1.200" fill="#fff"/>'}
+  <path d="M77 48q8-5 15-1M108 47q8-4 15 1" stroke="#2b2224" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M100 58c-2 5-5 9-1 10h3" stroke="#a8693f" stroke-width="2.500" fill="none" stroke-linecap="round"/>
+  <path d="M62 48C60 18 78 6 100 6s40 12 38 42c-10-6-24-8-38-8s-28 2-38 8z" fill="#e23b3b"/><path d="M94 6.500h12V40.200a200 200 0 0 0-12 0z" fill="#fff"/><path d="M60 47c12-8 26-10 40-10s28 2 40 10c1 4-1 6-4 5-11-5-23-7-36-7s-25 2-36 7c-3 1-5-1-4-5z" fill="#b32626"/></g>`;
+const bumbayBust = mood => `<svg class="bb" viewBox="40 0 120 130" role="img" aria-label="Bumbay">${bumbayFace(mood)}</svg>`;
+// on his scooter, with the umbrella and the notebook
+const bumbayRide = () => `<svg class="br" viewBox="0 0 220 200" role="img" aria-label="Bumbay on his scooter">
+  <ellipse cx="112" cy="190" rx="98" ry="7" fill="#0003"/>
+  <path d="M196 20 178 128" stroke="#7a4b2a" stroke-width="4" stroke-linecap="round"/><path d="M197 18c8 22 2 62-12 92-8-26-8-66 12-92z" fill="#8a4fd8"/><path d="M197 18c1 24-3 62-12 92-3-26 0-66 12-92z" fill="#a875ee"/>
+  <circle cx="48" cy="166" r="23" fill="#23272f"/><circle cx="48" cy="166" r="11" fill="#cfd6de"/><circle cx="172" cy="166" r="23" fill="#23272f"/><circle cx="172" cy="166" r="11" fill="#cfd6de"/>
+  <path d="M44 166 66 92" stroke="#cfd6de" stroke-width="7" stroke-linecap="round"/><path d="M56 92h26" stroke="#23272f" stroke-width="7" stroke-linecap="round"/>
+  <path d="M70 100c-10 24-8 44 6 54h52c4-18 16-26 40-26h26c4 14-2 26-14 28-14-10-32-4-36 12H66c-14-14-16-46-6-68z" fill="#17a2a8"/><path d="M60 100c4-4 12-4 14 0-8 22-8 40 2 54H66c-12-14-14-36-6-54z" fill="#5fd3d6"/><circle cx="57" cy="106" r="8" fill="#ffe27a"/>
+  <path d="M120 122h70c6 0 8 8 2 10h-70c-6 0-8-10-2-10z" fill="#23272f"/>
+  <path d="M116 126c-14 2-24 8-24 22l2 8h20l2-10 26-6c12-4 12-18 0-20z" fill="#3b4a6b"/><path d="M90 154h26v8H86c-2-4 0-8 4-8z" fill="#5a3520"/>
+  <g transform="translate(38 -6) scale(.96)">${bumbayFace()}</g>
+  <path d="M96 96c-10 2-18 2-24-4" stroke="#e8942a" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="71" cy="92" r="7" fill="#c98556"/>
+  <path d="M166 96c8 8 6 18-4 22" stroke="#e8942a" stroke-width="13" fill="none" stroke-linecap="round"/><g transform="rotate(-10 146 116)"><rect x="128" y="103" width="30" height="24" rx="3" fill="#fff6dd" stroke="#b32626" stroke-width="3"/><path d="M134 111h18M134 117h18M134 122h11" stroke="#8b93a3" stroke-width="2"/></g><circle cx="158" cy="118" r="7" fill="#c98556"/></svg>`;
+const pickLine = a => a[Math.floor(Math.random() * a.length)];
+const owe = () => purse.debt || 0;
+const myChips = () => (net.on && S && net.room && net.room.counts ? S.players[ME].chips : purse.coins || 0);
+const POOR = 400; // without a table: he lends below this many coins
+function bumbayLine() {
+  const d = owe(), n = purse.loans || 0;
+  if (!d) return 'Wala pera? Wala problema!';
+  if (n >= LOAN.max) return `Suki, puno na ang listahan! Utang mo: <b>${fmt(d)}</b>`;
+  return pickLine([`Utang mo: <b>${fmt(d)}</b>. Kailan ang bayad?`, `Hindi ko nakakalimutan: <b>${fmt(d)}</b>!`, `Panalo ka na ba? Utang mo: <b>${fmt(d)}</b>`]);
+}
+const loanDots = () => `<div class="dots" aria-label="${purse.loans || 0} of ${LOAN.max} loans">${Array.from({ length: LOAN.max }, (_, i) => `<i class="${i < (purse.loans || 0) ? 'on' : ''}"></i>`).join('')}<span>${purse.loans || 0} of ${LOAN.max} loans</span></div>`;
+let loanNeed = 0, loanTx = '', lending = false;
+// need: what the table asks for. Without it, the player just visits him
+function showBumbay(need = 0) {
+  if (purse.coins === null) { toast('No connection. Try again later.'); loadPurse(); return; }
+  loanNeed = need || POOR; loanTx = ''; const have = myChips(), short = need - have, d = owe();
+  const loans = short > 0 ? Math.ceil(short / LOAN.get) : 1, can = (purse.loans || 0) + loans <= LOAN.max && (short > 0 || !need && have < POOR);
+  const says = !can && short > 0 ? 'Mahal dito, suki. Sa ibang table muna!' : short > 0 ? 'Wala pera? Wala problema!' : d ? 'Magbabayad ka na? Salamat, suki!' : can ? 'Wala pera? Wala problema!' : 'Marami ka pang pera! Balik ka na lang.';
+  openDlg(`<div class="bhead">${bumbayBust(d && short <= 0 ? 'laugh' : 'smile')}<p class="bub">${says}</p></div>
+    <h2 id="dlgTitle">${short > 0 ? 'Not enough coins' : 'Bumbay 5-6'}</h2>
+    ${short > 0 ? `<p>This table needs <b>${fmt(need)}</b> coins. You have <b>${fmt(have)}</b>, so you’re short by <b>${fmt(short)}</b>.</p>` : ''}
+    ${can ? `<div class="offer"><div><small>You get now</small><b>${fmt(LOAN.get * loans)}</b></div><span aria-hidden="true">→</span><div><small>You pay back</small><b>${fmt(LOAN.back * loans)}</b></div></div><p class="small">20% of every win goes to Bumbay until it’s paid. It never grows.</p>` : ''}
+    ${d ? `<p>Your utang: <b class="debt">${fmt(d)}</b></p>` : ''}${d || can ? loanDots() : ''}
+    ${can ? `<div class="row wide"><button class="btn alt" data-do="close">No thanks</button><button class="btn gold" data-do="loan" data-n="${loans}">Utang ${fmt(LOAN.get * loans)}</button></div>` : ''}
+    ${d && short <= 0 ? `<h3>Pay now</h3><div class="row three">${[...new Set([100, 500, d])].filter(x => x <= d).map(x => `<button class="btn ${x === d ? 'gold' : ''}" data-do="repay" data-n="${x}" ${x > have ? 'disabled' : ''}>${x === d ? 'All' : fmt(x)}</button>`).join('')}</div>` : ''}
+    ${can ? '' : '<div class="row"><button class="btn alt" data-do="close">Close</button></div>'}`, 'bumbay');
+}
+async function bumbayDo(k, n) {
+  if (lending) return; lending = true; loanTx = loanTx || randomText(16, ABC); // the same request twice counts once
+  try {
+    const w = await api(k, { n, need: loanNeed, tx: loanTx }); loanTx = ''; gotPurse(w); closeDlg();
+    if (!w.done) toast('That didn’t work. Look at your coins and try again.');
+    else {
+      SFX.win(); netSend({ t: 'coins' }, true);
+      bumbayPop(k === 'loan' ? `O, ayan! <b>+${fmt(LOAN.get * n)}</b> coins. Ingat, suki!` : w.debt ? `Salamat! <b>${fmt(w.debt)}</b> na lang.` : PAID, 'laugh');
+    }
+    refreshBumbay(); if (net.on && S && S.phase === 'over') showReplayBar();
+  } catch (e) { toast('No connection. Try again.'); }
+  lending = false;
+}
+const PAID = 'Bayad na! Salamat, suki! Good payer ka! 🎉';
+// after a win at the table: he takes his 20%
+function bumbayCut(m) { purse.debt = m.debt; purse.loans = Math.ceil(m.debt / LOAN.back); bumbayPop(m.debt ? `Uy, panalo! Akin na ang 20%: <b>${fmt(m.cut)}</b> coins. <b>${fmt(m.debt)}</b> na lang!` : `Uy, panalo! <b>${fmt(m.cut)}</b> coins. ${PAID}`); }
+// no coins left for the next round
+const isBroke = () => !!(net.on && net.room && net.room.counts && S && S.phase === 'over' && S.players[ME].chips < S.rules.ante);
+function refreshBumbay() { const e = $('home').querySelector('.bum .bub'); if (e) e.innerHTML = bumbayLine(); if ($('hMin')) drawMin(); if ($('tCoins')) $('tCoins').innerHTML = haveLine(); }
+// he slides in for a moment
+let popTimer = 0;
+function bumbayPop(html, mood = 'laugh') {
+  let e = $('bpop'); if (!e) { e = document.createElement('div'); e.id = 'bpop'; e.setAttribute('role', 'status'); document.body.append(e); }
+  e.innerHTML = `<p class="bub">${html}</p>${bumbayBust(mood)}`; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); clearTimeout(popTimer); popTimer = setTimeout(() => e.classList.remove('in'), 3600);
+}
+
+// ---------- create a room: every payment, and what you need to sit down ----------
+const PAYS = [['entry', 'Hit Pot entry', 'also the burned fee', 5, 5000, 10], ['win', 'Normal win', '', 1, 1000, 5], ['laban', 'Laban', 'losing a fight', 1, 1000, 5], ['tongits', 'Tong-its', '', 1, 1000, 5], ['ace', 'Each ace', '', 0, 1000, 5], ['special', 'Special secret', 'four of a kind, straight flush', 0, 5000, 10]];
+const rulesOf = p => ({ base: p.win, ante: p.entry, laban: p.laban, tongits: p.tongits, ace: p.ace, special: p.special }), minOf = p => E.minCoins(rulesOf(p));
+const TABLES = { Small: [20, 5, 10, 10, 5, 20], Normal: [50, 10, 20, 20, 10, 50], Big: [200, 50, 100, 100, 50, 200] };
+const asPays = a => Object.fromEntries(PAYS.map((p, i) => [p[0], a[i]]));
+let pays = asPays(TABLES.Normal), tableKind = 'Normal';
+function showCreate() {
+  if (settings.pays && !setPay.used) { const p = settings.pays; if (PAYS.every(([k, , , lo, hi]) => p[k] >= lo && p[k] <= hi)) pays = { ...p }; } setPay.used = 1; tableKind = kindOf(pays);
+  home(`<h2>Create a room</h2>${nameField()}<div class="seg four" role="group" aria-label="Table">${[...Object.keys(TABLES), 'Custom'].map(k => `<button data-h="table" data-k="${k}" aria-pressed="${tableKind === k}">${k}</button>`).join('')}</div>
+    <div class="pays">${PAYS.map(([k, t, sub]) => `<div class="pay1"><label for="p-${k}">${t}${sub ? `<small>${sub}</small>` : ''}</label><button data-h="less" data-k="${k}" aria-label="${t}: less">−</button><input id="p-${k}" data-k="${k}" inputmode="numeric" value="${pays[k]}"><button data-h="more" data-k="${k}" aria-label="${t}: more">+</button></div>`).join('')}</div>
+    <div id="hMin"></div><p class="hn" id="hErr"></p><div class="h2"><button class="act hgrey" data-h="home">Back</button><button class="act hviolet" data-h="docreate">Create room</button></div>`);
+  drawMin();
+}
+function drawMin() {
+  const m = minOf(pays), have = purse.coins;
+  $('hMin').innerHTML = `<b>${fmt(m)} coins to sit down</b><small>Enough for two unlucky rounds.${have === null ? '' : have < m ? ` You have ${fmt(have)}: Bumbay can help.` : ` You have ${fmt(have)}.`}</small>`;
+}
+const kindOf = p => Object.keys(TABLES).find(t => PAYS.every(([k], i) => p[k] === TABLES[t][i])) || 'Custom';
+function setPay(k, v, typing) {
+  const [, , , lo, hi] = PAYS.find(p => p[0] === k); pays[k] = Math.min(hi, Math.max(lo, Math.round(+v) || 0)); if (k === 'entry' && !typing) pays[k] = Math.max(5, Math.round(pays[k] / 5) * 5);
+  tableKind = kindOf(pays);
+  $('home').querySelectorAll('[data-h=table]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === tableKind)); if (!typing) $('p-' + k).value = pays[k]; drawMin();
+}
+$('home').addEventListener('input', e => { if (e.target.id.startsWith('p-')) setPay(e.target.dataset.k, e.target.value, true); });
+$('home').addEventListener('change', e => { if (e.target.id.startsWith('p-')) setPay(e.target.dataset.k, e.target.value); });
+
+// ---------- the table's amounts, seen before sitting down and in the waiting room ----------
+const noteTag = '<span class="ntag" role="img" aria-label="Has utang" title="Has utang"><svg viewBox="0 0 20 20"><rect x="3" y="2" width="14" height="16" rx="2.500" fill="#fff6dd" stroke="#e23b3b" stroke-width="2"/><path d="M7 7h7M7 10h7M7 13h4" stroke="#6b7280" stroke-width="1.600" stroke-linecap="round"/></svg></span>';
+const payTable = r => { const A = E.amounts(r); return `<div class="ptab"><dl>${PAYS.map(([k, t]) => `<div><dt>${t}</dt><dd>${fmt(A[k])}</dd></div>`).join('')}</dl><p><b>${fmt(E.minCoins(r))} coins</b> to sit down</p></div>`; };
+let looked = null; // the table I am looking at
+const haveLine = () => { const m = looked.min, h = purse.coins; return h === null ? '' : h < m ? `You have <b>${fmt(h)}</b>, short by <b>${fmt(m - h)}</b>. Bumbay can help.` : `You have <b>${fmt(h)}</b> coins.`; };
+async function lookAt(code) { // first the table's amounts, then sit down
+  const r = lastRoom(); if (r && r.code === code) return netStart(code, null, r.token);
+  const err = t => { const e = $('hErr'); if (e) e.textContent = t; }; err('Looking for the room…');
+  let L; try { L = await api('look', { code }); if (purse.coins === null) await loadPurse(); } catch (e) { return netStart(code); }
+  if (!$('hCode')) return;
+  if (!L.room) return err('There is no room with that code.');
+  if (L.full) return err('This room is full.');
+  looked = { ...L, code };
+  home(`<p class="hs">Room</p><div class="bigcode">${esc(code)}</div><h2>${esc(L.host || 'Player')}’s table</h2><p class="hs">This is what you pay when you lose, and get when you win.</p>${payTable(L.rules)}<p id="tCoins">${haveLine()}</p>
+    <div class="hb"><button class="act hgold" data-h="sit">Sit down</button><button class="act hgrey" data-h="home">Back</button></div>`);
 }
 
 

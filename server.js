@@ -24,9 +24,18 @@ const TongitsEngine = (() => {
     base: 10,               // practice chips per loser
     tongitsMult: 2,         // Tong-its win: each loser pays this many stakes
     fightLoserMult: 2,      // players who fought and lost pay double
+    laban: null, tongits: null, ace: null, special: null, // online tables can set each payment. null: worked out from the stake and the hits pot entry
+    noDebt: false,          // online: nobody pays more than they have, and the winner gets what is left
     burnExtra: 1,           // burned (no house): a fee of this many hits pot entries, paid to the winner
     challengerWinsTie: true // in a fight, a challenger beats the caller on a tie
   };
+
+  // Every payment of a table in one place
+  const amounts = R => ({ entry: R.ante, win: R.base, laban: R.laban ?? R.base * (R.fightLoserMult ?? 2), tongits: R.tongits ?? R.base * (R.tongitsMult ?? 2), ace: R.ace ?? R.base, special: R.special ?? R.ante, burned: R.ante * (R.burnExtra ?? 1) });
+  // Coins needed to sit down at an online table: enough for two unlucky rounds, rounded up to 50.
+  // Unlucky: the entry, the highest payment, burned, two aces and one special secret
+  const badRound = R => { const A = amounts(R); return A.entry + Math.max(A.win, A.laban, A.tongits) + A.burned + A.ace * 2 + A.special; };
+  const minCoins = R => Math.ceil(badRound(R) * 2 / 50) * 50;
 
   // ---------- rng ----------
   function mulberry32(seed) {
@@ -300,8 +309,9 @@ const TongitsEngine = (() => {
         const m = st.melds[a.meld];
         removeFromHand(st, p, [a.card]);
         m.cards = sortMeld(m.cards.concat([a.card]));
+        if (rank(a.card) === 1) m.aces = (m.aces || []).concat([a.card]); // pays the owner of the meld like a pocket ace
         if (m.owner !== p) st.players[m.owner].blocked = true;
-        log(st, `${P.name} laid off ${label(a.card)} on ${m.owner === p ? 'own' : (st.players[m.owner].name === 'You' ? 'your' : st.players[m.owner].name + '’s')} meld.`);
+        log(st, `${P.name} laid off ${label(a.card)} on ${m.owner === p ? 'own' : (st.players[m.owner].name === 'You' ? 'your' : st.players[m.owner].name + '’s')} meld.${rank(a.card) === 1 ? ' The ace counts as a special card.' : ''}`);
         afterHandChange(st, p);
         break;
       }
@@ -346,25 +356,28 @@ const TongitsEngine = (() => {
     if (!st.players[p].hand.length) endTongits(st, p);
   }
 
-  // What the winner's hidden cards are worth: each loser pays `each`
+  // What the winner's special cards are worth: each loser pays `each`. Hidden four of a kinds and straight flushes,
+  // aces in the hand, and aces that were added (sapaw) to the winner's melds, by anyone
   function secretBonus(st, p) {
-    const hand = st.players[p].hand, R = st.rules;
-    const groups = bestPartition(hand, true).melds.filter(m => bonusType(m)).map(m => ({ type: bonusType(m), cards: sortMeld(m), amount: R.ante }));
+    const hand = st.players[p].hand, A = amounts(st.rules);
+    const groups = bestPartition(hand, true).melds.filter(m => bonusType(m)).map(m => ({ type: bonusType(m), cards: sortMeld(m), amount: A.special }));
     const aces = hand.filter(c => rank(c) === 1);
-    return { groups, aces, acesAmount: aces.length * R.base, each: groups.length * R.ante + aces.length * R.base };
+    const laid = st.melds.filter(m => m.owner === p).flatMap(m => m.aces || []);
+    return { groups, aces, laid, ace: A.ace, acesAmount: aces.length * A.ace, laidAmount: laid.length * A.ace, each: groups.length * A.special + (aces.length + laid.length) * A.ace };
   }
 
-  function settle(st, winner, kind, multFor, extra) {
-    const R = st.rules;
+  // whyFor(i): what loser i pays for: 'win', 'laban' or 'tongits'
+  function settle(st, winner, kind, whyFor, extra) {
+    const R = st.rules, A = amounts(R);
     const bonus = secretBonus(st, winner);
     const pays = {};
     let total = 0;
     st.players.forEach((P, i) => {
       if (i === winner) return;
       const burned = !hasHouse(st, i);
-      const normal = R.base * multFor(i), burnFee = burned ? R.ante * R.burnExtra : 0;
-      const amt = normal + burnFee + bonus.each;
-      pays[i] = { amount: amt, burned, normal, burnFee, bonus: bonus.each };
+      const why = whyFor(i), normal = A[why], burnFee = burned ? A.burned : 0;
+      const full = normal + burnFee + bonus.each, amt = R.noDebt ? Math.min(full, Math.max(0, P.chips)) : full;
+      pays[i] = { amount: amt, short: full - amt, burned, why, normal, burnFee, bonus: bonus.each };
       P.chips -= amt; total += amt;
     });
     st.players[winner].chips += total;
@@ -389,7 +402,7 @@ const TongitsEngine = (() => {
 
   function endTongits(st, p) {
     log(st, `Tong-its! ${st.players[p].name}: ${st.players[p].hand.length ? 'every card grouped' : 'no cards left'}.`);
-    settle(st, p, 'tongits', () => st.rules.tongitsMult);
+    settle(st, p, 'tongits', () => 'tongits');
   }
 
   // Lowest deadwood wins; ties go to `tieOrder` order
@@ -407,7 +420,7 @@ const TongitsEngine = (() => {
     const tieOrder = st.rules.challengerWinsTie ? fighters.concat([c]) : [c].concat(fighters);
     const winner = fighters.length ? lowest(st, contenders, tieOrder) : c;
     log(st, fighters.length ? `Fight won by ${st.players[winner].name}.` : `Nobody fought, so the caller ${st.players[c].name} wins.`);
-    settle(st, winner, 'fight', i => (contenders.includes(i) ? st.rules.fightLoserMult : 1), { caller: c, responses: Object.assign({}, f.responses) });
+    settle(st, winner, 'fight', i => (contenders.includes(i) ? 'laban' : 'win'), { caller: c, responses: Object.assign({}, f.responses) });
   }
 
   function endStockOut(st) {
@@ -416,7 +429,7 @@ const TongitsEngine = (() => {
     if (!contenders.length) contenders = order;
     const winner = lowest(st, contenders, order);
     log(st, `The stock ran out. Lowest hand: ${st.players[winner].name}.`);
-    settle(st, winner, 'stock', () => 1);
+    settle(st, winner, 'stock', () => 'win');
   }
 
   // ---------- helpers for the UI ----------
@@ -524,6 +537,11 @@ const TongitsEngine = (() => {
     for (const c of part.deadwood) {
       const t = layoffTargets(st, c);
       if (t.length) {
+        const own = t.find(i => st.melds[i].owner === p);
+        if (rank(c) === 1) { // an ace pays the owner of the meld
+          if (own === undefined && part.deadwood.length > 1) continue;
+          return { type: 'layoff', card: c, meld: own ?? t[0] };
+        }
         const other = t.find(i => st.melds[i].owner !== p); // laying on others also blocks their fight call
         return { type: 'layoff', card: c, meld: other ?? t[0] };
       }
@@ -534,7 +552,7 @@ const TongitsEngine = (() => {
   }
 
   return {
-    SUITS, RANKS, DEFAULT_RULES, LEVELS,
+    SUITS, RANKS, DEFAULT_RULES, LEVELS, amounts, minCoins,
     suit, rank, value, isRed, label, longName,
     mulberry32, shuffle, newDeck,
     meldType, bonusType, secretBonus, isMeld, sortMeld, canLayOff, handValue, candidateMelds, bestPartition, isPuro, puroPairs, deadwoodValue,
@@ -544,7 +562,11 @@ const TongitsEngine = (() => {
 // One online table with three seats. Pure logic: no network and no clock of its own, so the server, the tests
 // and the preview all run the same code. The room deals, checks every move and never sends anyone another player's cards.
 //
-// host = { now(), send(seat, msg), wake(time or null), save(data or null), alive(seat), random() }
+// host = { now(), send(seat, msg), wake(time or null), save(data or null), alive(seat), random(),
+//          pay([{ pid, delta, round }]), drop(seat, reason) }
+// host.pay with delta 0 asks the bank for the wallet again, in line behind the other payments.
+// Coins: a person's chips at the table are the coins in their wallet. Every change goes to the bank through host.pay.
+// Rounds count when at least two real people sit at the table. Otherwise it is practice and the wallets stay as they are.
 const TongitsRoom = (E => {
   'use strict';
   const AWAY = 30e3;          // a player who is gone this long is played by the computer until they return
@@ -554,6 +576,7 @@ const TongitsRoom = (E => {
   const LOBBY_KEEP = 10 * 60e3; // before the match, a seat is kept this long (people leave the page to send the link)
   const ROOM_KEEP = 24 * 3600e3; // an abandoned room disappears after a day
   const BOT = 1000, DEAL = 2200, NEXT = 10e3; // NEXT: how long the results stay
+  const BORROW = 15e3;        // extra time on the results when someone has no coins left, to visit Bumbay
   const BOTS = ['Cardo', 'Tess', 'Lito'];
   const CODE = /^[A-HJ-NP-Z2-9]{5}$/; // no I, O, 0 or 1: they look alike
   const int = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : d);
@@ -561,59 +584,86 @@ const TongitsRoom = (E => {
   const startChips = (base, ante) => Math.max(1000, base * 100, ante * 20);
 
   class Room {
-    constructor(host, data) { this.h = host; this.d = data || null; }
+    constructor(host, data) { this.h = host; this.d = data && data.v === 2 ? data : null; } // rooms from before v2.2 had no coins
     get exists() { return !!this.d; }
 
     // ---------- coming and going ----------
-    // Returns { seat } or { error }
+    // Returns { seat } or { error }. m.pid and m.coins come from the bank, never from the phone
     join(m, code) {
       const now = this.h.now(), token = String(m.token || '');
-      if (token.length < 16 || token.length > 64) return { error: 'Please update the game and try again.' };
+      if (token.length < 16 || token.length > 64 || !m.pid) return { error: 'Please update the game and try again.' };
+      const base = int(m.base, 1, 1000, 10), ante = Math.round(int(m.ante, 5, 5000, 50) / 5) * 5;
+      const rules = { base, ante, laban: int(m.laban, 1, 2000, base * 2), tongits: int(m.tongits, 1, 2000, base * 2), ace: int(m.ace, 0, 1000, base), special: int(m.special, 0, 5000, ante) };
+      const poor = r => { const n = E.minCoins(r); return m.coins < n ? { error: `You need ${n} coins for this table. You have ${m.coins}.` } : null; };
       if (!this.d) {
         if (!m.create) return { error: 'There is no room with that code.' };
-        this.d = { code, base: int(m.base, 1, 1000, 10), ante: Math.round(int(m.ante, 5, 5000, 50) / 5) * 5, host: 0, seats: [null, null, null], S: null, ready: [], movedAt: now, auto: null, dealt: 0, ends: 0 };
+        if (poor(rules)) return poor(rules);
+        this.d = { v: 2, code, base, ante, rules, host: 0, seats: [null, null, null], S: null, ready: [], movedAt: now, auto: null, dealt: 0, ends: 0, counts: false, hold: null };
       } else if (m.create) return { taken: true };
-      const d = this.d;
-      let i = d.seats.findIndex(s => s && s.token === token);
-      if (i >= 0) { // the same person again
-        Object.assign(d.seats[i], { on: true, since: now }); this.here(i);
-      } else {
-        i = d.seats.findIndex(s => !s);
-        if (i < 0) i = d.seats.findIndex(s => s.kind === 'bot'); // a friend takes the computer's place, also during a match
-        if (i < 0) return { error: 'This room is full.' };
-        d.seats[i] = { kind: 'human', name: this.freeName(cleanName(m.name) || 'Player', i), token, on: true, since: now };
-        if (d.S) { d.S.players[i].name = d.seats[i].name; d.movedAt = now; }
-        if (!d.seats[d.host] || d.seats[d.host].kind !== 'human') d.host = i;
+      const d = this.d, name = cleanName(m.name) || 'Player';
+      const same = s => s && s.kind === 'human' && (s.token === token || s.pid === m.pid);
+      let i = d.seats.findIndex(s => same(s) || s && same(s.next));
+      if (i >= 0) { // the same person again, also from another phone with the same wallet
+        const s = same(d.seats[i]) ? d.seats[i] : d.seats[i].next;
+        Object.assign(s, { on: true, left: false, since: now, token }); if (s === d.seats[i]) this.here(i);
+        return { seat: i };
       }
+      i = d.seats.findIndex(s => !s);
+      if (i < 0) i = d.seats.findIndex(s => (s.kind === 'bot' || s.left) && !s.next); // a friend takes the computer's place
+      if (i < 0) return { error: 'This room is full.' };
+      if (poor(this.rules())) return poor(this.rules());
+      const me = { kind: 'human', name: this.freeName(name, i), token, pid: m.pid, coins: m.coins, debt: m.debt || 0, on: true, since: now };
+      if (d.S) d.seats[i].next = me; // sits down when the next round starts
+      else d.seats[i] = me;
+      if (!d.seats[d.host] || d.seats[d.host].kind !== 'human') d.host = i;
       return { seat: i };
     }
+    rules() { const d = this.d; return d.rules || { base: d.base, ante: d.ante }; } // rooms from before v2.3 have two amounts
+    // What anyone with the code may see before sitting down
+    look() {
+      const d = this.d; if (!d) return { room: false };
+      return { room: true, host: (d.seats[d.host] || {}).name || '', rules: this.rules(), min: E.minCoins(this.rules()), playing: !!d.S, full: !d.seats.some(s => !s || (s.kind === 'bot' || s.left) && !s.next) };
+    }
+    // The person behind a seat: the player, or whoever is waiting to sit there
+    person(i) { const s = this.d && this.d.seats[i]; return !s ? null : s.kind === 'human' && !s.left ? s : s.next || null; }
+    people() { return [0, 1, 2].map(i => this.person(i)).filter(Boolean); }
     freeName(name, i) {
       if (/^you$/i.test(name)) name = 'Player';
-      const used = this.d.seats.filter((s, k) => s && k !== i).map(s => s.name.toLowerCase());
+      const used = this.d.seats.flatMap((s, k) => (s ? [k !== i && s.name, s.next && s.next.name] : [])).filter(Boolean).map(n => n.toLowerCase());
       let n = name, k = 2;
       while (used.includes(n.toLowerCase())) n = name.slice(0, 10) + ' ' + k++;
       return n;
     }
     addBot(i) { this.d.seats[i] = { kind: 'bot', name: this.freeName(BOTS.find(b => !this.d.seats.some((s, k) => s && k !== i && s.name === b)) || 'Computer', i), on: true, since: this.h.now() }; }
-    gone(i) { const s = this.d && this.d.seats[i]; if (s && s.kind === 'human' && s.on) { s.on = false; s.since = this.h.now(); this.sync(); } }
-    leave(i) {
-      const d = this.d; if (!d || !d.seats[i]) return;
-      if (d.S) { d.seats[i] = null; this.addBot(i); d.S.players[i].name = d.seats[i].name; d.movedAt = this.h.now(); }
-      else d.seats[i] = null;
+    // The computer gets the seat for good, with its own coins
+    toBot(i) {
+      const d = this.d; d.seats[i] = null; this.addBot(i); d.S.players[i].name = d.seats[i].name; d.S.players[i].chips = 0;
+      for (const x of [d.S, d.hold]) if (x && x.streak.p === i) x.streak = { p: null, n: 0 };
       d.ready = d.ready.filter(x => x !== i); if (d.auto === i) d.auto = null;
-      const next = d.seats.findIndex(s => s && s.kind === 'human' && s.on), any = next >= 0 ? next : d.seats.findIndex(s => s && s.kind === 'human');
-      if (any < 0) { this.d = null; this.h.save(null); this.h.wake(null); return; }
-      if (d.host === i) d.host = any;
-      this.checkReady(); this.sync();
     }
+    gone(i) { const s = this.person(i); if (s && s.on) { s.on = false; s.since = this.h.now(); this.sync(); } }
+    // Leaving during a round: the computer finishes it with that person's coins. After that the seat is free
+    leave(i) {
+      const d = this.d, s = d && this.person(i); if (!s) return;
+      if (!d.S) d.seats[i] = null;
+      else if (s !== d.seats[i]) delete d.seats[i].next;
+      else if (d.S.phase === 'over') this.toBot(i);
+      else { s.left = true; s.on = false; s.since = d.movedAt = this.h.now(); }
+      if (!this.people().length) return this.close();
+      this.newHost(); if (!this.checkReady()) this.sync();
+    }
+    close() { this.d = null; this.h.save(null); this.h.wake(null); }
+    newHost() { const d = this.d, ok = i => { const s = d.seats[i]; return s && s.kind === 'human' && !s.left; }; if (!ok(d.host)) d.host = [0, 1, 2].find(i => ok(i) && d.seats[i].on) ?? [0, 1, 2].find(ok) ?? d.host; }
     // If the creator is away, anyone at the table may act for them, so nobody gets stuck
     isHost(i) { const d = this.d, h = d.seats[d.host]; return i === d.host || !h || !h.on; }
 
     // ---------- messages from a player ----------
     message(i, m) {
-      const d = this.d, s = d && d.seats[i]; if (!s || s.kind !== 'human' || !m) return;
+      const d = this.d, s = d && this.person(i); if (!s || !m) return;
       const fail = t => this.h.send(i, { t: 'err', m: t });
       if (m.t === 'leave') return this.leave(i);
+      if (d.S && s !== d.seats[i]) return; // still waiting for a seat
+      if (m.t === 'coins') { const now = this.h.now(); if (now - (s.asked || 0) > 800) { s.asked = now; this.h.pay([{ pid: s.pid, delta: 0, round: 0 }]); } return; } // after a gift or a loan
       if (m.t === 'here') { if (s.idle) { this.here(i); this.sync(); } return; }
       if (!d.S) { // waiting room
         const k = int(m.seat, 0, 2, -1);
@@ -623,7 +673,7 @@ const TongitsRoom = (E => {
           else if (m.t === 'nobot' && k >= 0 && d.seats[k] && d.seats[k].kind === 'bot') d.seats[k] = null;
           else if (m.t === 'start') {
             if (!d.seats.every(Boolean)) return fail('You need three players. Add a computer player to an empty seat.');
-            d.S = E.createMatch({ names: d.seats.map(x => x.name), dealer: Math.floor(this.h.random() * 3), chips: startChips(d.base, d.ante), rules: { base: d.base, ante: d.ante }, seed: 1 });
+            d.S = E.createMatch({ names: d.seats.map(x => x.name), dealer: Math.floor(this.h.random() * 3), rules: { ...this.rules(), noDebt: true }, seed: 1 });
             return this.deal();
           }
           this.sync();
@@ -638,7 +688,9 @@ const TongitsRoom = (E => {
         return this.play(i, a);
       }
       if (m.t === 'next' && d.S.phase === 'over' && !d.ready.includes(i)) {
-        s.idle = false; s.missed = 0; d.ready.push(i);
+        s.idle = false; s.missed = 0;
+        if (d.counts && s.coins < d.ante) return fail('You have no coins left for the next round.'); // a loan can still save the seat
+        d.ready.push(i);
         if (!this.checkReady()) this.sync();
       }
     }
@@ -667,19 +719,58 @@ const TongitsRoom = (E => {
 
     // ---------- the match ----------
     deal() {
-      const d = this.d, S = d.S, add = startChips(d.base, d.ante), broke = [];
-      S.players.forEach((P, i) => { if (P.chips < d.ante) { broke.push(i); while (P.chips < d.ante) P.chips += add; } });
+      const d = this.d, S = d.S, min = E.minCoins(this.rules()), add = Math.max(min, startChips(d.base, d.ante));
+      d.seats.forEach((s, i) => { // who is still here, who sits down
+        const next = s.next; delete s.next;
+        if (s.kind === 'human') {
+          const why = s.left ? 'left' : !s.on || s.idle ? 'You were away, so you left the table. Your coins are safe.' : s.coins < d.ante ? 'You don’t have enough coins for the next round.' : '';
+          if (why) { if (s.on) this.h.drop(i, why); this.toBot(i); }
+        }
+        if (next && next.on && d.seats[i].kind === 'bot') { this.toBot(i); d.seats[i] = next; S.players[i].name = next.name; }
+      });
+      const real = d.seats.filter(s => s.kind === 'human').length;
+      if (!real) return this.close();
+      this.newHost();
+      const was = d.counts; d.counts = real >= 2;
+      if (!d.counts && !d.hold) { d.hold = { pot: S.pot, streak: S.streak }; S.pot = 0; S.streak = { p: null, n: 0 }; d.seats.forEach((s, i) => { if (s.kind === 'human') S.players[i].chips = s.coins; }); }
+      if (d.counts) { if (d.hold) { S.pot = d.hold.pot; S.streak = d.hold.streak; d.hold = null; } d.seats.forEach((s, i) => { if (s.kind === 'human') S.players[i].chips = s.coins; }); }
+      S.players.forEach((P, i) => { if (d.seats[i].kind === 'bot' || !d.counts) while (P.chips < min) P.chips += add; });
       E.startRound(S, () => this.h.random());
-      broke.forEach(i => S.log.push(`${S.players[i].name} ran out of chips: +${add} new practice chips.`));
       d.ready = []; d.auto = null; d.movedAt = this.h.now(); d.dealt = 1; d.ends = d.movedAt + DEAL + TURN;
-      this.sync({ start: true, broke, add });
+      this.commit(0);
+      this.sync({ start: true, broke: [], add: 0, news: was !== d.counts || S.round === 1 });
     }
+    // Sends every change in people's coins to the bank
+    commit(round) {
+      const d = this.d; if (!d.counts) return;
+      const list = [];
+      d.seats.forEach((s, i) => { if (s.kind === 'human') { const c = d.S.players[i].chips; list.push({ pid: s.pid, delta: c - s.coins, round }); s.coins = c; } });
+      this.h.pay(list);
+    }
+    // The bank's answer: what is really in each wallet, for example after a daily gift
+    paid(list) {
+      const d = this.d; if (!d) return; let news = false;
+      for (const x of list) {
+        const i = d.seats.findIndex(s => s && s.kind === 'human' && s.pid === x.pid); if (i < 0) continue;
+        const s = d.seats[i];
+        if (x.gone && !s.left) { this.h.drop(i, 'You sat down in another room.'); this.leave(i); if (!this.d) return; continue; }
+        if (x.debt !== undefined && (s.debt || 0) !== x.debt) { s.debt = x.debt; news = true; }
+        if (s.coins !== x.coins) { s.coins = x.coins; if (d.counts) d.S.players[i].chips = x.coins; news = true; }
+      }
+      if (news) this.sync(); else this.h.save(this.d);
+    }
+    // Bumbay took his part of a win: tell that player
+    cuts(list) { for (const x of list) if (x.cut && this.d) { const i = this.d.seats.findIndex(s => s && s.kind === 'human' && s.pid === x.pid && !s.left); if (i >= 0) this.h.send(i, { t: 'bumbay', cut: x.cut, debt: x.debt }); } }
     play(i, a) {
       const d = this.d, before = d.S.turn;
       E.apply(d.S, i, a);
       d.movedAt = this.h.now(); d.dealt = 0;
       if (d.S.turn !== before || d.S.phase === 'over' || d.S.phase === 'fight') d.auto = null;
-      if (d.S.phase === 'over') d.ends = d.movedAt + (d.S.result.hit ? 2100 : 950) + NEXT;
+      if (d.S.phase === 'over') this.commit(1);
+      if (d.S.phase === 'over') {
+        const broke = d.counts && d.seats.some(s => s.kind === 'human' && s.on && !s.left && !s.idle && s.coins < d.ante);
+        d.ends = d.movedAt + (d.S.result.hit ? 2100 : 950) + NEXT + (broke ? BORROW : 0);
+      }
       else if (d.S.phase === 'fight') { if (a.type === 'callFight') d.ends = d.movedAt + FIGHT; }
       else if (d.S.turn !== before) d.ends = d.movedAt + TURN;
       this.sync({ p: i, a });
@@ -687,7 +778,7 @@ const TongitsRoom = (E => {
     // The next round starts by itself when the time is up, or as soon as everyone who is here is ready
     checkReady() {
       const d = this.d; if (!d || !d.S || d.S.phase !== 'over' || !d.ready.length) return false;
-      const here = d.seats.map((s, i) => i).filter(i => d.seats[i].kind === 'human' && d.seats[i].on && !d.seats[i].idle);
+      const here = d.seats.map((s, i) => i).filter(i => d.seats[i].kind === 'human' && d.seats[i].on && !d.seats[i].idle && !d.seats[i].left);
       if (!here.every(i => d.ready.includes(i))) return false;
       this.deal(); return true;
     }
@@ -696,18 +787,18 @@ const TongitsRoom = (E => {
     // When something has to happen without a player: returns { at, run }
     due() {
       const d = this.d; if (!d) return null;
-      const people = d.seats.filter(s => s && s.kind === 'human'), here = people.filter(s => s.on);
+      const people = this.people(), here = people.filter(s => s.on);
       const jobs = [];
       if (!here.length) {
         const since = Math.max(0, ...people.map(s => s.since));
-        return { at: since + (d.S ? ROOM_KEEP : LOBBY_KEEP), run: () => { this.d = null; this.h.save(null); } };
+        return { at: since + (d.S ? ROOM_KEEP : LOBBY_KEEP), run: () => this.close() };
       }
       if (!d.S) d.seats.forEach((s, i) => { if (s && s.kind === 'human' && !s.on) jobs.push({ at: s.since + LOBBY_KEEP, run: () => this.leave(i) }); });
       else if (d.S.phase === 'over') { if (here.some(s => !s.idle)) jobs.push({ at: d.ends || 0, run: () => this.deal() }); } // nobody watching: wait
       else for (const i of this.actors()) {
         const s = d.seats[i], start = d.movedAt + (d.dealt ? DEAL : BOT);
         const auto = () => this.play(i, E.chooseAction(d.S, i, 'normal', () => this.h.random()));
-        if (s.kind === 'bot') jobs.push({ at: start, run: auto });
+        if (s.kind === 'bot' || s.left) jobs.push({ at: start, run: auto });
         else if (d.auto === i || s.idle) jobs.push({ at: start, run: () => { d.auto = i; auto(); } });
         else if (!s.on) jobs.push({ at: Math.max(start, Math.min(s.since + AWAY, d.ends || 0)), run: () => { d.auto = i; auto(); } });
         else jobs.push({ at: (d.ends || d.movedAt + TURN) + GRACE, run: () => { // time is up
@@ -731,7 +822,7 @@ const TongitsRoom = (E => {
       return {
         rules: S.rules, round: S.round, pot: S.pot, streak: { p: at(S.streak.p), n: S.streak.n }, dealer: at(S.dealer), turn: at(S.turn), phase: S.phase, firstTurn: S.firstTurn, moves: S.moves,
         players: order.map((i, k) => { const P = S.players[i]; return { name: k ? P.name : 'You', chips: P.chips, blocked: P.blocked, wins: P.wins, seat: k, hand: k && !over ? hide(P.hand) : P.hand.slice() }; }),
-        melds: S.melds.map(m => ({ owner: at(m.owner), cards: m.cards.slice(), type: m.type })),
+        melds: S.melds.map(m => ({ owner: at(m.owner), cards: m.cards.slice(), type: m.type, ...(m.aces ? { aces: m.aces.slice() } : {}) })),
         stock: hide(S.stock), discard: S.discard.map((c, i) => (i >= S.discard.length - 2 ? c : null)),
         fight: S.fight && { caller: at(S.fight.caller), responses: keys(S.fight.responses), pending: S.fight.pending.map(at).sort((a, b) => a - b) },
         result: R && Object.assign({}, R, { winner: at(R.winner), pays: keys(R.pays), deadwood: order.map(i => R.deadwood[i]), hands: order.map(i => R.hands[i]) }, R.responses ? { caller: at(R.caller), responses: keys(R.responses) } : {}),
@@ -740,28 +831,119 @@ const TongitsRoom = (E => {
     }
     roomFor(v) {
       const d = this.d, at = i => (i - v + 3) % 3;
-      return { code: d.code, base: d.base, ante: d.ante, host: at(d.host), boss: this.isHost(v), playing: !!d.S, ready: d.ready.map(at), idle: !!d.seats[v].idle, clock: d.S ? { left: Math.max(0, d.ends - this.h.now()), total: d.S.phase === 'over' ? NEXT : d.S.phase === 'fight' ? FIGHT : TURN } : null, seats: [0, 1, 2].map(k => { const i = (v + k) % 3, s = d.seats[i]; return s && { kind: s.kind, name: s.name, on: s.on && !s.idle, seat: i }; }).map((s, k) => s || { kind: null, seat: (v + k) % 3 }) };
+      return { code: d.code, base: d.base, ante: d.ante, rules: this.rules(), min: E.minCoins(this.rules()), host: at(d.host), boss: this.isHost(v), playing: !!d.S, ready: d.ready.map(at), idle: !!d.seats[v].idle, wait: !!d.S && this.person(v) !== d.seats[v], counts: d.counts, clock: d.S ? { left: Math.max(0, d.ends - this.h.now()), total: d.S.phase === 'over' ? Math.max(NEXT, Math.min(NEXT + BORROW, d.ends - d.movedAt - 950)) : d.S.phase === 'fight' ? FIGHT : TURN } : null, seats: [0, 1, 2].map(k => { const i = (v + k) % 3, s = d.seats[i]; return s && { kind: s.kind, name: s.name, on: s.on && !s.idle, left: !!s.left, coins: s.kind === 'human' ? s.coins : null, owes: s.kind === 'human' && s.debt > 0, next: s.next ? s.next.name : null, seat: i }; }).map((s, k) => s || { kind: null, seat: (v + k) % 3 }) };
     }
-    sync(ev, only) {
+    sync(ev) {
       const d = this.d; if (!d) return;
       d.seats.forEach((s, v) => {
-        if (!s || s.kind !== 'human' || !s.on || (only !== undefined && only !== v)) return;
+        const p = this.person(v); if (!p || !p.on) return;
+        if (d.S && p !== s) return this.h.send(v, { t: 'sync', room: this.roomFor(v), s: null, ev: null });
         const at = i => (i - v + 3) % 3;
-        this.h.send(v, { t: 'sync', room: this.roomFor(v), s: this.view(v), ev: !ev ? null : ev.start ? { start: true, broke: ev.broke.map(at), add: ev.add } : { p: at(ev.p), a: ev.a } });
+        this.h.send(v, { t: 'sync', room: this.roomFor(v), s: this.view(v), ev: !ev ? null : ev.start ? { start: true, broke: ev.broke.map(at), add: ev.add, news: ev.news } : { p: at(ev.p), a: ev.a } });
       });
       this.plan();
     }
   }
   return { Room, CODE, cleanName, startChips };
 })(TongitsEngine);
+// The bank: everyone's coins, the daily gift and the leaderboard. One Durable Object with a small SQL database.
+// Phones can only ask for their wallet, the gift, the leaderboard, a loan from Bumbay and paying it back. Only rooms can pay.
+// Bumbay lends 5-6: 1,000 coins now, 1,200 back. The debt never grows, and 20% of every win goes to it.
+const BANK = { LOAN: 1000, BACK: 1200, LOANS: 5, CUT: 0.2, START: 1000, GIFT: 500, DAY: 864e5, TOP: 50 };
+const bankDay = now => Math.floor(now / BANK.DAY);            // a new gift every day at 00:00 UTC
+const bankWeek = now => Math.floor((bankDay(now) + 3) / 7);   // weeks start on Monday, 00:00 UTC
+class TongitsBank {
+  constructor(ctx) {
+    this.ctx = ctx; this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', coins INTEGER NOT NULL, won INTEGER NOT NULL DEFAULT 0, week INTEGER NOT NULL DEFAULT 0, week_won INTEGER NOT NULL DEFAULT 0, rounds INTEGER NOT NULL DEFAULT 0, gift INTEGER NOT NULL DEFAULT 0, room TEXT NOT NULL DEFAULT '', seen INTEGER NOT NULL);
+      CREATE INDEX IF NOT EXISTS by_week ON players (week, week_won DESC); CREATE INDEX IF NOT EXISTS by_won ON players (won DESC);
+      CREATE TABLE IF NOT EXISTS paid (tx TEXT PRIMARY KEY, at INTEGER NOT NULL);`);
+    // v2.3: added to the wallets that already exist. debt: what they owe Bumbay. good: paid everything back
+    const has = this.sql.exec('PRAGMA table_info(players)').toArray().map(c => c.name);
+    for (const c of ['debt', 'good']) if (!has.includes(c)) this.sql.exec(`ALTER TABLE players ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`);
+    this.sql.exec('CREATE INDEX IF NOT EXISTS by_debt ON players (debt DESC)');
+  }
+  one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
+  player(id, name) {
+    const now = Date.now(); let p = this.one('SELECT * FROM players WHERE id = ?', id);
+    if (!p) { this.sql.exec('INSERT INTO players (id, name, coins, seen) VALUES (?, ?, ?, ?)', id, name || '', BANK.START, now); p = this.one('SELECT * FROM players WHERE id = ?', id); p.fresh = true; }
+    else if (name && name !== p.name) { this.sql.exec('UPDATE players SET name = ?, seen = ? WHERE id = ?', name, now, id); p.name = name; }
+    return p;
+  }
+  loans(p) { return Math.ceil((p.debt || 0) / BANK.BACK); } // loans still open
+  // The same request sent twice, for example after a lost connection, counts once
+  once(tx) { if (this.one('SELECT 1 AS x FROM paid WHERE tx = ?', tx)) return false; this.sql.exec('INSERT INTO paid (tx, at) VALUES (?, ?)', tx, Date.now()); return true; }
+  wallet(p) {
+    const now = Date.now();
+    return { coins: p.coins, name: p.name, won: p.won, week: p.week === bankWeek(now) ? p.week_won : 0, rounds: p.rounds, debt: p.debt || 0, loans: this.loans(p), good: !!p.good, gift: BANK.GIFT, giftIn: p.gift === bankDay(now) ? (bankDay(now) + 1) * BANK.DAY - now : 0, fresh: !!p.fresh };
+  }
+  do(what, id, m) {
+    const now = Date.now();
+    if (what === 'me') return this.wallet(this.player(id, m.name));
+    if (what === 'known') return { known: !!this.one('SELECT 1 AS x FROM players WHERE id = ?', id) };
+    if (what === 'gift') {
+      const p = this.player(id), got = p.gift !== bankDay(now);
+      if (got) this.sql.exec('UPDATE players SET coins = coins + ?, gift = ?, seen = ? WHERE id = ?', BANK.GIFT, bankDay(now), now, id);
+      return { ...this.wallet(this.player(id)), got };
+    }
+    if (what === 'loan' || what === 'repay') {
+      const tx = /^[A-Z0-9]{12,24}$/.test(m.tx || '') ? id + ':' + m.tx : '', n = Math.floor(+m.n); let done = false;
+      if (tx && n > 0) this.ctx.storage.transactionSync(() => {
+        const p = this.player(id);
+        if (what === 'loan') { // only for someone who can't pay for the table, and never more than five open loans
+          const need = Math.min(1e6, +m.need || 0);
+          if (n > BANK.LOANS || this.loans(p) + n > BANK.LOANS || p.coins + BANK.LOAN * (n - 1) >= need || !this.once(tx)) return;
+          this.sql.exec('UPDATE players SET coins = coins + ?, debt = debt + ?, good = 0, seen = ? WHERE id = ?', BANK.LOAN * n, BANK.BACK * n, now, id);
+        } else {
+          const x = Math.min(n, p.debt, p.coins); if (x <= 0 || !this.once(tx)) return;
+          this.sql.exec('UPDATE players SET coins = coins - ?1, debt = debt - ?1, good = CASE WHEN debt = ?1 THEN 1 ELSE good END, seen = ?2 WHERE id = ?3', x, now, id);
+        }
+        done = true;
+      });
+      return { ...this.wallet(this.player(id)), done };
+    }
+    if (what === 'top') {
+      const p = this.player(id), w = bankWeek(now), list = q => q.toArray().map(x => ({ name: x.name || 'Player', won: x.n, me: x.id === id, good: !!x.good }));
+      const mine = p.week === w ? p.week_won : 0;
+      return {
+        week: list(this.sql.exec('SELECT id, name, good, week_won AS n FROM players WHERE week = ? ORDER BY week_won DESC, seen LIMIT ?', w, BANK.TOP)),
+        all: list(this.sql.exec('SELECT id, name, good, won AS n FROM players WHERE rounds > 0 ORDER BY won DESC, seen LIMIT ?', BANK.TOP)),
+        utang: list(this.sql.exec('SELECT id, name, 0 AS good, debt AS n FROM players WHERE debt > 0 ORDER BY debt DESC, seen LIMIT ?', BANK.TOP)),
+        me: { week: p.rounds && p.week === w ? { won: mine, rank: this.one('SELECT COUNT(*) AS n FROM players WHERE week = ? AND week_won > ?', w, mine).n + 1 } : null, all: p.rounds ? { won: p.won, rank: this.one('SELECT COUNT(*) AS n FROM players WHERE rounds > 0 AND won > ?', p.won).n + 1 } : null, utang: p.debt ? { won: p.debt, rank: this.one('SELECT COUNT(*) AS n FROM players WHERE debt > ?', p.debt).n + 1 } : null },
+        endsIn: ((w + 1) * 7 - 3) * BANK.DAY - now
+      };
+    }
+    if (what === 'sit') { this.sql.exec('UPDATE players SET room = ?, seen = ? WHERE id = ?', m.room, now, id); return {}; }
+    if (what === 'pay') { // from a room. The same payment sent twice counts once
+      const w = bankWeek(now), cuts = {}, again = !!this.one('SELECT 1 AS x FROM paid WHERE tx = ?', m.tx);
+      if (!again) this.ctx.storage.transactionSync(() => {
+        this.sql.exec('INSERT INTO paid (tx, at) VALUES (?, ?)', m.tx, now);
+        this.sql.exec('DELETE FROM paid WHERE at < ?', now - 7 * BANK.DAY);
+        for (const x of m.list) {
+          if (!x.delta && !x.round) continue; // only asks what is in the wallet
+          const p = this.player(x.pid), cut = x.round && x.delta > 0 ? Math.min(p.debt, Math.ceil(x.delta * BANK.CUT)) : 0; // Bumbay's part of a win
+          this.sql.exec('UPDATE players SET coins = MAX(0, coins + ?1), won = won + ?1, week_won = CASE WHEN week = ?2 THEN week_won ELSE 0 END + ?1, week = ?2, rounds = rounds + ?3, seen = ?4 WHERE id = ?5', x.delta, w, x.round, now, x.pid);
+          if (cut) { this.sql.exec('UPDATE players SET coins = coins - ?1, debt = debt - ?1, good = CASE WHEN debt = ?1 THEN 1 ELSE good END WHERE id = ?2', cut, x.pid); cuts[x.pid] = cut; }
+        }
+      });
+      return { list: m.list.map(x => { const p = this.player(x.pid); return { pid: x.pid, coins: p.coins, debt: p.debt, cut: cuts[x.pid] || 0, gone: p.room !== m.room }; }) };
+    }
+    return null;
+  }
+  async fetch(req) { const m = await req.json(); return Response.json(this.do(m.what, m.id, m)); }
+}
+const KEY = /^[A-HJ-NP-Z2-9]{16}$/; // the secret on each phone, also shown as the recovery code. The bank only knows its fingerprint
+const playerId = async key => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tong-its:' + key)))].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+const askBank = async (env, m) => { const r = await env.BANK.get(env.BANK.idFromName('bank')).fetch('https://bank/', { method: 'POST', body: JSON.stringify(m) }); if (!r.ok) throw new Error('bank ' + r.status); return r.json(); };
 // Tong-its online server for Cloudflare Workers. Built into one file (server.js) by tools/build.py, together with the rules and the room.
 // Each room code has its own Durable Object, which sleeps when nothing happens.
 class TongitsTable {
   constructor(ctx, env) {
-    this.ctx = ctx;
+    this.ctx = ctx; this.env = env; this.owed = []; this.paying = false;
     this.rate = new Map();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); // keeps the line alive without waking the room
-    ctx.blockConcurrencyWhile(async () => { this.room = new TongitsRoom.Room(this.host(), await ctx.storage.get('room')); });
+    ctx.blockConcurrencyWhile(async () => { this.room = new TongitsRoom.Room(this.host(), await ctx.storage.get('room')); this.owed = (await ctx.storage.get('owed')) || []; });
+    if (this.owed.length) ctx.waitUntil(this.payUp());
   }
   sockets(seat) { return this.ctx.getWebSockets().filter(w => (w.deserializeAttachment() || {}).seat === seat); }
   host() {
@@ -771,10 +953,21 @@ class TongitsTable {
       send: (seat, m) => { const t = JSON.stringify(m); this.sockets(seat).forEach(w => { try { w.send(t); } catch (e) {} }); },
       alive: seat => this.sockets(seat).some(w => { const t = this.ctx.getWebSocketAutoResponseTimestamp(w); return Date.now() - Math.max(t ? +t : 0, w.deserializeAttachment().at) < 30e3; }),
       wake: t => { t === null ? this.ctx.storage.deleteAlarm() : this.ctx.storage.setAlarm(Math.max(t, Date.now() + 1)); },
-      save: d => { d ? this.ctx.storage.put('room', d) : this.ctx.storage.deleteAll(); }
+      save: d => { d ? this.ctx.storage.put('room', d) : this.ctx.storage.delete('room'); },
+      drop: (seat, why) => this.sockets(seat).forEach(w => { w.serializeAttachment({ seat: null, at: 0 }); try { w.close(4010, why); } catch (e) {} }),
+      pay: list => { this.owed.push({ tx: crypto.randomUUID(), list, room: this.room.d.code }); this.ctx.storage.put('owed', this.owed); this.ctx.waitUntil(this.payUp()); }
     };
   }
+  // Sends the payments to the bank, one after the other. They are kept until the bank has confirmed them
+  async payUp() {
+    if (this.paying) return; this.paying = true; let last = null;
+    try { while (this.owed.length) { last = await askBank(this.env, { what: 'pay', ...this.owed[0] }); this.room.cuts(last.list); this.owed.shift(); this.ctx.storage.put('owed', this.owed); } }
+    catch (e) { last = null; setTimeout(() => this.payUp(), 3000); }
+    this.paying = false;
+    if (last && !this.owed.length) this.room.paid(last.list);
+  }
   async fetch(req) {
+    if (req.headers.get('Upgrade') !== 'websocket') return Response.json(this.room.look()); // before sitting down
     const code = new URL(req.url).pathname.split('/').pop();
     if (this.ctx.getWebSockets().length > 12) return new Response('Too many connections', { status: 429 });
     const [client, server] = Object.values(new WebSocketPair());
@@ -789,11 +982,18 @@ class TongitsTable {
     const at = ws.deserializeAttachment();
     if (at.seat === null) {
       if (m.t !== 'join') return;
+      if (at.busy) return; ws.serializeAttachment({ ...at, busy: 1 });
+      if (KEY.test(m.key || '')) try {
+        const id = await playerId(m.key), w = await askBank(this.env, { what: 'me', id, name: TongitsRoom.cleanName(m.name) });
+        m.pid = id; m.coins = w.coins; m.debt = w.debt;
+      } catch (e) { return ws.close(1013, 'bank'); }
+      if (ws.readyState !== 1) return;
       const r = this.room.join(m, at.code);
       if (r.taken) return ws.close(4009, 'taken');
       if (r.error) return ws.close(4004, r.error);
       this.sockets(r.seat).forEach(w => { w.serializeAttachment({ seat: null, code: at.code, at: 0 }); w.close(4001, 'Opened somewhere else'); });
       ws.serializeAttachment({ seat: r.seat, code: at.code, at: Date.now() });
+      this.ctx.waitUntil(askBank(this.env, { what: 'sit', id: m.pid, room: at.code }).catch(() => {}));
       this.room.sync();
       return;
     }
@@ -804,14 +1004,21 @@ class TongitsTable {
   lost(ws) { this.rate.delete(ws); const { seat } = ws.deserializeAttachment() || {}; if (seat !== null && seat !== undefined && !this.sockets(seat).some(w => w !== ws && w.readyState === 1)) { ws.serializeAttachment({ seat: null, at: 0 }); this.room.gone(seat); } }
   async webSocketClose(ws) { this.lost(ws); try { ws.close(); } catch (e) {} }
   async webSocketError(ws) { this.lost(ws); }
-  async alarm() { this.room.tick(); }
+  async alarm() { this.room.tick(); if (this.owed.length) await this.payUp(); }
 }
 const worker = {
   async fetch(req, env) {
     const m = new URL(req.url).pathname.match(/^\/room\/([A-Z0-9]{5})$/);
     if (m && TongitsRoom.CODE.test(m[1]) && req.headers.get('Upgrade') === 'websocket') return env.TABLES.get(env.TABLES.idFromName(m[1])).fetch(req);
-    return new Response('The Tong-its server is running (v2.1).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    const what = (new URL(req.url).pathname.match(/^\/(me|gift|top|known|loan|repay|look)$/) || [])[1], cors = { 'access-control-allow-origin': '*' };
+    if (what && req.method === 'POST') {
+      let b = {}; try { const t = await req.text(); if (t.length < 500) b = JSON.parse(t) || {}; } catch (e) {}
+      if (!KEY.test(b.key || '')) return Response.json({ error: 'key' }, { status: 400, headers: cors });
+      if (what === 'look') { const c = String(b.code || ''); return Response.json(TongitsRoom.CODE.test(c) ? await (await env.TABLES.get(env.TABLES.idFromName(c)).fetch('https://table/' + c)).json() : { room: false }, { headers: cors }); }
+      return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || '') }), { headers: cors });
+    }
+    return new Response('The Tong-its server is running (v2.3).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
-export { TongitsTable };
+export { TongitsTable, TongitsBank };
 export default worker;

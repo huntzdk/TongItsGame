@@ -4,6 +4,6 @@
   "main": "server.js",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
-  "durable_objects": { "bindings": [{ "name": "TABLES", "class_name": "TongitsTable" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TongitsTable"] }]
+  "durable_objects": { "bindings": [{ "name": "TABLES", "class_name": "TongitsTable" }, { "name": "BANK", "class_name": "TongitsBank" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TongitsTable"] }, { "tag": "v2", "new_sqlite_classes": ["TongitsBank"] }]
 }
