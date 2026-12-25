@@ -463,6 +463,13 @@ body{background:#043039;font-family:Nunito,system-ui,sans-serif}
 #nbar{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:40;max-width:420px;margin:auto;display:flex;align-items:center;gap:12px;border:0;border-radius:22px;background:#eef2f5f5;color:#17303a;padding:12px 14px;font:600 15px/1.3 system-ui,sans-serif;text-align:left;box-shadow:0 10px 34px #0009;transform:translateY(-160%);transition:transform .4s cubic-bezier(.2,1.1,.4,1);cursor:pointer}#nbar.in{transform:none}#nbar img{width:42px;height:42px;border-radius:10px}#nbar>span{flex:1}#nbar b,#nbar span span,#nbar small{display:block}#nbar small{color:#5b6472;font-size:13px}#nbar time{align-self:flex-start;color:#5b6472;font-size:13px}
 /* an opponent's long bahay: the cards move closer together, only as much as needed, so it never covers the other opponent */
 @media(max-width:640px){.seat{min-width:0;max-width:100%}.meld.long .card+.card{margin-left:min(calc(var(--mw)*-.42),calc((min(190px,46.5vw) - var(--mw)) / (var(--n) - 1) - var(--mw)))}.meld.xl .card.mini .cr b.ten{font-size:calc(var(--mw)*.36);letter-spacing:-.13em;line-height:1.2}}
+.btn.leave{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;margin:6px 0 12px;background:#b3303c;box-shadow:0 3px 0 #7c1c26;color:#fff}.btn.leave svg{width:22px;height:22px}@media(min-width:641px){.btn.leave{display:none}}
+/* selected cards: the gold line and glow are never cut off. The cards always fit, so the row doesn't need to scroll */
+@media(min-width:350px) and (max-width:640px){.hand{overflow:visible;min-width:0}}
+/* sapaw: the meld where the selected card fits is easy to find */
+@media(max-width:640px){.meld.target{position:relative;z-index:3;border-radius:9px;box-shadow:0 0 0 3px var(--gold),0 0 12px 2px #ffc53d88;animation:none}
+.meld.target::after{content:"Sapaw";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);background:var(--gold);color:#3b2a00;font:800 13px/18px Nunito,sans-serif;padding:0 9px;border-radius:99px;box-shadow:0 2px 5px #0008;pointer-events:none}
+.table:has(.meld.target) .meld:not(.target){opacity:.65}}
 body.online .solo{display:none!important}body:not(.online) .onl{display:none!important}
 </style>
 <div id="home" hidden></div>
@@ -1757,8 +1764,8 @@ function showStakes() {
 }
 
 function showSettings() {
-  openDlg(`<h2 id="dlgTitle">Settings</h2><div class="set">
-  ${netReady() ? `<h3 class="onl">Room ${esc(net.code)}</h3><label class="onl">Normal win and Hit Pot <span class="mono">${fmt(S.rules.base)} / ${fmt(S.rules.ante)}</span></label><label class="ph">My coins <button class="tool" data-do="purse">Open</button></label><label class="ph">Leaderboard <button class="tool" data-do="top">Open</button></label><label class="onl">Leave this room <button class="tool" data-do="leave">Leave</button></label><label class="ph solo">Main menu <button class="tool" data-do="home">Open</button></label>` : ''}
+  openDlg(`<h2 id="dlgTitle">Settings</h2>${netReady() ? `<button class="btn leave ph" data-do="${net.on ? 'leave' : 'home'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Leave table</button>` : ''}<div class="set">
+  ${netReady() ? `<h3 class="onl">Room ${esc(net.code)}</h3><label class="onl">Normal win and Hit Pot <span class="mono">${fmt(S.rules.base)} / ${fmt(S.rules.ante)}</span></label><label class="ph">My coins <button class="tool" data-do="purse">Open</button></label><label class="ph">Leaderboard <button class="tool" data-do="top">Open</button></label><label class="onl pc">Leave this room <button class="tool" data-do="leave">Leave</button></label>` : ''}
   <h3 class="ph solo">Game</h3>
   <label class="solo">Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
   <label class="ph solo">Stake and hits pot <button class="tool" data-do="stakes">${fmt(S.rules.base)} / ${fmt(S.rules.ante)}</button></label>
@@ -1769,12 +1776,9 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v2.5</span></label>
-  <label class="solo">Shuffle seed <span class="mono">${S.seed}·r${S.round}</span></label>
+  <label>Version <span class="mono">v2.6</span></label>
   </div>
-  <h3 class="solo">Self-test</h3><p class="solo">Plays computer-only matches and checks that every move was legal and no cards or chips went missing.</p>
-  <div class="mono" id="testOut"></div>
-  <div class="row"><button class="btn alt solo" data-do="selftest">Run 300 matches</button><button class="btn alt solo" data-do="reset">New match (reset chips)</button><button class="btn" data-do="close">Done</button></div>`, 'settings');
+  <div class="row"><button class="btn alt solo pc" data-do="reset">New match (reset chips)</button><button class="btn" data-do="close">Done</button></div>`, 'settings');
   $('sLevel').value = settings.level; $('sSpeed').value = String(settings.speed); $('sSound').value = !settings.sound ? '0' : settings.soft ? 'soft' : '1';
   $('sLevel').onchange = e => { settings.level = e.target.value; $('level').value = settings.level; saveLocal(); };
   $('sAnim').value = settings.anim ? '1' : '0';
@@ -1783,28 +1787,6 @@ function showSettings() {
   $('sSound').onchange = e => { settings.sound = e.target.value !== '0'; settings.soft = e.target.value === 'soft'; if (out) out.gain.value = settings.soft ? 0.4 : 1; wakeAudio(); setTimeout(SFX.discard, 150); $('bSound').setAttribute('aria-pressed', settings.sound); saveLocal(); };
 }
 
-function selfTest() {
-  const out = $('testOut'); out.textContent = 'Running…';
-  setTimeout(() => {
-    let bad = 0, kinds = {};
-    const L = ['easy', 'normal', 'hard'];
-    for (let g = 0; g < 300; g++) {
-      const m = E.createMatch({ seed: 1000 + g }); E.startRound(m);
-      let steps = 0;
-      while (m.phase !== 'over' && steps++ < 500) {
-        const p = m.phase === 'fight' ? m.fight.pending[0] : m.turn;
-        const a = E.chooseAction(m, p, L[(g + p) % 3]);
-        if (!a || E.check(m, p, a)) { bad++; break; }
-        E.apply(m, p, a);
-        const n = m.stock.length + m.discard.length + m.players.reduce((s, q) => s + q.hand.length, 0) + m.melds.reduce((s, x) => s + x.cards.length, 0);
-        if (n !== 52 || m.melds.some(x => !E.isMeld(x.cards))) { bad++; break; }
-      }
-      if (m.phase !== 'over' || m.pot + m.players.reduce((s, q) => s + q.chips, 0) !== 3000) bad++;
-      else kinds[m.result.kind] = (kinds[m.result.kind] || 0) + 1;
-    }
-    out.textContent = `${bad ? '✗ ' + bad + ' problems' : '✓ 300 matches, no illegal moves'}\nEndings: Tong-its ${kinds.tongits || 0}, fight ${kinds.fight || 0}, stock out ${kinds.stock || 0}`;
-  }, 30);
-}
 
 // ---------- events ----------
 $('hand').addEventListener('click', e => {
@@ -1902,7 +1884,6 @@ $('sheet').addEventListener('click', e => {
   if (k === 'full') { closeDlg(); $('bFull').click(); }
   if (k === 'callFight') { closeDlg(); act(ME, { type: 'callFight' }); }
   if (k === 'fight' || k === 'fold') { closeDlg(); act(ME, { type: 'respond', choice: k }); }
-  if (k === 'selftest') selfTest();
   if (k === 'reset') { newMatch(); }
   if (k === 'home') { solo = { S, order, secrets }; showHome(); }
   if (k === 'leave') askLeave();
