@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tong-its</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?2.8" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?2.8">
+<link rel="icon" href="icon-192.png?2.9" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?2.9">
 <meta name="theme-color" media="(max-width:640px)" content="#04363f">
 <meta name="theme-color" content="#2a2466">
 <meta name="description" content="A three-player Tong-its card game against two computer opponents. Practice chips only.">
@@ -131,9 +131,11 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
       <div class="pile"><button class="stack" id="stock" aria-label="Draw from the stock"></button><span class="plabel">Stock <b id="stockN">15</b></span></div>
       <div class="pile"><button class="dpile" id="dpile" aria-label="Discard pile"></button><span class="plabel" id="dlabel">Discard</span><svg class="pk ph" viewBox="0 0 34 40" aria-hidden="true"><path d="M1 13 15 1v7c12 1 18 12 13 30-1 2-3 2-4 0C26 25 23 19 15 19v7z" fill="#ffd23f" stroke="#f0a512" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
     </div>
+    <div class="wnext" id="wnext"></div>
     <div class="mine" id="mine"></div>
     <div class="handwrap"><div class="tray" id="tray" role="group" aria-label="Your secret groups"></div><div class="hand" id="hand" role="group" aria-label="Your hand"></div></div>
   </section>
+  <section class="chat" id="chat" aria-label="Chat"><div class="ch"><h2>Chat</h2><b id="cTurn" hidden>Your turn!</b><button id="cClose" aria-label="Close chat">×</button></div><div class="cl" id="cList" aria-live="polite"></div><div class="cq" id="cQuick"></div><p class="cn" id="cNote" hidden>In a public room you can only use these.</p><form class="cf" id="cForm"><input id="cIn" maxlength="80" placeholder="Type a message" aria-label="Message" autocomplete="off" enterkeyhint="send"><button class="btn gold">Send</button></form></section>
   <aside class="side" id="side"></aside>
 </main>
 
@@ -238,7 +240,9 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
 .tool{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#1a2060;font-weight:800;font-size:15px}
 @media(max-width:520px){.act{flex-direction:column;gap:0;min-height:58px;font-size:14px;border-radius:18px}.tool{padding:0 12px;font-size:14px}}
 </style>
+<div class="slow" id="slow"></div>
 <div class="bar">
+  <div class="wbar"><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><div><b>You’re watching</b><span id="wText"></span></div><button class="btn gold" id="wSit" hidden>Sit down</button><button class="btn leave" id="wLeave">Leave</button></div>
   <div class="status" id="status" aria-live="polite"></div><span class="hpts ph" id="hpts"></span>
   <nav class="actions" aria-label="Actions">
     <button class="act" id="aDraw"><svg class="pc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3.5h9a2 2 0 0 1 2 2V18"/></svg><svg class="ph" viewBox="0 0 26 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" transform="rotate(-12 8 12)"/><rect x="11" y="4" width="11" height="16" rx="2" transform="rotate(12 17 12)" fill="#1f6fe0"/></svg><span>Draw</span></button>
@@ -470,6 +474,22 @@ body{background:#043039;font-family:Nunito,system-ui,sans-serif}
 @media(max-width:640px){.meld.target{position:relative;z-index:3;border-radius:9px;box-shadow:0 0 0 3px var(--gold),0 0 12px 2px #ffc53d88;animation:none}
 .meld.target::after{content:"Sapaw";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);background:var(--gold);color:#3b2a00;font:800 13px/18px Nunito,sans-serif;padding:0 9px;border-radius:99px;box-shadow:0 2px 5px #0008;pointer-events:none}
 .table:has(.meld.target) .meld:not(.target){opacity:.65}}
+/* last bunot, watching, and a discard that goes with a secret group */
+.tag.lb{background:#ff7a1a;color:#2a1200}.tie{background:#ffd23f22;border:1.5px solid #ffd23f;border-radius:12px;padding:8px 12px}
+.eye{width:18px;height:18px;vertical-align:-4px;margin-right:5px;flex:none}.wnext:empty,.wbar{display:none}@media(min-width:641px){.wnext,.slow{display:none!important}}.wnext{position:absolute;left:12px;top:46%;max-width:96px;font:600 13px/1.25 Nunito,sans-serif;color:#d7f0f1;background:#032f38cc;border-radius:12px;padding:6px 9px}
+body.watch .wbar{display:flex;align-items:center;gap:12px;background:#032f38;border:1.5px solid #ffd23f;border-radius:16px;padding:10px 12px;margin:4px 0;color:#fff;font-family:Nunito,sans-serif;font-size:15px}.wbar .eye{width:30px;height:30px;margin:0;color:#ffd23f}.wbar div{flex:1;line-height:1.3}.wbar b,.wbar span{display:block}.wbar b{font-size:17px}body.watch .wbar .btn.leave{width:auto;margin:0;min-height:46px;padding:0 18px;display:block}
+body.watch .bar>:not(.wbar){display:none}.wbar .btn[hidden]{display:none!important}.wbar .btn.gold{margin:0;min-height:46px;padding:0 14px}.go.see{background:#0f7a85}.tab.full{opacity:1}body.watch .hand .card.back{pointer-events:none}
+.sg.tapme{box-shadow:0 0 0 3px var(--gold),0 0 12px 2px #ffc53d88;border-radius:9px}.sg.tapme::after{content:"Tap";position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:var(--gold);color:#3b2a00;font:800 13px/18px Nunito,sans-serif;padding:0 9px;border-radius:99px}.sg{position:relative}.dpile.want .topc{box-shadow:0 0 0 3px var(--gold),0 0 12px 2px #ffc53d88}
+/* chat */
+.chat{display:none}.tabs.three{grid-template-columns:1fr 1fr 1fr!important}.un{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ff3b47;color:#fff;font:800 13px/1 Nunito,sans-serif}
+@media(max-width:640px){.chat.open{display:flex;flex-direction:column;gap:8px;position:fixed;left:0;right:0;bottom:max(var(--tabs,48px),var(--kb,0px));z-index:15;background:#04363f;border-top:2px solid #12616b;border-radius:20px 20px 0 0;padding:6px 14px 10px;box-shadow:0 -12px 34px #000a;font-family:Nunito,sans-serif;color:#fff}}
+.ch{display:flex;align-items:center;justify-content:space-between}.ch h2{margin:0;font:800 19px Nunito,sans-serif;color:#ffd23f}.ch b{margin-left:auto;background:#ffd23f;color:#3b2a00;border-radius:99px;padding:3px 12px;font-size:15px}.ch b[hidden]{display:none}.ch button{width:44px;height:44px;border:0;background:none;color:#fff;font-size:28px;line-height:1}
+.cl{height:min(168px,24vh);overflow-y:auto;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}.cl p{margin:0;max-width:82%;align-self:flex-start;background:#0d5f69;border-radius:14px 14px 14px 4px;padding:6px 12px;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.cl p:first-child{margin-top:auto}.cl p b{display:block;font-size:13px;color:#ffd23f}.cl p.mine{align-self:flex-end;background:#2563c9;border-radius:14px 14px 4px 14px}.cl p.cnone{align-self:center;background:none;color:#a9d3d6}
+.cq{display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:2px 14px;scrollbar-width:none}.cq button{flex:none;min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid #1b7a85;background:#073d46;color:#fff;font:700 15px Nunito,sans-serif}.cq .em{font-size:22px;padding:0 10px}.cn{margin:0;font-size:14px;color:#a9d3d6}
+.cf{display:grid;grid-template-columns:1fr auto;gap:8px}.cf[hidden]{display:none}.cf input{min-width:0;height:48px;border-radius:14px;border:1.5px solid #1b7a85;background:#032f38;color:#fff;font:600 16px Nunito,sans-serif;padding:0 14px;user-select:text;-webkit-user-select:text}.cf .btn{min-height:48px;margin:0}
+.who .say,.wnext .say{position:absolute;z-index:9;left:6px;top:calc(100% + 7px);width:max-content;max-width:44vw;background:#fff;color:#17303a;border-radius:14px;padding:7px 12px;font:700 15px/1.25 Nunito,sans-serif;box-shadow:0 4px 14px #0008;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere}.who .say.r{left:auto;right:0}.say{pointer-events:none}.wnext .say{top:auto;bottom:calc(100% + 6px);left:0;max-width:60vw}.cl p b small{font-weight:600;opacity:.75;font-size:12px}@media(min-width:641px){.who .say{display:none}}
+.trow{grid-template-columns:1fr auto!important;padding:4px 8px 4px 12px!important}.trow[hidden]{display:none}#home .sw{width:62px;height:36px;border-radius:99px;background:#27475a;padding:0;position:relative;flex:none;border:2px solid #5c7b8a}.sw i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}#home .sw[aria-checked=true]{background:#1f9d55;border-color:#5fe39a}.sw[aria-checked=true] i{left:29px}
+.slow{display:flex;align-items:center;gap:10px;background:#032f38;border:1.5px solid #12616b;border-radius:14px;padding:8px 12px;margin:0 8px 8px;font:600 15px/1.3 Nunito,sans-serif;color:#fff}.slow span{flex:1}.slow .btn{margin:0;min-height:44px;padding:0 14px;font-size:15px}.slow:empty{display:none}
 body.online .solo{display:none!important}body:not(.online) .onl{display:none!important}
 </style>
 <div id="home" hidden></div>
@@ -906,9 +926,10 @@ const TongitsEngine = (() => {
     const order = [0, 1, 2].map(k => (st.lastStockDrawer + k) % 3);
     let contenders = order.filter(i => hasHouse(st, i));
     if (!contenders.length) contenders = order;
-    const winner = lowest(st, contenders, order);
+    const winner = lowest(st, contenders, order), dw = i => deadwoodValue(st.players[i].hand);
+    const tie = contenders.filter(i => dw(i) === dw(winner)).length > 1; // then the last bunot wins, or else the next player after them
     log(st, `The stock ran out. Lowest hand: ${st.players[winner].name}.`);
-    settle(st, winner, 'stock', () => 'win');
+    settle(st, winner, 'stock', () => 'win', { last: st.lastStockDrawer, tie });
   }
 
   // ---------- helpers for the UI ----------
@@ -1032,8 +1053,11 @@ const TongitsEngine = (() => {
     return { type: 'discard', card: out };
   }
 
+  // ready-made chat messages. In public rooms the server accepts nothing else
+  const CHAT = { emoji: ['😂', '👏', '🔥', '😭', '😎', '🎉'], quick: ['Ang galing!', 'Sayang!', 'Laban na!', 'Bilis naman!', 'Wait lang', 'Suwerte!', 'Isa pa!', 'Good game!'] };
+
   return {
-    SUITS, RANKS, DEFAULT_RULES, LEVELS, amounts, minCoins,
+    CHAT, SUITS, RANKS, DEFAULT_RULES, LEVELS, amounts, minCoins,
     suit, rank, value, isRed, label, longName,
     mulberry32, shuffle, newDeck,
     meldType, bonusType, secretBonus, isMeld, sortMeld, canLayOff, handValue, candidateMelds, bestPartition, isPuro, puroPairs, deadwoodValue,
@@ -1221,7 +1245,7 @@ const startChips = (stake, pot) => Math.max(1000, stake * 100, pot * 20);
 const fmt = n => n.toLocaleString();
 
 // ---------- helpers ----------
-const myTurn = () => S.turn === ME && (S.phase === 'start' || S.phase === 'play');
+const myTurn = () => !watching() && S.turn === ME && (S.phase === 'start' || S.phase === 'play');
 const selArr = () => [...sel].filter(c => S.players[ME].hand.includes(c));
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
 
@@ -1271,15 +1295,21 @@ function seatHTML(i) {
   const on = (S.phase === 'start' || S.phase === 'play') && S.turn === i || S.phase === 'fight' && (net.on ? S.fight.pending.includes(i) : S.fight.pending[0] === i);
   const n = P.hand.length, shown = Math.min(n, 4);
   const backs = Array.from({ length: shown }, () => backHTML(true)).join('');
-  const tag = net.on && net.room.seats[i].kind === 'human' && !net.room.seats[i].on ? `<span class="tag off">${net.room.seats[i].left ? 'Left' : 'Away'}</span>` : on && i !== ME ? '<span class="tag">Thinking…</span>' : P.blocked ? '<span class="tag blk" title="Someone laid off on their meld">Fight blocked</span>' : '';
-  return `<div class="who ${on ? 'on' : ''}">${hitter(i)}<div class="av">${avatar(i)}${on ? ring() : ''}</div><div><b>${esc(P.name)}${S.dealer === i ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${net.on && net.room.seats[i].owes ? noteTag : ''}${tag}
+  const tag = lastBunot(i) ? LASTB : net.on && net.room.seats[i].kind === 'human' && !net.room.seats[i].on ? `<span class="tag off">${net.room.seats[i].left ? 'Left' : 'Away'}</span>` : on && i !== ME ? '<span class="tag">Thinking…</span>' : P.blocked ? '<span class="tag blk" title="Someone laid off on their meld">Fight blocked</span>' : '';
+  return `<div class="who ${on ? 'on' : ''}">${sayHTML(i)}${hitter(i)}<div class="av">${avatar(i)}${on ? ring() : ''}</div><div><b>${esc(P.name)}${S.dealer === i ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${net.on && net.room.seats[i].owes ? noteTag : ''}${tag}
     <div class="backs" aria-label="${n} cards">${backs}<span class="count">${n}</span></div></div>
     <div class="melds">${meldsHTML(i)}</div>`;
 }
+// the player who drew the last card: wins a tie when the stock has run out
+const LASTB = '<span class="tag lb">Last bunot</span>';
+const lastBunot = i => isPhone() && S.stock.length === 0 && S.lastStockDrawer === i && S.phase !== 'fight';
+const watching = () => net.on && !!net.room && !!net.room.wait; // sits down after this round, sees no hands
+let pick = false; // the discard was tapped and goes with a secret group: waiting for the group
+const pickGroups = () => { const t = E.top(S); return S.turn === ME && S.phase === 'start' && t !== undefined ? secrets.filter(g => E.isMeld(g.concat([t]))) : []; };
 function meldsHTML(owner) {
   const one = selArr().length === 1 && S.turn === ME && S.phase === 'play' ? selArr()[0] : null;
   const list = S.melds.map((m, i) => ({ m, i })).filter(x => x.m.owner === owner);
-  if (!list.length) return `<span class="none">${owner !== ME ? 'No melds yet' : E.hasSpecial(S.players[ME].hand) ? '<b class="safe">No meld needed: you can fight back and can’t be burned</b>' : 'Your melds appear here'}</span>`;
+  if (!list.length) return `<span class="none">${owner !== ME || watching() ? 'No melds yet' : E.hasSpecial(S.players[ME].hand) ? '<b class="safe">No meld needed: you can fight back and can’t be burned</b>' : 'Your melds appear here'}</span>`;
   return list.map(({ m, i }) => {
     const t = one !== null && E.canLayOff(m.cards, one);
     return `<button class="meld ${t ? 'target' : ''} ${owner !== ME && m.cards.length > 5 ? m.cards.length > 9 ? 'long xl' : 'long' : ''}" style="--n:${m.cards.length}" data-m="${i}" aria-label="Meld ${m.cards.map(E.label).join(' ')}${t ? ', tap to lay off' : ''}">${m.cards.map(c => cardHTML(c, { mini: true })).join('')}</button>`;
@@ -1302,45 +1332,53 @@ function render() {
   if (!S) return;
   pruneSecrets();
   renderTop();
-  $('seat1').innerHTML = seatHTML(1);
-  $('seat2').innerHTML = seatHTML(2);
+  const W = watching(); renderSeats();
   // piles
   const st = $('stock');
   const layers = Math.min(4, Math.ceil(S.stock.length / 4));
   st.innerHTML = S.stock.length ? Array.from({ length: layers }, (_, k) => backHTML(false, `top:${-k * 3}px;left:${k * 1.5}px`)).join('') : '<span class="dpile"><span class="empty"></span></span>';
   $('stockN').textContent = S.stock.length;
-  const canDraw = !E.check(S, ME, { type: 'draw' });
+  document.body.classList.toggle('watch', W); if (pick && !pickGroups().length) pick = false;
+  const canDraw = !W && !E.check(S, ME, { type: 'draw' });
   st.disabled = !canDraw; st.classList.toggle('can', canDraw);
   const t = E.top(S), dp = $('dpile');
   dp.innerHTML = t === undefined ? '<span class="empty"></span>' : (S.discard.length > 1 ? cardHTML(S.discard[S.discard.length - 2], { cls: 'under' }) : '') + cardHTML(t, { cls: 'topc ' + (t !== lastTop && !settings.anim ? 'pop' : '') });
   lastTop = t;
-  const takeOK = S.turn === ME && S.phase === 'start' && E.takeOptions(S, ME).length > 0;
+  const takeOK = !W && S.turn === ME && S.phase === 'start' && E.takeOptions(S, ME).length > 0;
   const takeNow = selArr().length >= 2 && !E.check(S, ME, { type: 'take', cards: selArr() });
-  dp.disabled = !takeOK; dp.classList.toggle('can', takeOK);
+  dp.disabled = !takeOK; dp.classList.toggle('can', takeOK); dp.classList.toggle('want', pick);
   dp.setAttribute('aria-label', t === undefined ? 'Discard pile, empty' : `Discard pile, top card ${E.longName(t)}${takeOK ? ', tap to pick it up into a meld' : ''}`);
   $('dlabel').textContent = takeNow ? 'Pick up' : 'Discard';
-  // me
-  const P = S.players[ME];
-  const on = myTurn() || S.phase === 'fight' && S.fight.pending[0] === ME;
-  $('mine').innerHTML = `<div class="mebox"><div class="who ${on ? 'on' : ''}">${hitter(ME)}<div class="av">${avatar(0)}${on ? ring() : ''}</div><div><b>${esc(P.name)}${S.dealer === ME ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${P.blocked ? '<span class="tag blk">Fight blocked</span>' : ''}<span class="count ph" aria-label="${P.hand.length} cards">${P.hand.length}</span></div>
-    <span class="dw" title="Points of unmatched cards"><span class="hl">Hand: </span>${E.deadwoodValue(P.hand)} pts</span></div><div class="melds">${meldsHTML(ME)}</div>`;
-  $('hpts').textContent = S.phase === 'over' || S.phase === 'fight' ? '' : E.deadwoodValue(P.hand) + ' pts';
+  $('hpts').textContent = W || S.phase === 'over' || S.phase === 'fight' ? '' : E.deadwoodValue(S.players[ME].hand) + ' pts';
   renderHand();
   dealAnim = false;
   renderButtons();
   renderSide();
   $('status').innerHTML = statusText();
 }
+function renderSeats() {
+  $('seat1').innerHTML = seatHTML(1);
+  $('seat2').innerHTML = seatHTML(2);
+  // me
+  const W = watching(), P = S.players[ME];
+  const on = (W ? S.turn === ME && S.phase !== 'over' : myTurn()) || S.phase === 'fight' && S.fight.pending[0] === ME;
+  $('mine').innerHTML = `<div class="mebox"><div class="who ${on ? 'on' : ''}">${W ? sayHTML(ME) : ''}${hitter(ME)}<div class="av">${avatar(0)}${on ? ring() : ''}</div><div><b>${esc(P.name)}${S.dealer === ME ? ' · D' : ''}</b><small class="bal"><span class="chip"></span>${P.chips.toLocaleString()}</small></div>${lastBunot(ME) ? LASTB : P.blocked ? '<span class="tag blk">Fight blocked</span>' : ''}<span class="count ph" aria-label="${P.hand.length} cards">${P.hand.length}</span></div>
+    <span class="dw" title="Points of unmatched cards"><span class="hl">Hand: </span>${W ? '' : E.deadwoodValue(P.hand) + ' pts'}</span></div><div class="melds">${meldsHTML(ME)}</div>`;
+  const V = net.on ? net.room.viewers || [] : [], N = net.on ? net.room.seats.filter(s => s.next).map(s => s.next) : [];
+  $('wnext').innerHTML = net.on && !W && N.length + V.length ? N.map(n => `${EYE}<b>${esc(n)}</b> plays next`).concat(V.length ? [`${EYE}${V.length === 1 ? `<b>${esc(V[0])}</b>` : `<b>${V.length}</b>`} watching`] : []).join('<br>') + sayHTML('w') : '';
+  if (W) { const v = net.room.viewer, free = v && net.room.free; $('wText').textContent = !v ? 'You sit down when this round ends' : free ? 'A seat is free!' : `The table is full${V.length > 1 ? `. ${V.length - 1} other${V.length > 2 ? 's' : ''} watching` : ''}`; $('wSit').hidden = !free; }
+}
 
 function renderTray() {
   const lock = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffe08a" stroke-width="2.6"><rect x="4" y="10" width="16" height="11" rx="2.5" fill="#ffe08a"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
   const tray = $('tray');
   tray.classList.toggle('none', !secrets.length);
-  tray.innerHTML = secrets.map((g, i) => `<button class="sg" data-g="${i}" aria-pressed="${g.every(c => sel.has(c))}" aria-label="Secret group ${g.map(E.label).join(' ')}">${g.map(c => cardHTML(c, { mini: true })).join('')}${E.bonusType(g) ? `<span class="lk pay" title="Win with this secret and each loser pays you ${fmt(E.amounts(S.rules).special)}">+${fmt(E.amounts(S.rules).special)}</span>` : `<span class="lk">${lock}</span>`}</button>`).join('');
+  tray.innerHTML = secrets.map((g, i) => `<button class="sg ${pick && pickGroups().includes(g) ? 'tapme' : ''}" data-g="${i}" aria-pressed="${g.every(c => sel.has(c))}" aria-label="Secret group ${g.map(E.label).join(' ')}">${g.map(c => cardHTML(c, { mini: true })).join('')}${E.bonusType(g) ? `<span class="lk pay" title="Win with this secret and each loser pays you ${fmt(E.amounts(S.rules).special)}">+${fmt(E.amounts(S.rules).special)}</span>` : `<span class="lk">${lock}</span>`}</button>`).join('');
 }
 
 function renderHand() {
   const sap = c => S.turn === ME && S.phase === 'play' && E.layoffTargets(S, c).length > 0;
+  if (watching()) { const n = S.players[ME].hand.length; $('tray').classList.add('none'); $('tray').innerHTML = ''; $('hand').classList.remove('deal'); $('hand').innerHTML = S.players[ME].hand.map((c, i) => (c === null ? backHTML(false, `--i:${i}`) : cardHTML(c))).join(''); fitHand(n, 0); return; }
   renderTray();
   const { cards, gaps } = sortedHand();
   const color = new Map(); // which complete group a card is in, shown on phones
@@ -1374,7 +1412,7 @@ function holdSelect(c) {
 }
 const hand$ = () => $('hand');
 hand$().addEventListener('pointerdown', e => {
-  const b = e.target.closest('.card'); if (!b || e.button > 0) return;
+  const b = e.target.closest('.card'); if (!b || e.button > 0 || watching()) return;
   drag = { c: +b.dataset.c, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
   skipClick = false; clearTimeout(holdTimer); holdTimer = setTimeout(holdSelect, 420, drag.c);
 });
@@ -1388,7 +1426,9 @@ hand$().addEventListener('pointermove', e => {
   const hand = hand$(), r = hand.getBoundingClientRect();
   const els = [...hand.querySelectorAll('.card')];
   const others = els.filter(el => +el.dataset.c !== drag.c);
-  const centre = el => r.left - hand.scrollLeft + el.offsetLeft + el.offsetWidth / 2;
+  // from the row itself: offsetLeft counts from the outer box, which also holds the secret groups on the left
+  const row = hand.offsetParent === (els[0] && els[0].offsetParent) ? hand.offsetLeft : 0;
+  const centre = el => r.left - hand.scrollLeft + el.offsetLeft - row + el.offsetWidth / 2;
   const idx = others.filter(el => centre(el) < e.clientX).length;
   const next = others.map(el => +el.dataset.c);
   next.splice(idx, 0, drag.c);
@@ -1431,6 +1471,7 @@ function fitHand(n, g) {
 }
 
 function renderButtons() {
+  if (watching()) return;
   const s = selArr();
   $('aDraw').disabled = E.check(S, ME, { type: 'draw' }) !== null;
   $('aMeld').disabled = !(myTurn() && S.phase === 'play' && s.length >= 3 && E.isMeld(s));
@@ -1452,8 +1493,8 @@ const tabsHeight = () => document.querySelector('.app').style.setProperty('--tab
 function renderSide() {
   const dealerName = S.players[S.dealer].name;
   const logs = S.log.slice(-30).map(l => `<p>${esc(l)}</p>`).reverse().join('');
-  $('side').dataset.open = settings.tab || '';
-  $('side').innerHTML = `<div class="tabs ph">${[['info', 'Game info'], ['log', 'Activity']].map(([k, n]) => `<button data-tab="${k}" aria-expanded="${settings.tab === k}">${n}<svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button>`).join('')}</div><div class="box p-info"><h2><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#5b8cff"/><path d="M12 10.5v7M12 6.6v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Game info</h2>
+  $('side').dataset.open = settings.tab || ''; $('cTurn').hidden = !(myTurn() || S.phase === 'fight' && S.fight.pending.includes(ME) && !watching());
+  $('side').innerHTML = `<div class="tabs ph ${chatOn() ? 'three' : ''}">${[['info', 'Game info'], ['log', 'Activity'], ...(chatOn() ? [['chat', `Chat${chat.unread ? `<i class="un">${chat.unread}</i>` : ''}`]] : [])].map(([k, n]) => `<button data-tab="${k}" aria-expanded="${k === 'chat' ? chat.open : settings.tab === k}">${n}<svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button>`).join('')}</div><div class="box p-info"><h2><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#5b8cff"/><path d="M12 10.5v7M12 6.6v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Game info</h2>
     <div class="kv"><span>Round</span>${S.round}</div>
     <div class="kv"><span>Dealer</span>${esc(dealerName)}</div>
     <div class="kv"><span>Cards left</span>${S.stock.length}</div>
@@ -1465,7 +1506,9 @@ function renderSide() {
 }
 
 // Phones: one short line. The buttons and the glow show the rest
+const EYE = '<svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>';
 function shortStatus() {
+  if (pick) return `<b>Tap your group</b> to add ${E.label(E.top(S))}`;
   if (S.turn !== ME) return `<b>${esc(S.players[S.turn].name)}</b> is playing…`;
   const s = selArr();
   if (S.phase === 'start') {
@@ -1479,6 +1522,7 @@ function shortStatus() {
   return '<b>Your turn:</b> discard a card';
 }
 function statusText() {
+  if (watching()) return '';
   const P = S.players[ME];
   if (net.on && net.room.idle) return '<b>You’re away.</b> Tap anywhere to play';
   if (S.phase === 'over' && net.on) return `Next round in <b data-count>${secs()}</b> ${net.room.ready.includes(0) ? '' : '<button class="tool" data-over="next">Ready</button> '}<button class="tool" data-over="results">Results</button>`;
@@ -1553,7 +1597,7 @@ function flightStart(p, a) {
   if (!settings.anim) return null;
   const f = { stock: box($('stock')), pile: box($('dpile')), top: E.top(S), cards: {} };
   const moved = a.cards || (a.card !== undefined ? [a.card] : []);
-  moved.forEach(c => { f.cards[c] = p === ME ? mineBox(c) : seatBox(p); });
+  moved.forEach(c => { f.cards[c] = p === ME ? mineBox(c) || seatBox(p) : seatBox(p); });
   return f;
 }
 function flightEnd(p, a, f) {
@@ -1561,7 +1605,7 @@ function flightEnd(p, a, f) {
   const w0 = p === ME ? 0 : 30;
   if (a.type === 'draw') {
     const c = S.players[p].hand[S.players[p].hand.length - 1];
-    if (p === ME) { const el = document.querySelector(`#hand [data-c="${c}"]`); fly(cardHTML(c), f.stock, box(el), { hide: el }); }
+    if (p === ME && !watching()) { const el = document.querySelector(`#hand [data-c="${c}"]`); fly(cardHTML(c), f.stock, box(el), { hide: el }); }
     else fly(backHTML(false), f.stock, seatBox(p), { w: f.stock.w, k1: .4 });
   } else if (a.type === 'discard') {
     const el = document.querySelector('#dpile .topc');
@@ -1587,6 +1631,7 @@ function dealFlights() {
 
 // ---------- actions ----------
 function act(p, a) {
+  if (watching()) return false;
   const err = E.check(S, p, a);
   if (err) { if (p === ME) { toast(err); SFX.bad(); } return false; }
   if (net.on) return netAct(a);
@@ -1616,7 +1661,7 @@ function landed(p, a, from) {
 
 function schedule() {
   clearTimeout(aiTimer);
-  if (!S || S.phase === 'over') return;
+  if (!S || S.phase === 'over' || watching()) return;
   if (S.phase === 'fight') {
     const p = S.fight.pending[0];
     if (p === ME) { showFightAsk(); return; }
@@ -1677,7 +1722,7 @@ function showFightAsk() {
   const dw = E.deadwoodValue(S.players[ME].hand);
   openDlg(`<h2 id="dlgTitle">${esc(c.name)} calls a fight!</h2>
     <p>${esc(c.name)} has ${c.hand.length} cards in hand. Your unmatched cards are worth <b>${dw} points</b>.</p>
-    ${net.on ? `${countBar()}<p>Answer in <b data-count>${secs()}</b> seconds, or the computer answers for you.</p>` : ''}<p>If you fight, everyone who fights shows their hand and the lowest points wins (a challenger wins a tie). Losing a fight costs double; folding costs the normal stake.</p>
+    ${net.on && net.clock ? `${countBar()}<p>Answer in <b data-count>${secs()}</b> seconds, or the computer answers for you.</p>` : ''}<p>If you fight, everyone who fights shows their hand and the lowest points wins (a challenger wins a tie). Losing a fight costs double; folding costs the normal stake.</p>
     <div class="row"><button class="btn alt" data-do="fold">Fold</button><button class="btn gold" data-do="fight">Fight</button></div>`, 'fight');
 }
 
@@ -1699,12 +1744,14 @@ function bonusHTML(R) {
 function showResult() {
   const R = S.result, w = S.players[R.winner];
   const kind = { tongits: 'Tong-its!', fight: 'won the fight', stock: 'had the lowest hand when the stock ran out' }[R.kind];
-  const title = R.kind === 'tongits' ? `${w.name} — Tong-its!` : `${w.name} ${kind}`;
-  (R.winner === ME ? SFX.win : SFX.lose)();
+  const me1 = w.name === 'You', tieText = R.tie && isPhone() ? R.winner === R.last ? `Equal points: ${me1 ? 'you win' : esc(w.name) + ' wins'} as <b>last bunot</b>.` : `Equal points: ${me1 ? 'you win' : esc(w.name) + ' wins'}, next after the last bunot (${esc(S.players[R.last].name)}).` : '';
+  const title = tieText ? `${w.name} ${me1 ? 'win' : 'wins'} the tie` : R.kind === 'tongits' ? `${w.name} — Tong-its!` : `${w.name} ${kind}`;
+  (watching() || R.winner === ME ? SFX.win : SFX.lose)();
   const rows = S.players.map((P, i) => {
     const pay = R.pays[i];
     const amt = i === R.winner ? `<span class="amt plus">+${fmt(R.total)}</span>` : `<span class="amt minus">−${fmt(pay.amount)}</span>`;
     const notes = [];
+    if (isPhone() && R.kind === 'stock' && R.last === i) notes.push('last bunot');
     if (pay && pay.burned) notes.push('burned');
     if (R.kind === 'fight') notes.push(i === R.caller ? 'called the fight' : R.responses[i] === 'fight' ? 'fought' : R.responses[i] === 'fold' ? 'folded' : '');
     const parts = pay && pay.normal !== undefined ? [`${fmt(pay.normal)} ${{ tongits: 'Tong-its', laban: 'lost fight', win: 'stake' }[pay.why] || 'stake'}`, pay.burnFee ? `${fmt(pay.burnFee)} burned` : '', pay.bonus ? `${fmt(pay.bonus)} ${R.bonus.laid && R.bonus.laid.length ? 'special cards' : 'secrets'}` : ''].filter(Boolean) : [];
@@ -1712,8 +1759,8 @@ function showResult() {
     const why = parts.length ? `<div class="why">Pays ${parts.join(' + ')}</div>` : '';
     return `<div class="rp ${i === R.winner ? 'win' : ''}"><div class="av">${avatar(i)}</div><div>${hitter(i)}<b>${esc(P.name)}</b> · ${R.deadwood[i]} pts ${notes.filter(Boolean).length ? '<small>(' + notes.filter(Boolean).join(', ') + ')</small>' : ''}${why}<div class="cards">${R.hands[i].length ? handGroups(R.hands[i]) : '<small>No cards left</small>'}</div></div>${amt}</div>`;
   }).join('');
-  openDlg(`${net.on ? countBar() : ''}<h2 id="dlgTitle">${esc(title)}</h2>${isBroke() ? '<p class="brk">You have no coins left for the next round.</p><div class="row wide"><button class="btn gold" data-do="jun">Utang kay Mang Jun</button></div>' : ''}<p>${R.winner === ME ? 'Nice round!' : 'Better luck next round.'} Next dealer: ${esc(w.name)}.</p>${R.hit ? `<p class="hits">Hits! ${esc(w.name)} won 2 in a row: +${R.hit.toLocaleString()} from the pot</p>` : `<p>Hits pot: <b>${S.pot.toLocaleString()}</b>. ${w.name === 'You' ? 'Win the next round to take it.' : esc(w.name) + ' takes it by winning the next round.'}</p>`}${bonusHTML(R)}<div class="res">${rows}</div>
-    <div class="row"><button class="btn alt" data-do="close">View table</button><button class="btn gold" data-do="next" ${net.on && net.room.ready.includes(0) ? 'disabled' : ''}>${net.on ? `${net.room.ready.includes(0) ? 'Starting' : 'Ready'} · <span data-count>${secs()}</span>` : 'Next round'}</button></div>`, 'result');
+  openDlg(`${net.on ? countBar() : ''}<h2 id="dlgTitle">${esc(title)}</h2>${isBroke() ? '<p class="brk">You have no coins left for the next round.</p><div class="row wide"><button class="btn gold" data-do="jun">Utang kay Mang Jun</button></div>' : ''}${tieText ? `<p class="tie">${tieText}</p>` : ''}<p>${watching() ? '' : R.winner === ME ? 'Nice round!' : 'Better luck next round.'} Next dealer: ${esc(w.name)}.</p>${R.hit ? `<p class="hits">Hits! ${esc(w.name)} won 2 in a row: +${R.hit.toLocaleString()} from the pot</p>` : `<p>Hits pot: <b>${S.pot.toLocaleString()}</b>. ${w.name === 'You' ? 'Win the next round to take it.' : esc(w.name) + ' takes it by winning the next round.'}</p>`}${bonusHTML(R)}<div class="res">${rows}</div>
+    <div class="row"><button class="btn alt" data-do="close">View table</button>${watching() ? '' : `<button class="btn gold" data-do="next" ${net.on && net.room.ready.includes(0) ? 'disabled' : ''}>${net.on ? `${net.room.ready.includes(0) ? 'Starting' : 'Ready'} · <span data-count>${secs()}</span>` : 'Next round'}</button>`}</div>`, 'result');
 }
 
 function showRules() {
@@ -1728,7 +1775,7 @@ function showRules() {
   <h3>House and secret groups</h3><ul><li>Your first meld on the table is your <b>house</b>.</li><li>A <b>four of a kind</b> or a <b>straight flush of 5 or more</b> in your hand is a special secret group. Without any meld on the table you can’t be burned, you can win by Tong-its, and you can <b>fight back</b> when someone else calls. To <b>call</b> a fight yourself you need a meld on the table.</li><li>Once you have a house, other sets and runs can stay <b>secret</b> in your hand. They count as 0 points and opponents can’t see them or lay off on them.</li><li class="ph">Complete groups in your hand are colored. <b>Hold</b> a finger on a colored card to select its whole group. You can lay it down whenever you like: on your turn, after drawing, press <b>Meld</b>. Complete groups move to the left by themselves. <b>Auto sort</b> also puts puro (almost complete groups) before loose cards.</li><li class="pc">Select a set or run and press <b>Group</b> to set it aside on the left. You can lay a secret group down whenever you like: on your turn, after drawing, tap the group and press <b>Meld</b>. <b>Ungroup</b> puts the cards back in your hand.</li></ul>
   <h3>Ways to win</h3><ul><li><b>Tong-its:</b> have a house and no loose cards: every card left in your hand is in a group, or you have none left. Each loser pays ${fmt(A.tongits)}, or ${fmt(A.tongits + A.burned)} if burned.</li>
   <li><b>Fight:</b> at the start of your turn, before drawing, you may call a fight if you have a meld on the table. Opponents with a meld on the table or a special secret group choose to fight or fold. The others are burned. The lowest unmatched points wins; a challenger wins a tie. If an opponent laid off on your meld since your last turn, you can’t call a fight this turn.</li>
-  <li><b>Stock runs out:</b> after the last stock card is drawn and discarded, the lowest unmatched points among players with a house wins.</li></ul>
+  <li><b>Stock runs out:</b> after the last stock card is drawn and discarded, the lowest unmatched points among players with a house wins. <b>Equal points?</b> The <b>last bunot</b> wins: the player who drew the last card. If that player has more points, the next player after them wins.</li></ul>
   <h3>Special cards</h3><ul><li>Only the winner is paid for these. Groups on the table don’t count, only the ones still hidden in the hand.</li><li><b>Secret four of a kind</b> (such as four aces) or <b>secret straight flush</b> (5 or more in a row of one suit): each loser pays the winner ${fmt(A.special)} for each group.</li><li><b>Pocket aces:</b> each loser pays ${fmt(A.ace)} for every ace in the winner’s hand. Four secret aces earn both bonuses.</li><li><b>Ace on your bahay:</b> an ace added (sapaw) to your meld on the table also pays you ${fmt(A.ace)} when you win, even if another player added it. Aces that were in the meld from the start don’t count.</li></ul>
   <h3>Hits pot</h3><ul><li>Every player puts ${fmt(S.rules.ante)} chips in the pot at the start of each round.</li><li>Win <b>2 rounds in a row</b> and that is <b>hits</b>: you take the whole pot, on top of the round’s winnings.</li><li>The <b>flame</b> marks the <b>hitter</b>: the player who won the last round and takes the pot with one more win.</li><li>If someone else wins, the flame moves to them and the pot keeps growing. After hits, the count and the pot start again from zero.</li></ul>
   <h3>Points and chips</h3><ul><li>A = 1, 2–10 face value, J/Q/K = 10. Cards that form melds still in your hand don’t count.</li>
@@ -1776,7 +1823,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v2.8</span></label>
+  <label>Version <span class="mono">v2.9</span></label>
   </div>
   <div class="row"><button class="btn alt solo pc" data-do="reset">New match (reset chips)</button><button class="btn" data-do="close">Done</button></div>`, 'settings');
   $('sLevel').value = settings.level; $('sSpeed').value = String(settings.speed); $('sSound').value = !settings.sound ? '0' : settings.soft ? 'soft' : '1';
@@ -1791,6 +1838,7 @@ function showSettings() {
 // ---------- events ----------
 $('hand').addEventListener('click', e => {
   const b = e.target.closest('.card'); if (!b || skipClick) return;
+  if (watching()) return;
   const c = +b.dataset.c;
   sel.has(c) ? sel.delete(c) : sel.add(c);
   hint.clear(); SFX.pick(); render();
@@ -1800,7 +1848,7 @@ $('hand').addEventListener('dblclick', e => {
   sel.clear(); act(ME, { type: 'discard', card: +b.dataset.c });
 });
 $('table').addEventListener('click', e => {
-  const m = e.target.closest('.meld'); if (!m) return;
+  const m = e.target.closest('.meld'); if (!m || watching()) return;
   const s = selArr();
   if (s.length !== 1) { toast('Select one card from your hand, then tap a meld to lay it off.'); return; }
   act(ME, { type: 'layoff', card: s[0], meld: +m.dataset.m });
@@ -1808,6 +1856,7 @@ $('table').addEventListener('click', e => {
 $('tray').addEventListener('click', e => {
   const b = e.target.closest('.sg'); if (!b) return;
   const g = secrets[+b.dataset.g], on = g.every(c => sel.has(c));
+  if (pick && pickGroups().includes(g)) { pick = false; act(ME, { type: 'take', cards: g.slice() }); return; }
   g.forEach(c => on ? sel.delete(c) : sel.add(c));
   hint.clear(); SFX.pick(); render();
 });
@@ -1821,15 +1870,19 @@ $('tSmart').onclick = () => { settings.sort = 'auto'; SFX.pick(); saveLocal(); r
 $('tAuto').onclick = () => { secrets.push(...E.bestPartition(looseHand()).melds.map(E.sortMeld)); sel.clear(); hint.clear(); SFX.group(); render(); };
 $('side').addEventListener('click', e => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
+  if (b.dataset.tab === 'chat') { openChat(!chat.open); return; }
   settings.tab = settings.tab === b.dataset.tab ? '' : b.dataset.tab; saveLocal(); renderSide();
 });
 $('stock').onclick = () => act(ME, { type: 'draw' });
 $('aDraw').onclick = () => act(ME, { type: 'draw' });
 $('dpile').onclick = () => {
   const s = selArr();
-  if (s.length >= 2) { act(ME, { type: 'take', cards: s }); return; }
+  if (s.length >= 2) { pick = false; act(ME, { type: 'take', cards: s }); return; }
   const x = secretSet(), all = E.takeOptions(S, ME), opts = all.filter(o => !o.some(c => x.has(c)));
-  if (all.length && !opts.length) { toast('That needs cards from a secret group. Tap the group to add the card to it, or ungroup it first.'); return; }
+  const gs = isPhone() ? pickGroups() : [];
+  if (pick && gs.length === 1 && !opts.length) { pick = false; act(ME, { type: 'take', cards: gs[0].slice() }); return; }
+  if (gs.length) { pick = true; hint = new Set(opts.flat()); SFX.pick(); render(); return; } // shows the group. Tap it, or the discard again
+  if (all.length && !opts.length) { toast(isPhone() ? 'That needs cards from a secret group. Ungroup it first.' : 'That needs cards from a secret group. Tap the group to add the card to it, or ungroup it first.'); return; }
   if (opts.length === 1) act(ME, { type: 'take', cards: opts[0] });
   else if (opts.length > 1) { hint = new Set(opts.flat()); toast(`Select the cards to meld with ${E.label(E.top(S))}, then tap the pile again.`); render(); }
 };
@@ -1839,7 +1892,7 @@ $('aFight').onclick = () => canTongits() ? act(ME, { type: 'tongits' }) : confir
 $('tSort').onclick = () => { settings.sort = { groups: 'suit', suit: 'rank', rank: 'groups', custom: 'groups', auto: 'groups' }[settings.sort]; saveLocal(); render(); };
 $('nMenu').onclick = () => $('bSettings').click();
 document.querySelectorAll('[data-soon]').forEach(b => { b.onclick = () => { if (netReady() && b.dataset.soon !== 'Diamonds') { b.id === 'nGift' ? takeGift() : showMyCoins(); return; } if (b.id === 'nGift') { b.classList.remove('new'); settings.gift = 1; saveLocal(); } toast(b.dataset.soon + ': coming soon'); }; });
-$('tClear').onclick = () => { sel.clear(); hint.clear(); render(); };
+$('tClear').onclick = () => { pick = false; sel.clear(); hint.clear(); render(); };
 $('tHint').onclick = () => {
   if (!myTurn()) return;
   const a = E.chooseAction(S, ME, 'hard');
@@ -1936,7 +1989,7 @@ function showPurse() { // every place that shows my coins
   if (S) $('nCoins').textContent = myCoins();
 }
 // The top bar: the wallet, or in a room the coins on the table
-const myCoins = () => fmt(net.on || purse.coins === null ? S.players[ME].chips : purse.coins);
+const myCoins = () => fmt(net.on && !watching() || purse.coins === null ? S.players[ME].chips : purse.coins);
 async function loadPurse() { if (!netReady()) return; try { const first = purse.coins === null, w = await api('me'); gotPurse(w); if (first) alertsCheck(); if (w.fresh && !$('home').hidden && !dlgKind) welcomeApp(); } catch (e) {} }
 const inTime = ms => { const m = Math.max(1, Math.ceil(ms / 6e4)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 let giving = false;
@@ -2014,6 +2067,10 @@ function showHome(note) {
 }
 function showLobby() {
   const R = net.room, full = R.seats.every(s => s.kind), key = JSON.stringify(R), people = R.seats.filter(s => s.kind === 'human').length;
+  if (R.viewer) { // the players haven't started yet
+    const k = 'viewer' + R.free; if (net.shown === k && !$('home').hidden) return; net.shown = k;
+    home(`<div class="bigcode">${R.code}</div><p class="hw">You’re watching.<br>The game hasn’t started yet.</p><div class="hb">${R.free ? '<button class="act hgold" data-h="takeseat">Sit down</button>' : ''}<button class="act hgrey" data-h="leave">Leave</button></div>`); return;
+  }
   if (R.wait) { if (net.shown === 'wait' && !$('home').hidden) return; net.shown = 'wait'; home(`<div class="bigcode">${R.code}</div><p class="hw">They’re playing a round.<br>You sit down when the next one starts.</p><div class="hb"><button class="act hgrey" data-h="leave">Leave room</button></div>`); return; }
   if (net.shown === key && !$('home').hidden) return; net.shown = key;
   const seat = (s, i) => `<li class="who">${s.kind ? `<div class="av">${avatar(i)}</div><div><b>${esc(s.name)}${i ? '' : ' (you)'}${s.owes ? noteTag : ''}</b><small>${s.kind === 'bot' ? 'Computer' : `${!s.on ? 'Away' : i === R.host ? 'Made the room' : 'Ready'} · ${fmt(s.coins)} coins`}</small></div>${s.kind === 'bot' && R.boss ? `<button class="tool" data-h="nobot" data-seat="${s.seat}">Remove</button>` : ''}`
@@ -2037,17 +2094,22 @@ $('home').addEventListener('click', e => {
   if (k === 'join') showJoin();
   if (k === 'jun') showJun();
   if (k === 'kind') { roomKind = b.dataset.k; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
+  if (k === 'kind') $('tRow').hidden = roomKind === 'public';
+  if (k === 'timer') { turnTimer = !turnTimer; $('tRow').outerHTML = timerRow(); }
   if (k === 'refresh') loadTables();
+  if (k === 'see' && readName()) netStart(b.dataset.code, null, null, true);
+  if (k === 'takeseat') takeSeat();
+  if (k === 'watch') netStart(looked.code, null, null, true);
   if (k === 'open' && readName()) lookAt(b.dataset.code);
   if (k === 'pals') showFriends(false);
   if (k === 'invite') showFriends(true);
   if (k === 'install') openInstall();
   if (k === 'table') { tableKind = b.dataset.k; if (TABLES[tableKind]) pays = asPays(TABLES[tableKind]); const n = $('hName').value; showCreate(); $('hName').value = n; $('home').querySelector(`[data-k="${b.dataset.k}"]`).focus({ preventScroll: true }); }
   if (k === 'less' || k === 'more') { const [, , , , , step] = PAYS.find(p => p[0] === b.dataset.k); setPay(b.dataset.k, pays[b.dataset.k] + (k === 'more' ? step : -step)); }
-  if (k === 'docreate' && readName()) { settings.pays = { ...pays }; saveLocal(); const m = minOf(pays); if (purse.coins !== null && purse.coins < m) return showJun(m); invited.clear(); netStart(randomText(5, ABC), { ...rulesOf(pays), open: roomKind === 'public' }); }
+  if (k === 'docreate' && readName()) { settings.pays = { ...pays }; saveLocal(); const m = minOf(pays); if (purse.coins !== null && purse.coins < m) return showJun(m); invited.clear(); netStart(randomText(5, ABC), { ...rulesOf(pays), open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); }
   if (k === 'dojoin' && readName()) { const c = $('hCode').value.trim().toUpperCase(); if (!/^[A-HJ-NP-Z2-9]{5}$/.test(c)) { $('hErr').textContent = 'The code has 5 letters or numbers, for example K7MPQ.'; $('hCode').focus(); return; } lookAt(c); }
   if (k === 'sit') { if (purse.coins !== null && purse.coins < looked.min) return showJun(looked.min); netStart(looked.code); }
-  if (k === 'back') { const r = lastRoom(); r ? netStart(r.code, null, r.token) : showHome(); }
+  if (k === 'back') { const r = lastRoom(); r ? netStart(r.code, null, r.token, r.watch) : showHome(); }
   if (k === 'share') shareRoom();
   if (k === 'bot' || k === 'nobot') netSend({ t: k, seat: +b.dataset.seat });
   if (k === 'start') netSend({ t: 'start' });
@@ -2061,29 +2123,31 @@ async function shareRoom() {
 }
 
 // ---------- the connection ----------
-function netStart(code, create = null, token) {
+function netStart(code, create = null, token, watch = false) {
   if (S && !net.on) solo = { S, order, secrets };
   netStop();
   const r = lastRoom();
   document.body.classList.add('online');
-  Object.assign(net, { on: true, code, create, token: token || (r && r.code === code ? r.token : randomText(24, ABC)), tries: 0, live: false, room: null, wait: 0, shown: '' });
+  Object.assign(net, { on: true, code, create, watch: !!watch, token: token || (r && r.code === code ? r.token : randomText(24, ABC)), tries: 0, live: false, room: null, wait: 0, shown: '' });
   S = null; home('<p class="hw">Connecting…</p><div class="hb"><button class="act hgrey" data-h="leave">Cancel</button></div>');
   netConnect();
 }
-function netStop() { clearTimeout(net.retry); const w = net.ws; net.ws = null; if (w) try { w.close(1000); } catch (e) {} $('netbar').hidden = true; }
+function netStop() { clearTimeout(net.retry); resetChat(); slowAt = 0; showSlow(); const w = net.ws; net.ws = null; if (w) try { w.close(1000); } catch (e) {} $('netbar').hidden = true; }
 function netConnect() {
   clearTimeout(net.retry);
   const old = net.ws; net.ws = null; if (old) try { old.close(1000); } catch (e) {}
   let ws; try { ws = window.TONGITS_LOOP ? window.TONGITS_LOOP(net.code) : new WebSocket(NETURL.replace(/^http/, 'ws').replace(/\/+$/, '') + '/room/' + net.code); } catch (e) { return netLost({ code: 0 }); }
   net.ws = ws; net.pong = Date.now(); net.opened = Date.now();
-  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, key: myKey(), name: settings.name, ...(net.create ? { create: true, ...net.create } : {}) })); };
+  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, key: myKey(), name: settings.name, eyes: isPhone(), ...(net.watch ? { watch: true } : {}), ...(net.create ? { create: true, ...net.create } : {}) })); };
   ws.onmessage = e => {
     if (ws !== net.ws) return; net.pong = Date.now();
     if (e.data === 'pong') return;
     const m = JSON.parse(e.data);
     if (m.t === 'err') { net.wait = 0; toast(m.m); SFX.bad(); }
+    if (m.t === 'say') gotChat(m.p, m.m, !!m.me, m.n);
+    if (m.t === 'note' && S) toast(m.who === ME ? 'You waited a long time. The computer plays this turn.' : `The computer plays this turn for ${S.players[m.who].name}`);
     if (m.t === 'jun') setTimeout(() => junCut(m), 1600);
-    if (m.t === 'sync') { net.tries = 0; net.create = null; $('netbar').hidden = true; keepRoom({ code: net.code, token: net.token, at: Date.now() }); netSync(m); }
+    if (m.t === 'sync') { net.tries = 0; net.create = null; $('netbar').hidden = true; if (!m.room.viewer) net.watch = false; keepRoom({ code: net.code, token: net.token, at: Date.now(), watch: net.watch }); netSync(m); }
   };
   ws.onclose = e => { if (ws === net.ws) netLost(e); };
 }
@@ -2091,17 +2155,29 @@ function netLost(e) {
   net.ws = null; if (!net.on) return;
   if (e.code === 4009) { net.code = randomText(5, ABC); return netConnect(); } // that code was in use: take another
   if (e.code === 4004) return netEnd(e.reason);
+  if (e.code === 4010 && net.watch) return netEnd(e.reason);
   if (e.code === 4010) { const again = net.code, r = lastRoom(); netEnd(e.reason, true); if (r && r.code === again) keepRoom(r); return; }
   if (e.code === 4001) return netEnd('This room is now open in another window.', true);
   if (!net.room && net.tries >= 3) return netEnd('Can’t reach the game server. Check your internet and try again.', true);
   $('netbar').hidden = !net.room;
   net.retry = setTimeout(netConnect, document.hidden ? 5000 : Math.min(8000, 400 * 2 ** net.tries++));
 }
-function netEnd(note, keep) { netStop(); document.body.classList.remove('online'); Object.assign(net, { on: false, room: null, live: false }); if (!keep) keepRoom(null); S = null; sel.clear(); secrets = []; showHome(note); }
+function netEnd(note, keep) { netStop(); document.body.classList.remove('online', 'watch'); Object.assign(net, { on: false, room: null, live: false }); if (!keep) keepRoom(null); S = null; sel.clear(); secrets = []; showHome(note); }
 function askLeave() {
   if (!net.room || !net.room.playing || net.room.wait || !S || S.phase === 'over') return netLeave();
   openDlg(`<h2 id="dlgTitle">Leave the room?</h2><p>The computer finishes this round for you${net.room.counts ? ', <b>with your coins</b>, win or lose. After that you pay nothing more' : ''}.</p><div class="row"><button class="btn alt" data-do="close">Stay</button><button class="btn gold" data-do="reallyleave">Leave</button></div>`, 'leave');
 }
+// a viewer takes the free seat, and plays from the next round
+function takeSeat() { const min = net.room.min; if (purse.coins !== null && purse.coins < min) return showJun(min); netSend({ t: 'sit' }); }
+$('wSit').onclick = takeSeat; $('wLeave').onclick = askLeave;
+// rooms without a timer: after 3 minutes the others may let the computer play that turn
+let slowAt = 0, slowWho = 0;
+function showSlow() {
+  const on = net.on && slowAt && Date.now() >= slowAt && S && !watching(), t = on ? `${slowWho}:${Math.floor((Date.now() - slowAt) / 6e4) + 3}` : ''; if ($('slow').dataset.t === t) return; $('slow').dataset.t = t;
+  $('slow').innerHTML = on ? `<span><b>${esc(S.players[slowWho].name)}</b> hasn’t played for ${t.split(':')[1]} minutes</span><button class="btn alt">Computer plays</button>` : '';
+}
+setInterval(() => { if (slowAt || $('slow').dataset.t) showSlow(); }, 1000);
+$('slow').addEventListener('click', e => { if (e.target.closest('button')) { SFX.click(); netSend({ t: 'nudge' }); slowAt = 0; showSlow(); } });
 function netLeave() { netSend({ t: 'leave' }, true); netEnd(''); }
 function netSend(m, quiet) {
   if (net.ws && net.ws.readyState === 1) { net.ws.send(JSON.stringify(m)); return true; }
@@ -2122,33 +2198,35 @@ setInterval(() => { if (net.on && net.clock) { const t = String(secs()); documen
 addEventListener('pointerdown', () => { if (net.on && net.room && net.room.idle) netSend({ t: 'here' }, true); }, true);
 
 function netSync(m) {
-  const before = net.room, R = net.room = m.room, ev = m.ev; net.wait = 0; net.clock = R.clock ? { total: R.clock.total, end: Date.now() + R.clock.left } : null;
+  const before = net.room, R = net.room = m.room, ev = m.ev; net.wait = 0; slowAt = R.slow ? Date.now() + R.slow.left : 0; if (R.slow) slowWho = R.slow.who; net.clock = R.clock ? { total: R.clock.total, end: Date.now() + R.clock.left } : null;
   if (before) R.seats.forEach((s, i) => { // tell people who came and went
-    const o = before.seats.find(x => x.seat === s.seat) || {}; if (!i) return;
+    const o = before.seats.find(x => x.seat === s.seat) || {}; if (!i && !(R.wait && before.wait && m.s)) return;
     if (s.kind === 'human' && o.name !== s.name) { if (o.next !== s.name) toast(`${s.name} joined`); }
     else if (s.left && !o.left) toast(`${s.name} left. The computer finishes the round`);
     else if (s.next && s.next !== o.next) toast(`${s.next} joins the next round`);
     else if (o.kind === 'human' && !o.left && s.kind !== 'human') toast(`${o.name} left the table`);
     else if (s.kind === 'human' && o.kind === 'human' && s.on && !o.on && R.playing) toast(`${s.name} is back`);
   });
-  if (!m.s) { S = null; showLobby(); return; }
+  if (before && before.wait !== R.wait || before && before.viewer !== R.viewer) { sel.clear(); secrets = []; chat.said = {}; if (before.viewer && !R.viewer) toast('You have the seat! You play from the next round.'); }
+  if (!m.s) { S = null; showLobby(); showSlow(); return; }
   $('home').hidden = true; clearTimeout(aiTimer);
   if (ev && ev.start) {
     S = m.s; net.live = true; clearTimeout(resultTimer);
     roundStarted(ev.broke.map(i => S.players[i].name), ev.add);
-    if (ev.news) toast(R.counts ? 'This round counts: play for coins!' : 'Practice round: coins count with two real people');
+    showSlow();
+    if (ev.news && !R.wait) toast(R.counts ? 'This round counts: play for coins!' : 'Practice round: coins count with two real people');
     return;
   }
   if (ev && net.live && S && m.s.round === S.round && m.s.moves === S.moves + 1) {
     const from = flightStart(ev.p, ev.a);
     S = m.s; if (dlgKind === 'fight' || dlgKind === 'confirm') closeDlg();
-    landed(ev.p, ev.a, from);
+    landed(ev.p, ev.a, from); showSlow();
     return;
   }
   const same = S && net.live && m.s.round === S.round && m.s.moves === S.moves; // only something in the room changed
   S = m.s;
   if (!same) { sel.clear(); hint.clear(); closeDlg(); if (!net.live) { order = []; secrets = []; lastTop = null; } }
-  net.live = true; render();
+  net.live = true; showSlow(); if (same && drag) { renderSeats(); $('status').innerHTML = statusText(); } else render(); // never replace the card under a finger
   if (!same) S.phase === 'over' ? showResult() : schedule();
 }
 
@@ -2167,7 +2245,7 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('online', () => { if (net.on && !net.ws) { net.tries = 0; netConnect(); } });
 addEventListener('pointerup', () => { if (net.on) stayAwake(); if (wake && !net.on) { wake.release().catch(() => {}); wake = null; } }, { passive: true });
-function openLink() { const c = linkCode(); if (!c) return false; const invite = /[?&]invite/.test(location.search); try { history.replaceState(null, '', location.pathname); } catch (e) {} const r = lastRoom(); if (r && r.code === c) netStart(c, null, r.token); else if (invite) openInvite(c); else { if (net.on) netEnd('', true); else if (S) { solo = { S, order, secrets }; S = null; } showJoin(c); } return true; }
+function openLink() { const c = linkCode(); if (!c) return false; const invite = /[?&]invite/.test(location.search); try { history.replaceState(null, '', location.pathname); } catch (e) {} const r = lastRoom(); if (r && r.code === c) netStart(c, null, r.token, r.watch); else if (invite) openInvite(c); else { if (net.on) netEnd('', true); else if (S) { solo = { S, order, secrets }; S = null; } showJoin(c); } return true; }
 addEventListener('hashchange', () => { if (netReady()) openLink(); });
 
 // Phones start on the splash page. PC starts at the table as before, but room links work there too
@@ -2204,7 +2282,7 @@ const junStore = () => `<svg class="store" viewBox="0 0 393 160" preserveAspectR
   <rect width="393" height="25" fill="#17803d"/><path d="M0 1.500h393M0 23.500h393" stroke="#ffffff77"/><g font-family="Nunito,sans-serif" text-anchor="middle"><text x="196" y="18.500" font-weight="900" font-size="16" letter-spacing=".5" fill="#fff">MANG JUN STORE</text><text x="58" y="17" font-weight="800" font-size="11" fill="#ffe27a">LOAD NA DITO</text><text x="340" y="17" font-weight="800" font-size="11" fill="#ffe27a">MAY YELO</text></g></svg>`;
 const pickLine = a => a[Math.floor(Math.random() * a.length)];
 const owe = () => purse.debt || 0;
-const myChips = () => (net.on && S && net.room && net.room.counts ? S.players[ME].chips : purse.coins || 0);
+const myChips = () => (net.on && S && !watching() && net.room && net.room.counts ? S.players[ME].chips : purse.coins || 0);
 const POOR = 400; // without a table: he lends below this many coins
 function junLine() {
   const d = owe(), n = purse.loans || 0;
@@ -2248,7 +2326,7 @@ const PAID = 'Bayad na! Burado ka na sa listahan, suki! 🎉';
 function junCut(m) { purse.debt = m.debt; purse.loans = Math.ceil(m.debt / LOAN.back); junPop(m.debt ? `Uy, panalo! Akin na ang 20%: <b>${fmt(m.cut)}</b> coins. <b>${fmt(m.debt)}</b> na lang!` : `Uy, panalo! <b>${fmt(m.cut)}</b> coins. ${PAID}`); }
 // no coins left for the next round
 const isBroke = () => !!(net.on && net.room && net.room.counts && S && S.phase === 'over' && S.players[ME].chips < S.rules.ante);
-function refreshJun() { const e = $('home').querySelector('.bum .bub'); if (e) e.innerHTML = junLine(); if ($('hMin')) drawMin(); if ($('tCoins')) $('tCoins').innerHTML = haveLine(); }
+function refreshJun() { const e = $('home').querySelector('.bum .bub'); if (e) e.innerHTML = junLine(); if ($('hMin')) drawMin(); if ($('tCoins') && !looked.full) $('tCoins').innerHTML = haveLine(); }
 // he slides in for a moment
 let popTimer = 0;
 function junPop(html, mood = 'laugh') {
@@ -2264,7 +2342,7 @@ const asPays = a => Object.fromEntries(PAYS.map((p, i) => [p[0], a[i]]));
 let pays = asPays(TABLES.Normal), tableKind = 'Normal';
 function showCreate() {
   if (settings.pays && !setPay.used) { const p = settings.pays; if (PAYS.every(([k, , , lo, hi]) => p[k] >= lo && p[k] <= hi)) pays = { ...p }; } setPay.used = 1; tableKind = kindOf(pays);
-  home(`<h2>Create a room</h2>${nameField()}${kindSeg()}<div class="seg four" role="group" aria-label="Table">${[...Object.keys(TABLES), 'Custom'].map(k => `<button data-h="table" data-k="${k}" aria-pressed="${tableKind === k}">${k}</button>`).join('')}</div>
+  home(`<h2>Create a room</h2>${nameField()}${kindSeg()}${timerRow()}<div class="seg four" role="group" aria-label="Table">${[...Object.keys(TABLES), 'Custom'].map(k => `<button data-h="table" data-k="${k}" aria-pressed="${tableKind === k}">${k}</button>`).join('')}</div>
     <div class="pays">${PAYS.map(([k, t, sub]) => `<div class="pay1"><label for="p-${k}">${t}${sub ? `<small>${sub}</small>` : ''}</label><button data-h="less" data-k="${k}" aria-label="${t}: less">−</button><input id="p-${k}" data-k="${k}" inputmode="numeric" value="${pays[k]}"><button data-h="more" data-k="${k}" aria-label="${t}: more">+</button></div>`).join('')}</div>
     <div id="hMin"></div><p class="hn" id="hErr"></p><div class="h2 stick"><button class="act hgrey" data-h="home">Back</button><button class="act hviolet" data-h="docreate">Create room</button></div>`);
   drawMin();
@@ -2284,17 +2362,19 @@ $('home').addEventListener('change', e => { if (e.target.id.startsWith('p-')) se
 
 // ---------- the table's amounts, seen before sitting down and in the waiting room ----------
 const noteTag = '<span class="ntag" role="img" aria-label="Has utang" title="Has utang"><svg viewBox="0 0 20 20"><rect x="3" y="2" width="14" height="16" rx="2.500" fill="#fff6dd" stroke="#e23b3b" stroke-width="2"/><path d="M7 7h7M7 10h7M7 13h4" stroke="#6b7280" stroke-width="1.600" stroke-linecap="round"/></svg></span>';
-const payTable = r => { const A = E.amounts(r); return `<div class="ptab"><dl>${PAYS.map(([k, t]) => `<div><dt>${t}</dt><dd>${fmt(A[k])}</dd></div>`).join('')}</dl><p><b>${fmt(E.minCoins(r))} coins</b> to sit down</p></div>`; };
+const payTable = r => { const A = E.amounts(r); return `<div class="ptab"><dl>${PAYS.map(([k, t]) => `<div><dt>${t}</dt><dd>${fmt(A[k])}</dd></div>`).join('')}</dl><p><b>${fmt(E.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`; };
 let looked = null; // the table I am looking at
 const haveLine = () => { const m = looked.min, h = purse.coins; return h === null ? '' : h < m ? `You have <b>${fmt(h)}</b>, short by <b>${fmt(m - h)}</b>. Mang Jun can help.` : `You have <b>${fmt(h)}</b> coins.`; };
 async function lookAt(code) { // first the table's amounts, then sit down
-  const r = lastRoom(); if (r && r.code === code) return netStart(code, null, r.token);
+  const r = lastRoom(); if (r && r.code === code) return netStart(code, null, r.token, r.watch);
   const err = t => { const e = $('hErr'); e ? e.textContent = t : toast(t); }, page = $('home').firstElementChild; if ($('hErr')) err('Looking for the room…');
   let L; try { L = await api('look', { code }); if (purse.coins === null) await loadPurse(); } catch (e) { return netStart(code); }
   if (page !== $('home').firstElementChild) return; // gone to another page meanwhile
   if (!L.room) return err('There is no room with that code.');
-  if (L.full) return err('This room is full.');
+  if (L.full && !(L.watch && isPhone())) return err('This room is full.');
   looked = { ...L, code };
+  if (L.full) { home(`<p class="hs">Room</p><div class="bigcode">${esc(code)}</div><h2>${esc(L.host || 'Player')}’s table</h2><p class="hs">This table is full. You can watch, and sit down when a seat is free.</p>${payTable(L.rules)}<p id="tCoins"></p><p class="hn" id="hErr"></p>
+    <div class="hb"><button class="act hteal" data-h="watch">Watch</button><button class="act hgrey" data-h="home">Back</button></div>`); return; }
   home(`<p class="hs">Room</p><div class="bigcode">${esc(code)}</div><h2>${esc(L.host || 'Player')}’s table</h2><p class="hs">This is what you pay when you lose, and get when you win.</p>${payTable(L.rules)}<p id="tCoins">${haveLine()}</p>
     <div class="hb"><button class="act hgold" data-h="sit">Sit down</button><button class="act hgrey" data-h="home">Back</button></div>`);
 }
@@ -2304,12 +2384,14 @@ const ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQ
 let roomKind = 'private', tables = null, pals = [], invited = new Set(), alertsOn = false;
 const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V4h12v12h-4M4 8h12v12H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 const kindSeg = () => `<div class="seg two" role="group" aria-label="Who can join">${[['private', 'Private', 'Only with your link'], ['public', 'Public', 'Anyone can join']].map(([k, t, s]) => `<button data-h="kind" data-k="${k}" aria-pressed="${roomKind === k}">${t}<small>${s}</small></button>`).join('')}</div>`;
+let turnTimer = true; // only the creator of a private room can switch it off
+const timerRow = () => `<div class="pay1 trow" id="tRow" ${roomKind === 'public' ? 'hidden' : ''}><label id="tLab">Turn timer<small>${turnTimer ? '30 seconds for each turn' : 'Take all the time you want'}</small></label><button class="sw" role="switch" aria-checked="${turnTimer}" aria-labelledby="tLab" data-h="timer"><i></i></button></div>`;
 const face = i => `<span class="av">${avatar(i)}</span>`;
 function tableCard(t) {
   const free = 3 - t.people.length, low = purse.coins !== null && purse.coins < t.min;
   return `<li class="tab ${free ? '' : 'full'}"><div class="faces">${[0, 1, 2].map(i => (t.people[i] ? face((i + (t.f ?? t.code.charCodeAt(0))) % 3) : '<span class="av empty">+</span>')).join('')}</div>
-    <div class="tn"><b>${esc(t.people.join(', '))}</b><small>Hit Pot ${fmt(t.rules.ante)} · <span class="${low ? 'low' : ''}">${fmt(t.min)} coins to sit</span></small><small>${free ? `${free} free seat${free > 1 ? 's' : ''}${t.playing ? ' · playing now' : ''}` : 'Playing now'}</small></div>
-    ${free ? `<button class="go" data-h="open" data-code="${t.code}" aria-label="Join ${esc(t.people[0])}’s table">Join</button>` : '<span class="fulltag">Full</span>'}</li>`;
+    <div class="tn"><b>${esc(t.people.join(', '))}</b><small>Hit Pot ${fmt(t.rules.ante)} · <span class="${low ? 'low' : ''}">${fmt(t.min)} coins to sit</span></small><small>${free ? `${free} free seat${free > 1 ? 's' : ''}${t.playing ? ' · playing now' : ''}` : `Full · ${t.playing ? 'playing now' : 'starting soon'}${t.viewers ? ` · ${t.viewers} watching` : ''}`}</small></div>
+    ${free ? `<button class="go" data-h="open" data-code="${t.code}" aria-label="Join ${esc(t.people[0])}’s table">Join</button>` : `<button class="go see" data-h="see" data-code="${t.code}" aria-label="Watch ${esc(t.people[0])}’s table">Watch</button>`}</li>`;
 }
 function showJoin(code = '') {
   if (code) { // from a link: only this table
@@ -2426,6 +2508,32 @@ function showInstall(kind, step = 0) {
   const [pic, t, s] = STEPS[step - 1];
   openDlg(`<p class="okline">${step === 1 && copied ? 'Code copied' : `Step ${step} of 3`}</p><h2 id="dlgTitle" class="st"><i>${step}</i><span>${t}</span></h2>${PHONE[pic]}<p>${s}</p><div class="row wide"><button class="btn alt" data-do="step" data-n="${step - 1}">Back</button>${step < 3 ? `<button class="btn gold" data-do="step" data-n="${step + 1}">Next</button>` : '<button class="btn gold" data-do="close">Done</button>'}</div>`, 'install');
 }
+// ---------- chat in a room (phones) ----------
+// Private rooms: type anything. Public rooms, with strangers: only ready-made phrases and emojis. The server checks this too.
+// Messages only live on the phones of the people in the room. The server passes them on and forgets them.
+const chat = { list: [], open: false, unread: 0, said: {} };
+const chatOn = () => net.on && !!net.room;
+function resetChat() { Object.assign(chat, { list: [], open: false, unread: 0, said: {} }); drawChat(); }
+function sayHTML(i) { const x = chat.said[i]; return x && x.until > Date.now() ? `<span class="say ${i === 1 ? 'r' : i === 'w' ? 'w' : ''}">${esc(x.t)}</span>` : ''; }
+const drawSays = () => { if (S && net.on && $('home').hidden) renderSeats(); };
+function gotChat(i, t, mine, who = '') { // i: seat as I see it, or 'w' for someone who is watching
+  chat.list.push({ watch: i === 'w', name: who, t, mine }); if (chat.list.length > 60) chat.list.shift();
+  if (!mine) { if (!chat.open) chat.unread++; chat.said[i] = { t, until: Date.now() + 5000 }; setTimeout(drawSays, 5100); drawSays(); }
+  drawChat(); if (S && $('home').hidden) renderSide();
+}
+function drawChat() {
+  const e = $('chat'), on = chatOn() && chat.open; e.classList.toggle('open', on); if (!on) return;
+  $('cList').innerHTML = chat.list.length ? chat.list.map(m => `<p class="${m.mine ? 'mine' : ''}">${m.mine ? '' : `<b>${esc(m.name)}${m.watch ? ' <small>watching</small>' : ''}</b>`}<span>${esc(m.t)}</span></p>`).join('') : '<p class="cnone">Say hi to the table!</p>';
+  $('cList').scrollTop = 1e6; const pub = !!net.room.open; $('cForm').hidden = pub; $('cNote').hidden = !pub;
+}
+function openChat(v) { chat.open = v; if (v) chat.unread = 0; else $('cIn').blur(); drawChat(); renderSide(); }
+const sendChat = t => { t = t.trim(); if (!t || !netSend({ t: 'say', m: t })) return false; SFX.pick(); return true; }; // it shows when the server has passed it on
+$('cQuick').innerHTML = E.CHAT.emoji.map(x => `<button class="em" data-say="${x}">${x}</button>`).join('') + E.CHAT.quick.map(x => `<button data-say="${x}">${x}</button>`).join('');
+$('cQuick').addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) sendChat(b.dataset.say); });
+$('cForm').addEventListener('submit', e => { e.preventDefault(); if (sendChat($('cIn').value)) $('cIn').value = ''; $('cIn').focus(); });
+$('cClose').onclick = () => openChat(false);
+// iPhones lay the keyboard over the page: lift the chat above it
+if (window.visualViewport) { const v = window.visualViewport, lift = () => $('chat').style.setProperty('--kb', (document.activeElement === $('cIn') ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0) + 'px'); v.addEventListener('resize', lift); v.addEventListener('scroll', lift); $('cIn').addEventListener('blur', lift); }
 
 
 // ---------- boot ----------
