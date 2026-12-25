@@ -563,7 +563,8 @@ const TongitsEngine = (() => {
 // and the preview all run the same code. The room deals, checks every move and never sends anyone another player's cards.
 //
 // host = { now(), send(seat, msg), wake(time or null), save(data or null), alive(seat), random(),
-//          pay([{ pid, delta, round }]), drop(seat, reason) }
+//          pay([{ pid, delta, round }]), drop(seat, reason), list(code, table or null) }
+// list: what the list of open tables shows about a public room. A private room is never listed.
 // host.pay with delta 0 asks the bank for the wallet again, in line behind the other payments.
 // Coins: a person's chips at the table are the coins in their wallet. Every change goes to the bank through host.pay.
 // Rounds count when at least two real people sit at the table. Otherwise it is practice and the wallets stay as they are.
@@ -598,7 +599,7 @@ const TongitsRoom = (E => {
       if (!this.d) {
         if (!m.create) return { error: 'There is no room with that code.' };
         if (poor(rules)) return poor(rules);
-        this.d = { v: 2, code, base, ante, rules, host: 0, seats: [null, null, null], S: null, ready: [], movedAt: now, auto: null, dealt: 0, ends: 0, counts: false, hold: null };
+        this.d = { v: 2, code, base, ante, rules, open: m.open === true, host: 0, seats: [null, null, null], S: null, ready: [], movedAt: now, auto: null, dealt: 0, ends: 0, counts: false, hold: null };
       } else if (m.create) return { taken: true };
       const d = this.d, name = cleanName(m.name) || 'Player';
       const same = s => s && s.kind === 'human' && (s.token === token || s.pid === m.pid);
@@ -619,10 +620,19 @@ const TongitsRoom = (E => {
       return { seat: i };
     }
     rules() { const d = this.d; return d.rules || { base: d.base, ante: d.ante }; } // rooms from before v2.3 have two amounts
+    // Public rooms: names, amounts and free seats for the list, while someone is there. Called after every change
+    listing() {
+      const d = this.d, P = d && d.open ? this.people() : [];
+      return P.some(s => s.on) ? { people: P.map(s => s.name), rules: this.rules(), min: E.minCoins(this.rules()), playing: !!d.S } : null;
+    }
+    announce() {
+      const d = this.d; if (!d || !d.open || !this.h.list) return;
+      const x = this.listing(), t = JSON.stringify(x); if (t !== (d.listed ?? 'null')) { d.listed = t; this.h.list(d.code, x); }
+    }
     // What anyone with the code may see before sitting down
     look() {
       const d = this.d; if (!d) return { room: false };
-      return { room: true, host: (d.seats[d.host] || {}).name || '', rules: this.rules(), min: E.minCoins(this.rules()), playing: !!d.S, full: !d.seats.some(s => !s || (s.kind === 'bot' || s.left) && !s.next) };
+      return { room: true, open: !!d.open, host: (d.seats[d.host] || {}).name || '', rules: this.rules(), min: E.minCoins(this.rules()), playing: !!d.S, full: !d.seats.some(s => !s || (s.kind === 'bot' || s.left) && !s.next) };
     }
     // The person behind a seat: the player, or whoever is waiting to sit there
     person(i) { const s = this.d && this.d.seats[i]; return !s ? null : s.kind === 'human' && !s.left ? s : s.next || null; }
@@ -652,7 +662,7 @@ const TongitsRoom = (E => {
       if (!this.people().length) return this.close();
       this.newHost(); if (!this.checkReady()) this.sync();
     }
-    close() { this.d = null; this.h.save(null); this.h.wake(null); }
+    close() { const d = this.d; if (d && d.open && this.h.list) this.h.list(d.code, null); this.d = null; this.h.save(null); this.h.wake(null); }
     newHost() { const d = this.d, ok = i => { const s = d.seats[i]; return s && s.kind === 'human' && !s.left; }; if (!ok(d.host)) d.host = [0, 1, 2].find(i => ok(i) && d.seats[i].on) ?? [0, 1, 2].find(ok) ?? d.host; }
     // If the creator is away, anyone at the table may act for them, so nobody gets stuck
     isHost(i) { const d = this.d, h = d.seats[d.host]; return i === d.host || !h || !h.on; }
@@ -831,7 +841,7 @@ const TongitsRoom = (E => {
     }
     roomFor(v) {
       const d = this.d, at = i => (i - v + 3) % 3;
-      return { code: d.code, base: d.base, ante: d.ante, rules: this.rules(), min: E.minCoins(this.rules()), host: at(d.host), boss: this.isHost(v), playing: !!d.S, ready: d.ready.map(at), idle: !!d.seats[v].idle, wait: !!d.S && this.person(v) !== d.seats[v], counts: d.counts, clock: d.S ? { left: Math.max(0, d.ends - this.h.now()), total: d.S.phase === 'over' ? Math.max(NEXT, Math.min(NEXT + BORROW, d.ends - d.movedAt - 950)) : d.S.phase === 'fight' ? FIGHT : TURN } : null, seats: [0, 1, 2].map(k => { const i = (v + k) % 3, s = d.seats[i]; return s && { kind: s.kind, name: s.name, on: s.on && !s.idle, left: !!s.left, coins: s.kind === 'human' ? s.coins : null, owes: s.kind === 'human' && s.debt > 0, next: s.next ? s.next.name : null, seat: i }; }).map((s, k) => s || { kind: null, seat: (v + k) % 3 }) };
+      return { code: d.code, base: d.base, ante: d.ante, rules: this.rules(), min: E.minCoins(this.rules()), open: !!d.open, host: at(d.host), boss: this.isHost(v), playing: !!d.S, ready: d.ready.map(at), idle: !!d.seats[v].idle, wait: !!d.S && this.person(v) !== d.seats[v], counts: d.counts, clock: d.S ? { left: Math.max(0, d.ends - this.h.now()), total: d.S.phase === 'over' ? Math.max(NEXT, Math.min(NEXT + BORROW, d.ends - d.movedAt - 950)) : d.S.phase === 'fight' ? FIGHT : TURN } : null, seats: [0, 1, 2].map(k => { const i = (v + k) % 3, s = d.seats[i]; return s && { kind: s.kind, name: s.name, on: s.on && !s.idle, left: !!s.left, coins: s.kind === 'human' ? s.coins : null, owes: s.kind === 'human' && s.debt > 0, next: s.next ? s.next.name : null, seat: i }; }).map((s, k) => s || { kind: null, seat: (v + k) % 3 }) };
     }
     sync(ev) {
       const d = this.d; if (!d) return;
@@ -841,11 +851,45 @@ const TongitsRoom = (E => {
         const at = i => (i - v + 3) % 3;
         this.h.send(v, { t: 'sync', room: this.roomFor(v), s: this.view(v), ev: !ev ? null : ev.start ? { start: true, broke: ev.broke.map(at), add: ev.add, news: ev.news } : { p: at(ev.p), a: ev.a } });
       });
-      this.plan();
+      this.announce(); this.plan();
     }
   }
   return { Room, CODE, cleanName, startChips };
 })(TongitsEngine);
+// Sends notifications to phones (Web Push), with nothing but the standard crypto of the server.
+// The key pair is made once by the bank and never leaves it. Messages are encrypted for the one phone they go to (RFC 8291, RFC 8292).
+const pushHost = u => { try { const x = new URL(u); return x.protocol === 'https:' && !x.port && !x.username && /(^|\.)(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/.test(x.hostname) ? x : null; } catch (e) { return null; } }; // only the real push services
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const joinBytes = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+const utf = s => new TextEncoder().encode(s);
+async function newPushKeys() {
+  const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  return { pub: b64(await crypto.subtle.exportKey('raw', k.publicKey)), jwk: await crypto.subtle.exportKey('jwk', k.privateKey) };
+}
+async function hkdf(salt, ikm, info, n) { return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), n * 8)); }
+async function encryptPush(sub, text) {
+  const ua = unb64(sub.p256dh), auth = unb64(sub.auth), me = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const pub = new Uint8Array(await crypto.subtle.exportKey('raw', me.publicKey)), theirs = await crypto.subtle.importKey('raw', ua, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: theirs }, me.privateKey, 256)), salt = crypto.getRandomValues(new Uint8Array(16));
+  const ikm = await hkdf(auth, shared, joinBytes(utf('WebPush: info\0'), ua, pub), 32);
+  const key = await crypto.subtle.importKey('raw', await hkdf(salt, ikm, utf('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['encrypt']);
+  const body = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: await hkdf(salt, ikm, utf('Content-Encoding: nonce\0'), 12) }, key, joinBytes(utf(text), new Uint8Array([2]))));
+  return joinBytes(salt, new Uint8Array([0, 0, 16, 0, pub.length]), pub, body);
+}
+async function pushToken(keys, origin, now) {
+  const t = b64(utf(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + b64(utf(JSON.stringify({ aud: origin, exp: Math.floor(now / 1000) + 12 * 3600, sub: 'https://huntzdk.github.io/TongItsGame/' })));
+  const k = await crypto.subtle.importKey('jwk', keys.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  return t + '.' + b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, utf(t)));
+}
+// 'ok', 'gone' (that phone has turned it off) or 'no'
+async function sendPush(keys, sub, message) {
+  const u = pushHost(sub.endpoint); if (!u) return 'gone';
+  try {
+    const r = await fetch(sub.endpoint, { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(6000), body: await encryptPush(sub, JSON.stringify(message)), headers: { authorization: `vapid t=${await pushToken(keys, u.origin, Date.now())}, k=${keys.pub}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '900', urgency: 'high' } });
+    return r.ok ? 'ok' : r.status === 404 || r.status === 410 ? 'gone' : 'no';
+  } catch (e) { return 'no'; }
+}
 // The bank: everyone's coins, the daily gift and the leaderboard. One Durable Object with a small SQL database.
 // Phones can only ask for their wallet, the gift, the leaderboard, a loan from Bumbay and paying it back. Only rooms can pay.
 // Bumbay lends 5-6: 1,000 coins now, 1,200 back. The debt never grows, and 20% of every win goes to it.
@@ -861,6 +905,11 @@ class TongitsBank {
     // v2.3: added to the wallets that already exist. debt: what they owe Bumbay. good: paid everything back
     const has = this.sql.exec('PRAGMA table_info(players)').toArray().map(c => c.name);
     for (const c of ['debt', 'good']) if (!has.includes(c)) this.sql.exec(`ALTER TABLE players ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`);
+    // v2.4: public tables, friends and phones that want notifications
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS tables (code TEXT PRIMARY KEY, data TEXT NOT NULL, free INTEGER NOT NULL, at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS pals (a TEXT NOT NULL, b TEXT NOT NULL, ref TEXT NOT NULL, at INTEGER NOT NULL, off INTEGER NOT NULL DEFAULT 0, asked INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (a, b));
+      CREATE TABLE IF NOT EXISTS phones (endpoint TEXT PRIMARY KEY, id TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS by_phone ON phones (id);
+      CREATE TABLE IF NOT EXISTS keep (k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
     this.sql.exec('CREATE INDEX IF NOT EXISTS by_debt ON players (debt DESC)');
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
@@ -869,6 +918,26 @@ class TongitsBank {
     if (!p) { this.sql.exec('INSERT INTO players (id, name, coins, seen) VALUES (?, ?, ?, ?)', id, name || '', BANK.START, now); p = this.one('SELECT * FROM players WHERE id = ?', id); p.fresh = true; }
     else if (name && name !== p.name) { this.sql.exec('UPDATE players SET name = ?, seen = ? WHERE id = ?', name, now, id); p.name = name; }
     return p;
+  }
+  pushKeys() { // made once, then kept
+    return this.keys ??= (async () => { const r = this.one("SELECT v FROM keep WHERE k = 'push'"); if (r) return JSON.parse(r.v); const k = await newPushKeys(); this.sql.exec("INSERT OR IGNORE INTO keep (k, v) VALUES ('push', ?)", JSON.stringify(k)); return JSON.parse(this.one("SELECT v FROM keep WHERE k = 'push'").v); })();
+  }
+  // Friends: everyone I finished a round with. ref is a random name for that person, so real player IDs never reach a phone
+  friends(id) {
+    const now = Date.now();
+    return this.sql.exec(`SELECT p.ref, p.at, p.off, w.name, EXISTS (SELECT 1 FROM phones WHERE id = p.b) AND EXISTS (SELECT 1 FROM pals r WHERE r.a = p.b AND r.b = p.a AND r.off = 0) AS alerts
+      FROM pals p JOIN players w ON w.id = p.b WHERE p.a = ? ORDER BY p.off, p.at DESC LIMIT 100`, id).toArray().map(x => ({ id: x.ref, name: x.name || 'Player', ago: now - x.at, alerts: !!x.alerts, off: !!x.off }));
+  }
+  async invite(id, m) {
+    const now = Date.now(), me = this.player(id), p = this.one('SELECT * FROM pals WHERE a = ? AND ref = ?', id, String(m.ref || ''));
+    if (!p || p.off || !/^[A-HJ-NP-Z2-9]{5}$/.test(m.code || '') || me.room !== m.code) return { sent: false }; // only to the room I'm in
+    if (!this.one('SELECT 1 AS x FROM pals WHERE a = ? AND b = ? AND off = 0', p.b, id)) return { sent: false }; // they removed me
+    if (now - p.asked < 60e3) return { sent: true, again: true };
+    this.sql.exec('UPDATE pals SET asked = ? WHERE a = ? AND b = ?', now, id, p.b);
+    const keys = await this.pushKeys(), list = this.sql.exec('SELECT * FROM phones WHERE id = ? ORDER BY at DESC LIMIT 5', p.b).toArray(); let sent = false;
+    for (const [s, r] of await Promise.all(list.map(async s => [s, await sendPush(keys, s, { from: me.name || 'A friend', code: m.code })]))) { if (r === 'ok') sent = true; if (r === 'gone') this.sql.exec('DELETE FROM phones WHERE endpoint = ?', s.endpoint); }
+    if (!sent) this.sql.exec('UPDATE pals SET asked = 0 WHERE a = ? AND b = ?', id, p.b);
+    return { sent };
   }
   loans(p) { return Math.ceil((p.debt || 0) / BANK.BACK); } // loans still open
   // The same request sent twice, for example after a lost connection, counts once
@@ -880,6 +949,19 @@ class TongitsBank {
   do(what, id, m) {
     const now = Date.now();
     if (what === 'me') return this.wallet(this.player(id, m.name));
+    if (what === 'rooms') return this.sql.exec('SELECT data FROM tables WHERE at > ? ORDER BY free = 0, at DESC LIMIT 30', now - 3 * 3600e3).toArray().map(x => JSON.parse(x.data));
+    if (what === 'list') { // from a public room, when something in it changed
+      if (m.table) this.sql.exec('INSERT OR REPLACE INTO tables (code, data, free, at) VALUES (?, ?, ?, ?)', m.room, JSON.stringify({ code: m.room, ...m.table }), 3 - m.table.people.length, now); else this.sql.exec('DELETE FROM tables WHERE code = ?', m.room);
+      this.sql.exec('DELETE FROM tables WHERE at < ?', now - BANK.DAY); return {};
+    }
+    if (what === 'friends') return this.pushKeys().then(k => ({ list: this.friends(id), key: k.pub }));
+    if (what === 'unfriend') { this.sql.exec('UPDATE pals SET off = ? WHERE a = ? AND ref = ?', m.back ? 0 : 1, id, String(m.ref || '')); return {}; }
+    if (what === 'invite') return this.invite(id, m);
+    if (what === 'alerts') { // this phone wants notifications, or not any more
+      if (m.off) { this.sql.exec('DELETE FROM phones WHERE endpoint = ? AND id = ?', String(m.off), id); return { on: false }; }
+      const s = m.sub || {}, k = s.keys || {}; if (!pushHost(s.endpoint) || !/^[\w-]{80,100}={0,2}$/.test(k.p256dh || '') || !/^[\w-]{20,30}={0,2}$/.test(k.auth || '')) return { on: false };
+      this.player(id); this.sql.exec('INSERT OR REPLACE INTO phones (endpoint, id, p256dh, auth, at) VALUES (?, ?, ?, ?, ?)', s.endpoint, id, k.p256dh, k.auth, now); return { on: true };
+    }
     if (what === 'known') return { known: !!this.one('SELECT 1 AS x FROM players WHERE id = ?', id) };
     if (what === 'gift') {
       const p = this.player(id), got = p.gift !== bankDay(now);
@@ -919,6 +1001,8 @@ class TongitsBank {
       if (!again) this.ctx.storage.transactionSync(() => {
         this.sql.exec('INSERT INTO paid (tx, at) VALUES (?, ?)', m.tx, now);
         this.sql.exec('DELETE FROM paid WHERE at < ?', now - 7 * BANK.DAY);
+        const played = m.list.filter(x => x.round).map(x => x.pid); // now they are friends
+        for (const a of played) for (const b of played) if (a !== b) this.sql.exec('INSERT INTO pals (a, b, ref, at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (a, b) DO UPDATE SET at = ?4', a, b, crypto.randomUUID(), now);
         for (const x of m.list) {
           if (!x.delta && !x.round) continue; // only asks what is in the wallet
           const p = this.player(x.pid), cut = x.round && x.delta > 0 ? Math.min(p.debt, Math.ceil(x.delta * BANK.CUT)) : 0; // Bumbay's part of a win
@@ -930,7 +1014,7 @@ class TongitsBank {
     }
     return null;
   }
-  async fetch(req) { const m = await req.json(); return Response.json(this.do(m.what, m.id, m)); }
+  async fetch(req) { const m = await req.json(); return Response.json(await this.do(m.what, m.id, m)); }
 }
 const KEY = /^[A-HJ-NP-Z2-9]{16}$/; // the secret on each phone, also shown as the recovery code. The bank only knows its fingerprint
 const playerId = async key => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tong-its:' + key)))].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -955,8 +1039,15 @@ class TongitsTable {
       wake: t => { t === null ? this.ctx.storage.deleteAlarm() : this.ctx.storage.setAlarm(Math.max(t, Date.now() + 1)); },
       save: d => { d ? this.ctx.storage.put('room', d) : this.ctx.storage.delete('room'); },
       drop: (seat, why) => this.sockets(seat).forEach(w => { w.serializeAttachment({ seat: null, at: 0 }); try { w.close(4010, why); } catch (e) {} }),
+      list: (code, table) => { this.listing = { code, table }; this.ctx.waitUntil(this.announce()); },
       pay: list => { this.owed.push({ tx: crypto.randomUUID(), list, room: this.room.d.code }); this.ctx.storage.put('owed', this.owed); this.ctx.waitUntil(this.payUp()); }
     };
+  }
+  // Tells the bank what the list of open tables should show. Only the newest version matters
+  async announce() {
+    if (this.telling) return; this.telling = true;
+    while (this.listing) { const x = this.listing; this.listing = null; try { await askBank(this.env, { what: 'list', room: x.code, table: x.table }); } catch (e) { this.listing ??= x; setTimeout(() => this.announce(), 3000); break; } }
+    this.telling = false;
   }
   // Sends the payments to the bank, one after the other. They are kept until the bank has confirmed them
   async payUp() {
@@ -1010,14 +1101,14 @@ const worker = {
   async fetch(req, env) {
     const m = new URL(req.url).pathname.match(/^\/room\/([A-Z0-9]{5})$/);
     if (m && TongitsRoom.CODE.test(m[1]) && req.headers.get('Upgrade') === 'websocket') return env.TABLES.get(env.TABLES.idFromName(m[1])).fetch(req);
-    const what = (new URL(req.url).pathname.match(/^\/(me|gift|top|known|loan|repay|look)$/) || [])[1], cors = { 'access-control-allow-origin': '*' };
+    const what = (new URL(req.url).pathname.match(/^\/(me|gift|top|known|loan|repay|look|rooms|friends|unfriend|invite|alerts)$/) || [])[1], cors = { 'access-control-allow-origin': '*' };
     if (what && req.method === 'POST') {
-      let b = {}; try { const t = await req.text(); if (t.length < 500) b = JSON.parse(t) || {}; } catch (e) {}
+      let b = {}; try { const t = await req.text(); if (t.length < 3000) b = JSON.parse(t) || {}; } catch (e) {}
       if (!KEY.test(b.key || '')) return Response.json({ error: 'key' }, { status: 400, headers: cors });
-      if (what === 'look') { const c = String(b.code || ''); return Response.json(TongitsRoom.CODE.test(c) ? await (await env.TABLES.get(env.TABLES.idFromName(c)).fetch('https://table/' + c)).json() : { room: false }, { headers: cors }); }
-      return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || '') }), { headers: cors });
+      if (what === 'look') { const c = String(b.code || ''); const r = TongitsRoom.CODE.test(c) ? await (await env.TABLES.get(env.TABLES.idFromName(c)).fetch('https://table/' + c)).json() : { room: false }; if (!r.room && TongitsRoom.CODE.test(c)) await askBank(env, { what: 'list', room: c, table: null }); return Response.json(r, { headers: cors }); }
+      return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off }), { headers: cors });
     }
-    return new Response('The Tong-its server is running (v2.3).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('The Tong-its server is running (v2.4).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
 export { TongitsTable, TongitsBank };
