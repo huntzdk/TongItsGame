@@ -183,7 +183,7 @@ const TongitsEngine = (() => {
     st.round++;
     rnd = rnd || mulberry32(st.seed + st.round * 7919);
     const deck = shuffle(newDeck(), rnd);
-    st.players.forEach(p => { p.hand = []; p.blocked = false; });
+    st.players.forEach(p => { p.hand = []; p.blocked = false; p.turns = 0; });
     st.melds = []; st.discard = []; st.fight = null; st.result = null; st.log = []; st.moves = 0;
     st.lastStockDrawer = null;
     // dealer gets 13, others 12; 15 left in the stock
@@ -203,7 +203,7 @@ const TongitsEngine = (() => {
   function log(st, msg) { st.log.push(msg); if (st.log.length > 60) st.log.shift(); }
   const hasMeld = (st, p) => st.melds.some(m => m.owner === p);
   // A four of a kind or a 5+ card straight flush in hand is as good as a house:
-  // the player can fight, win by Tong-its and is not burned, without melding anything
+  // the player can fight back, win by Tong-its and is not burned, without melding anything. Calling a fight needs a meld on the table
   const hasSpecial = hand => candidateMelds(hand).some(m => bonusType(m) !== null);
   const hasHouse = (st, p) => hasMeld(st, p) || (st.rules.specialIsHouse && hasSpecial(st.players[p].hand));
   const top = st => st.discard[st.discard.length - 1];
@@ -266,7 +266,7 @@ const TongitsEngine = (() => {
         return null;
       case 'callFight':
         if (st.phase !== 'start') return 'Call a fight at the start of your turn, before drawing.';
-        if (!hasHouse(st, p)) return 'You need a meld on the table, a four of a kind or a straight flush to call a fight.';
+        if (!hasMeld(st, p)) return hasHouse(st, p) ? 'Lay down a meld first to call a fight. With only a secret group you can fight back when someone else calls.' : 'You need a meld on the table to call a fight.';
         if (P.blocked) return 'Someone laid off on your meld, so you cannot call a fight this turn.';
         return null;
     }
@@ -321,7 +321,7 @@ const TongitsEngine = (() => {
         log(st, `${P.name} discarded ${label(a.card)}.`);
         // with a house, groups still in hand are secret and do not need to be laid down
         if (hasHouse(st, p) && allGrouped(P.hand)) { endTongits(st, p); break; }
-        P.blocked = false;
+        P.blocked = false; P.turns = (P.turns ?? 9) + 1;
         st.firstTurn = false;
         if (!st.stock.length) { endStockOut(st); break; }
         st.turn = (p + 1) % 3;
@@ -496,7 +496,9 @@ const TongitsEngine = (() => {
       if (!hasHouse(st, p)) return { type: 'respond', choice: 'fold' };
       const dw = deadwoodValue(P.hand);
       const callerCards = st.players[st.fight.caller].hand.length;
-      let at = L.fightAt + (level === 'hard' ? Math.max(0, callerCards - 3) * 1.5 : 0);
+      // Early in the round few points are rare, so it fights back with more: less than 35 after its first turn, then 30, 25 and 20 (the owner's numbers)
+      const early = [34, 34, 29, 24, 19][P.turns] ?? 15;
+      const at = Math.max(early, L.fightAt + (level === 'hard' ? Math.max(0, callerCards - 3) * 1.5 : 0));
       return { type: 'respond', choice: dw <= at ? 'fight' : 'fold' };
     }
     if (p !== st.turn || st.phase === 'over') return null;
@@ -1108,7 +1110,7 @@ const worker = {
       if (what === 'look') { const c = String(b.code || ''); const r = TongitsRoom.CODE.test(c) ? await (await env.TABLES.get(env.TABLES.idFromName(c)).fetch('https://table/' + c)).json() : { room: false }; if (!r.room && TongitsRoom.CODE.test(c)) await askBank(env, { what: 'list', room: c, table: null }); return Response.json(r, { headers: cors }); }
       return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off }), { headers: cors });
     }
-    return new Response('The Tong-its server is running (v2.4).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('The Tong-its server is running (v2.5).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
 export { TongitsTable, TongitsBank };

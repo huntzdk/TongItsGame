@@ -461,6 +461,8 @@ body{background:#043039;font-family:Nunito,system-ui,sans-serif}
 .inst{display:flex;align-items:center;gap:14px}.inst img{width:64px;height:64px;border-radius:15px;flex:none}.inst h2{margin:0 0 4px}.inst p{margin:0}.st{display:flex;align-items:center;gap:10px}.st i{font-style:normal;width:36px;height:36px;border-radius:50%;background:#ffd23f;color:#3b2a00;display:grid;place-items:center;flex:none;font-size:20px}#sheet>svg{width:100%;height:auto;display:block;font-family:Nunito,sans-serif}
 #home .getapp{height:44px;padding:0 16px;border-radius:99px;font-size:15px;color:#ffd23f}
 #nbar{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:40;max-width:420px;margin:auto;display:flex;align-items:center;gap:12px;border:0;border-radius:22px;background:#eef2f5f5;color:#17303a;padding:12px 14px;font:600 15px/1.3 system-ui,sans-serif;text-align:left;box-shadow:0 10px 34px #0009;transform:translateY(-160%);transition:transform .4s cubic-bezier(.2,1.1,.4,1);cursor:pointer}#nbar.in{transform:none}#nbar img{width:42px;height:42px;border-radius:10px}#nbar>span{flex:1}#nbar b,#nbar span span,#nbar small{display:block}#nbar small{color:#5b6472;font-size:13px}#nbar time{align-self:flex-start;color:#5b6472;font-size:13px}
+/* an opponent's long bahay: the cards move closer together, only as much as needed, so it never covers the other opponent */
+@media(max-width:640px){.seat{min-width:0;max-width:100%}.meld.long .card+.card{margin-left:min(calc(var(--mw)*-.42),calc((min(190px,46.5vw) - var(--mw)) / (var(--n) - 1) - var(--mw)))}.meld.xl .card.mini .cr b.ten{font-size:calc(var(--mw)*.36);letter-spacing:-.13em;line-height:1.2}}
 body.online .solo{display:none!important}body:not(.online) .onl{display:none!important}
 </style>
 <div id="home" hidden></div>
@@ -653,7 +655,7 @@ const TongitsEngine = (() => {
     st.round++;
     rnd = rnd || mulberry32(st.seed + st.round * 7919);
     const deck = shuffle(newDeck(), rnd);
-    st.players.forEach(p => { p.hand = []; p.blocked = false; });
+    st.players.forEach(p => { p.hand = []; p.blocked = false; p.turns = 0; });
     st.melds = []; st.discard = []; st.fight = null; st.result = null; st.log = []; st.moves = 0;
     st.lastStockDrawer = null;
     // dealer gets 13, others 12; 15 left in the stock
@@ -673,7 +675,7 @@ const TongitsEngine = (() => {
   function log(st, msg) { st.log.push(msg); if (st.log.length > 60) st.log.shift(); }
   const hasMeld = (st, p) => st.melds.some(m => m.owner === p);
   // A four of a kind or a 5+ card straight flush in hand is as good as a house:
-  // the player can fight, win by Tong-its and is not burned, without melding anything
+  // the player can fight back, win by Tong-its and is not burned, without melding anything. Calling a fight needs a meld on the table
   const hasSpecial = hand => candidateMelds(hand).some(m => bonusType(m) !== null);
   const hasHouse = (st, p) => hasMeld(st, p) || (st.rules.specialIsHouse && hasSpecial(st.players[p].hand));
   const top = st => st.discard[st.discard.length - 1];
@@ -736,7 +738,7 @@ const TongitsEngine = (() => {
         return null;
       case 'callFight':
         if (st.phase !== 'start') return 'Call a fight at the start of your turn, before drawing.';
-        if (!hasHouse(st, p)) return 'You need a meld on the table, a four of a kind or a straight flush to call a fight.';
+        if (!hasMeld(st, p)) return hasHouse(st, p) ? 'Lay down a meld first to call a fight. With only a secret group you can fight back when someone else calls.' : 'You need a meld on the table to call a fight.';
         if (P.blocked) return 'Someone laid off on your meld, so you cannot call a fight this turn.';
         return null;
     }
@@ -791,7 +793,7 @@ const TongitsEngine = (() => {
         log(st, `${P.name} discarded ${label(a.card)}.`);
         // with a house, groups still in hand are secret and do not need to be laid down
         if (hasHouse(st, p) && allGrouped(P.hand)) { endTongits(st, p); break; }
-        P.blocked = false;
+        P.blocked = false; P.turns = (P.turns ?? 9) + 1;
         st.firstTurn = false;
         if (!st.stock.length) { endStockOut(st); break; }
         st.turn = (p + 1) % 3;
@@ -966,7 +968,9 @@ const TongitsEngine = (() => {
       if (!hasHouse(st, p)) return { type: 'respond', choice: 'fold' };
       const dw = deadwoodValue(P.hand);
       const callerCards = st.players[st.fight.caller].hand.length;
-      let at = L.fightAt + (level === 'hard' ? Math.max(0, callerCards - 3) * 1.5 : 0);
+      // Early in the round few points are rare, so it fights back with more: less than 35 after its first turn, then 30, 25 and 20 (the owner's numbers)
+      const early = [34, 34, 29, 24, 19][P.turns] ?? 15;
+      const at = Math.max(early, L.fightAt + (level === 'hard' ? Math.max(0, callerCards - 3) * 1.5 : 0));
       return { type: 'respond', choice: dw <= at ? 'fight' : 'fold' };
     }
     if (p !== st.turn || st.phase === 'over') return null;
@@ -1268,10 +1272,10 @@ function seatHTML(i) {
 function meldsHTML(owner) {
   const one = selArr().length === 1 && S.turn === ME && S.phase === 'play' ? selArr()[0] : null;
   const list = S.melds.map((m, i) => ({ m, i })).filter(x => x.m.owner === owner);
-  if (!list.length) return `<span class="none">${owner !== ME ? 'No melds yet' : E.hasSpecial(S.players[ME].hand) ? '<b class="safe">No meld needed: you can fight and can’t be burned</b>' : 'Your melds appear here'}</span>`;
+  if (!list.length) return `<span class="none">${owner !== ME ? 'No melds yet' : E.hasSpecial(S.players[ME].hand) ? '<b class="safe">No meld needed: you can fight back and can’t be burned</b>' : 'Your melds appear here'}</span>`;
   return list.map(({ m, i }) => {
     const t = one !== null && E.canLayOff(m.cards, one);
-    return `<button class="meld ${t ? 'target' : ''}" data-m="${i}" aria-label="Meld ${m.cards.map(E.label).join(' ')}${t ? ', tap to lay off' : ''}">${m.cards.map(c => cardHTML(c, { mini: true })).join('')}</button>`;
+    return `<button class="meld ${t ? 'target' : ''} ${owner !== ME && m.cards.length > 5 ? m.cards.length > 9 ? 'long xl' : 'long' : ''}" style="--n:${m.cards.length}" data-m="${i}" aria-label="Meld ${m.cards.map(E.label).join(' ')}${t ? ', tap to lay off' : ''}">${m.cards.map(c => cardHTML(c, { mini: true })).join('')}</button>`;
   }).join('');
 }
 
@@ -1493,13 +1497,13 @@ function statusText() {
     return msg + '.';
   }
   if (canTongits()) return '<b>Every card is grouped.</b> Press Tong-its to win the round!';
-  if (selectedGroup() >= 0 && E.bonusType(s)) return `Press <b>Meld</b> to lay it down, or keep it secret: if you win, each loser pays you <b>${fmt(E.amounts(S.rules).special)}</b> for it. In your hand it counts as your house.`;
+  if (selectedGroup() >= 0 && E.bonusType(s)) return `Press <b>Meld</b> to lay it down, or keep it secret: if you win, each loser pays you <b>${fmt(E.amounts(S.rules).special)}</b> for it. In your hand it saves you from being burned.`;
   if (selectedGroup() >= 0) return E.hasHouse(S, ME) ? 'Press <b>Meld</b> to lay this group down, or keep it secret.' : 'Press <b>Meld</b> to lay this group down as your house.';
   if (s.length === 1) {
     const targets = E.layoffTargets(S, s[0]);
     return targets.length ? `<b>Sapaw:</b> ${E.label(s[0])} can’t be discarded. Tap the glowing meld to lay it off.` : `Discard ${E.label(s[0])}, or select more cards to make a meld.`;
   }
-  if (E.bonusType(s)) return `<b>Bonus group!</b> Keep it in your hand: you don’t need to meld, and if you win each loser pays you <b>${fmt(E.amounts(S.rules).special)}</b>.`;
+  if (E.bonusType(s)) return `<b>Bonus group!</b> Keep it in your hand: you can’t be burned, and if you win each loser pays you <b>${fmt(E.amounts(S.rules).special)}</b>.`;
   if (s.length >= 3) return E.isMeld(s) ? (E.hasHouse(S, ME) ? 'That is a group. <b>Group</b> keeps it secret, <b>Meld</b> lays it down.' : 'That is a group. <b>Meld</b> it as your house, or <b>Group</b> it to set it aside.') : 'Not a meld. Use 3–4 of a kind, or 3+ in a row of one suit.';
   return S.firstTurn && S.dealer === ME && P.hand.length === 13 ? '<b>You deal and start with 13 cards.</b> Lay down any melds, then discard one card.' : 'Lay down melds or lay off cards, then <b>discard</b> one card to end your turn.';
 }
@@ -1672,7 +1676,7 @@ function showFightAsk() {
 
 function confirmFight() {
   const dw = E.deadwoodValue(S.players[ME].hand);
-  openDlg(`<h2 id="dlgTitle">Call a fight?</h2><p>Your unmatched cards are worth <b>${dw} points</b>. Each opponent with a house can fight or fold. The lowest hand wins, and if a challenger ties you, the challenger wins.</p>
+  openDlg(`<h2 id="dlgTitle">Call a fight?</h2><p>Your unmatched cards are worth <b>${dw} points</b>. Each opponent with a house or a special secret group can fight or fold. The lowest hand wins, and if a challenger ties you, the challenger wins.</p>
     <div class="row"><button class="btn alt" data-do="close">Cancel</button><button class="btn gold" data-do="callFight">Call fight</button></div>`, 'confirm');
 }
 
@@ -1714,9 +1718,9 @@ function showRules() {
   <li>Lay down as many <b>melds</b> as you like: 3 or 4 cards of the same rank, or 3+ cards in a row of one suit. Ace is low only (A‑2‑3, not Q‑K‑A).</li>
   <li><b>Lay off</b> single cards onto any meld on the table, yours or an opponent’s. Select one card, then tap the glowing meld.</li>
   <li>End your turn by <b>discarding</b> one card.</li><li><b>Sapaw rule:</b> a card that fits any meld on the table can’t be discarded. Lay it off or keep it.<span class="pc"> On your turn, these cards have a gold edge on top.</span></li></ul>
-  <h3>House and secret groups</h3><ul><li>Your first meld on the table is your <b>house</b>.</li><li>A <b>four of a kind</b> or a <b>straight flush of 5 or more</b> in your hand also counts as your house. You don’t need to meld anything: you can fight, win by Tong-its, and you can’t be burned.</li><li>Once you have a house, other sets and runs can stay <b>secret</b> in your hand. They count as 0 points and opponents can’t see them or lay off on them.</li><li class="ph">Complete groups in your hand are colored. <b>Hold</b> a finger on a colored card to select its whole group. You can lay it down whenever you like: on your turn, after drawing, press <b>Meld</b>. Complete groups move to the left by themselves. <b>Auto sort</b> also puts puro (almost complete groups) before loose cards.</li><li class="pc">Select a set or run and press <b>Group</b> to set it aside on the left. You can lay a secret group down whenever you like: on your turn, after drawing, tap the group and press <b>Meld</b>. <b>Ungroup</b> puts the cards back in your hand.</li></ul>
+  <h3>House and secret groups</h3><ul><li>Your first meld on the table is your <b>house</b>.</li><li>A <b>four of a kind</b> or a <b>straight flush of 5 or more</b> in your hand is a special secret group. Without any meld on the table you can’t be burned, you can win by Tong-its, and you can <b>fight back</b> when someone else calls. To <b>call</b> a fight yourself you need a meld on the table.</li><li>Once you have a house, other sets and runs can stay <b>secret</b> in your hand. They count as 0 points and opponents can’t see them or lay off on them.</li><li class="ph">Complete groups in your hand are colored. <b>Hold</b> a finger on a colored card to select its whole group. You can lay it down whenever you like: on your turn, after drawing, press <b>Meld</b>. Complete groups move to the left by themselves. <b>Auto sort</b> also puts puro (almost complete groups) before loose cards.</li><li class="pc">Select a set or run and press <b>Group</b> to set it aside on the left. You can lay a secret group down whenever you like: on your turn, after drawing, tap the group and press <b>Meld</b>. <b>Ungroup</b> puts the cards back in your hand.</li></ul>
   <h3>Ways to win</h3><ul><li><b>Tong-its:</b> have a house and no loose cards: every card left in your hand is in a group, or you have none left. Each loser pays ${fmt(A.tongits)}, or ${fmt(A.tongits + A.burned)} if burned.</li>
-  <li><b>Fight:</b> at the start of your turn, before drawing, if you have a house you may call a fight. Opponents with a house choose to fight or fold. The lowest unmatched points wins; a challenger wins a tie. If an opponent laid off on your meld since your last turn, you can’t call a fight this turn.</li>
+  <li><b>Fight:</b> at the start of your turn, before drawing, you may call a fight if you have a meld on the table. Opponents with a meld on the table or a special secret group choose to fight or fold. The others are burned. The lowest unmatched points wins; a challenger wins a tie. If an opponent laid off on your meld since your last turn, you can’t call a fight this turn.</li>
   <li><b>Stock runs out:</b> after the last stock card is drawn and discarded, the lowest unmatched points among players with a house wins.</li></ul>
   <h3>Special cards</h3><ul><li>Only the winner is paid for these. Groups on the table don’t count, only the ones still hidden in the hand.</li><li><b>Secret four of a kind</b> (such as four aces) or <b>secret straight flush</b> (5 or more in a row of one suit): each loser pays the winner ${fmt(A.special)} for each group.</li><li><b>Pocket aces:</b> each loser pays ${fmt(A.ace)} for every ace in the winner’s hand. Four secret aces earn both bonuses.</li><li><b>Ace on your bahay:</b> an ace added (sapaw) to your meld on the table also pays you ${fmt(A.ace)} when you win, even if another player added it. Aces that were in the meld from the start don’t count.</li></ul>
   <h3>Hits pot</h3><ul><li>Every player puts ${fmt(S.rules.ante)} chips in the pot at the start of each round.</li><li>Win <b>2 rounds in a row</b> and that is <b>hits</b>: you take the whole pot, on top of the round’s winnings.</li><li>The <b>flame</b> marks the <b>hitter</b>: the player who won the last round and takes the pot with one more win.</li><li>If someone else wins, the flame moves to them and the pot keeps growing. After hits, the count and the pot start again from zero.</li></ul>
@@ -1765,7 +1769,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v2.4</span></label>
+  <label>Version <span class="mono">v2.5</span></label>
   <label class="solo">Shuffle seed <span class="mono">${S.seed}·r${S.round}</span></label>
   </div>
   <h3 class="solo">Self-test</h3><p class="solo">Plays computer-only matches and checks that every move was legal and no cards or chips went missing.</p>
