@@ -579,7 +579,7 @@ const TongitsRoom = (E => {
   const LOBBY_KEEP = 10 * 60e3; // before the match, a seat is kept this long (people leave the page to send the link)
   const ROOM_KEEP = 24 * 3600e3; // an abandoned room disappears after a day
   const BOT = 1000, DEAL = 2200, NEXT = 10e3; // NEXT: how long the results stay
-  const BORROW = 15e3;        // extra time on the results when someone has no coins left, to visit Bumbay
+  const BORROW = 15e3;        // extra time on the results when someone has no coins left, to visit Mang Jun
   const BOTS = ['Cardo', 'Tess', 'Lito'];
   const CODE = /^[A-HJ-NP-Z2-9]{5}$/; // no I, O, 0 or 1: they look alike
   const int = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : d);
@@ -771,8 +771,8 @@ const TongitsRoom = (E => {
       }
       if (news) this.sync(); else this.h.save(this.d);
     }
-    // Bumbay took his part of a win: tell that player
-    cuts(list) { for (const x of list) if (x.cut && this.d) { const i = this.d.seats.findIndex(s => s && s.kind === 'human' && s.pid === x.pid && !s.left); if (i >= 0) this.h.send(i, { t: 'bumbay', cut: x.cut, debt: x.debt }); } }
+    // Mang Jun took his part of a win: tell that player
+    cuts(list) { for (const x of list) if (x.cut && this.d) { const i = this.d.seats.findIndex(s => s && s.kind === 'human' && s.pid === x.pid && !s.left); if (i >= 0) this.h.send(i, { t: 'jun', cut: x.cut, debt: x.debt }); } }
     play(i, a) {
       const d = this.d, before = d.S.turn;
       E.apply(d.S, i, a);
@@ -893,8 +893,8 @@ async function sendPush(keys, sub, message) {
   } catch (e) { return 'no'; }
 }
 // The bank: everyone's coins, the daily gift and the leaderboard. One Durable Object with a small SQL database.
-// Phones can only ask for their wallet, the gift, the leaderboard, a loan from Bumbay and paying it back. Only rooms can pay.
-// Bumbay lends 5-6: 1,000 coins now, 1,200 back. The debt never grows, and 20% of every win goes to it.
+// Phones can only ask for their wallet, the gift, the leaderboard, a loan from Mang Jun and paying it back. Only rooms can pay.
+// Mang Jun lends 1,000 coins now for 1,200 back. The debt never grows, and 20% of every win goes to it.
 const BANK = { LOAN: 1000, BACK: 1200, LOANS: 5, CUT: 0.2, START: 1000, GIFT: 500, DAY: 864e5, TOP: 50 };
 const bankDay = now => Math.floor(now / BANK.DAY);            // a new gift every day at 00:00 UTC
 const bankWeek = now => Math.floor((bankDay(now) + 3) / 7);   // weeks start on Monday, 00:00 UTC
@@ -904,7 +904,7 @@ class TongitsBank {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', coins INTEGER NOT NULL, won INTEGER NOT NULL DEFAULT 0, week INTEGER NOT NULL DEFAULT 0, week_won INTEGER NOT NULL DEFAULT 0, rounds INTEGER NOT NULL DEFAULT 0, gift INTEGER NOT NULL DEFAULT 0, room TEXT NOT NULL DEFAULT '', seen INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS by_week ON players (week, week_won DESC); CREATE INDEX IF NOT EXISTS by_won ON players (won DESC);
       CREATE TABLE IF NOT EXISTS paid (tx TEXT PRIMARY KEY, at INTEGER NOT NULL);`);
-    // v2.3: added to the wallets that already exist. debt: what they owe Bumbay. good: paid everything back
+    // v2.3: added to the wallets that already exist. debt: what they owe Mang Jun. good: paid everything back
     const has = this.sql.exec('PRAGMA table_info(players)').toArray().map(c => c.name);
     for (const c of ['debt', 'good']) if (!has.includes(c)) this.sql.exec(`ALTER TABLE players ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`);
     // v2.4: public tables, friends and phones that want notifications
@@ -1007,7 +1007,7 @@ class TongitsBank {
         for (const a of played) for (const b of played) if (a !== b) this.sql.exec('INSERT INTO pals (a, b, ref, at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (a, b) DO UPDATE SET at = ?4', a, b, crypto.randomUUID(), now);
         for (const x of m.list) {
           if (!x.delta && !x.round) continue; // only asks what is in the wallet
-          const p = this.player(x.pid), cut = x.round && x.delta > 0 ? Math.min(p.debt, Math.ceil(x.delta * BANK.CUT)) : 0; // Bumbay's part of a win
+          const p = this.player(x.pid), cut = x.round && x.delta > 0 ? Math.min(p.debt, Math.ceil(x.delta * BANK.CUT)) : 0; // Mang Jun's part of a win
           this.sql.exec('UPDATE players SET coins = MAX(0, coins + ?1), won = won + ?1, week_won = CASE WHEN week = ?2 THEN week_won ELSE 0 END + ?1, week = ?2, rounds = rounds + ?3, seen = ?4 WHERE id = ?5', x.delta, w, x.round, now, x.pid);
           if (cut) { this.sql.exec('UPDATE players SET coins = coins - ?1, debt = debt - ?1, good = CASE WHEN debt = ?1 THEN 1 ELSE good END WHERE id = ?2', cut, x.pid); cuts[x.pid] = cut; }
         }
@@ -1110,7 +1110,7 @@ const worker = {
       if (what === 'look') { const c = String(b.code || ''); const r = TongitsRoom.CODE.test(c) ? await (await env.TABLES.get(env.TABLES.idFromName(c)).fetch('https://table/' + c)).json() : { room: false }; if (!r.room && TongitsRoom.CODE.test(c)) await askBank(env, { what: 'list', room: c, table: null }); return Response.json(r, { headers: cors }); }
       return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off }), { headers: cors });
     }
-    return new Response('The Tong-its server is running (v2.7).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('The Tong-its server is running (v2.8).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
 export { TongitsTable, TongitsBank };

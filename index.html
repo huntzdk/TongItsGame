@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tong-its</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?2.7" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?2.7">
+<link rel="icon" href="icon-192.png?2.8" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?2.8">
 <meta name="theme-color" media="(max-width:640px)" content="#04363f">
 <meta name="theme-color" content="#2a2466">
 <meta name="description" content="A three-player Tong-its card game against two computer opponents. Practice chips only.">
@@ -432,10 +432,10 @@ body{background:#043039;font-family:Nunito,system-ui,sans-serif}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0004;border-radius:12px;padding:4px;margin:12px 0}.seg button{min-height:42px;border:0;border-radius:9px;background:none;color:inherit;font-weight:800;opacity:.75}.seg button[aria-pressed=true]{background:#0f7f89;opacity:1}
 .board{list-style:none;margin:0;padding:0;display:grid;gap:5px;max-height:52vh;overflow:auto}.board li{display:flex;align-items:center;gap:12px;background:#0003;border-radius:12px;padding:9px 14px 9px 10px;font-weight:700}.board span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board .me{outline:2px solid #ffd23f;outline-offset:-2px}.rk{min-width:30px;height:30px;border-radius:99px;display:grid;place-items:center;background:#0004;font-size:14px}.r1{background:#ffd23f;color:#4a2600}.r2{background:#d5dde6;color:#23303c}.r3{background:#e09a5b;color:#3b1d05}.board .plus{color:#6ff09a}.board .minus{color:#ff9aa4}.small{font-size:14px;opacity:.8}
 .sheet .hn{color:#ffd23f;font-weight:700;margin:6px 0 0}
-/* Bumbay */
+/* Mang Jun */
 .bub{position:relative;margin:0!important;background:#fff;color:#17303a!important;border-radius:16px;padding:10px 14px;font:700 15px/1.3 Nunito,sans-serif;text-align:left}.bub b{color:#c21f2c}.bub::after{content:"";position:absolute;right:-9px;top:55%;border:6px solid transparent;border-left:10px solid #fff;border-right:0}
-.bum{display:flex;align-items:center;justify-content:flex-end;gap:12px;border:0;background:none;padding:0;margin-top:2px;cursor:pointer;color:inherit}.bum .bub{flex:0 1 auto}.br{width:158px;flex:none;height:auto}@media(max-height:700px){.br{width:112px}}
-@media(prefers-reduced-motion:no-preference){.bum .br{animation:brum 2.6s ease-in-out infinite}@keyframes brum{50%{transform:translateY(-3px) rotate(-.6deg)}}}
+.bum{position:relative;display:block;border:0;background:#c98b4e;padding:0;cursor:pointer;color:inherit;width:100%;border-radius:14px;overflow:hidden;box-shadow:0 2px 5px #0006}.store{display:block;width:100%;height:auto;aspect-ratio:393/160}
+.bum .bub{position:absolute;z-index:1;left:4%;width:55%;top:56%;transform:translateY(-50%);padding:7px 11px;font-size:15px;line-height:1.2;box-shadow:0 2px 8px #0006}@media(max-height:700px){.store{aspect-ratio:auto;height:122px}.bum .bub{top:80px}}
 .bhead{display:flex;align-items:center;gap:14px;margin:0 0 10px}.bhead .bb{width:96px;flex:none;order:2;margin-left:auto}.bhead .bub{flex:1;font-size:17px}
 .offer{display:flex;align-items:center;justify-content:center;gap:16px;background:#0004;border-radius:14px;padding:12px;margin:10px 0;text-align:center}.offer small{display:block;opacity:.8;font-size:14px}.offer b{font:800 26px/1.1 Nunito,sans-serif;color:#ffd23f}.offer>span{font-size:24px}
 .dots{display:flex;align-items:center;gap:7px;margin:10px 0;font-weight:700;font-size:14px}.dots i{width:16px;height:16px;border-radius:4px;border:2px solid #ffd23f}.dots i.on{background:#ffd23f}.dots span{margin-left:4px}.debt{color:#ff9aa4}
@@ -1712,7 +1712,7 @@ function showResult() {
     const why = parts.length ? `<div class="why">Pays ${parts.join(' + ')}</div>` : '';
     return `<div class="rp ${i === R.winner ? 'win' : ''}"><div class="av">${avatar(i)}</div><div>${hitter(i)}<b>${esc(P.name)}</b> · ${R.deadwood[i]} pts ${notes.filter(Boolean).length ? '<small>(' + notes.filter(Boolean).join(', ') + ')</small>' : ''}${why}<div class="cards">${R.hands[i].length ? handGroups(R.hands[i]) : '<small>No cards left</small>'}</div></div>${amt}</div>`;
   }).join('');
-  openDlg(`${net.on ? countBar() : ''}<h2 id="dlgTitle">${esc(title)}</h2>${isBroke() ? '<p class="brk">You have no coins left for the next round.</p><div class="row wide"><button class="btn gold" data-do="bumbay">Utang kay Bumbay</button></div>' : ''}<p>${R.winner === ME ? 'Nice round!' : 'Better luck next round.'} Next dealer: ${esc(w.name)}.</p>${R.hit ? `<p class="hits">Hits! ${esc(w.name)} won 2 in a row: +${R.hit.toLocaleString()} from the pot</p>` : `<p>Hits pot: <b>${S.pot.toLocaleString()}</b>. ${w.name === 'You' ? 'Win the next round to take it.' : esc(w.name) + ' takes it by winning the next round.'}</p>`}${bonusHTML(R)}<div class="res">${rows}</div>
+  openDlg(`${net.on ? countBar() : ''}<h2 id="dlgTitle">${esc(title)}</h2>${isBroke() ? '<p class="brk">You have no coins left for the next round.</p><div class="row wide"><button class="btn gold" data-do="jun">Utang kay Mang Jun</button></div>' : ''}<p>${R.winner === ME ? 'Nice round!' : 'Better luck next round.'} Next dealer: ${esc(w.name)}.</p>${R.hit ? `<p class="hits">Hits! ${esc(w.name)} won 2 in a row: +${R.hit.toLocaleString()} from the pot</p>` : `<p>Hits pot: <b>${S.pot.toLocaleString()}</b>. ${w.name === 'You' ? 'Win the next round to take it.' : esc(w.name) + ' takes it by winning the next round.'}</p>`}${bonusHTML(R)}<div class="res">${rows}</div>
     <div class="row"><button class="btn alt" data-do="close">View table</button><button class="btn gold" data-do="next" ${net.on && net.room.ready.includes(0) ? 'disabled' : ''}>${net.on ? `${net.room.ready.includes(0) ? 'Starting' : 'Ready'} · <span data-count>${secs()}</span>` : 'Next round'}</button></div>`, 'result');
 }
 
@@ -1776,7 +1776,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   <label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v2.7</span></label>
+  <label>Version <span class="mono">v2.8</span></label>
   </div>
   <div class="row"><button class="btn alt solo pc" data-do="reset">New match (reset chips)</button><button class="btn" data-do="close">Done</button></div>`, 'settings');
   $('sLevel').value = settings.level; $('sSpeed').value = String(settings.speed); $('sSound').value = !settings.sound ? '0' : settings.soft ? 'soft' : '1';
@@ -1888,7 +1888,7 @@ $('sheet').addEventListener('click', e => {
   if (k === 'home') { solo = { S, order, secrets }; showHome(); }
   if (k === 'leave') askLeave();
   if (k === 'reallyleave') { closeDlg(); netLeave(); }
-  if (k === 'bumbay') showBumbay(S.rules.ante);
+  if (k === 'jun') showJun(S.rules.ante);
   coinDo(k, d.dataset.n);
 });
 $('dlg').addEventListener('click', e => { if (e.target.id === 'dlg' && dlgKind !== 'fight') { closeDlg(); if (S && S.phase === 'over') showReplayBar(); } });
@@ -1983,12 +1983,12 @@ function drawBoard() {
   const L = board[boardTab] || [], me = board.me && board.me[boardTab], n = w => utang ? fmt(w) : `${w > 0 ? '+' : w < 0 ? '−' : ''}${fmt(Math.abs(w))}`;
   const row = (x, rank) => `<li class="${x.me ? 'me' : ''}"><b class="rk r${rank}">${rank}</b><span>${esc(x.name)}${x.me ? ' (you)' : ''}${x.good ? ' <small class="good">Good payer</small>' : ''}</span><b class="${x.won < 0 || utang ? 'minus' : 'plus'}">${n(x.won)}</b></li>`;
   openDlg(`<h2 id="dlgTitle">Leaderboard</h2><div class="seg three" role="group" aria-label="Period">${[['week', 'This week'], ['all', 'All time'], ['utang', 'Utang']].map(([k, t]) => `<button data-do="tab-${k}" aria-pressed="${boardTab === k}">${t}</button>`).join('')}</div>
-    ${L.length ? `<ol class="board">${L.map((x, i) => row(x, i && L[i - 1].won === x.won ? L.findIndex(y => y.won === x.won) + 1 : i + 1)).join('')}${me && !L.some(x => x.me) ? row({ name: settings.name || 'Player', won: me.won, me: true, good: purse.good && !utang }, me.rank) : ''}</ol>` : utang ? '<p>Nobody owes Bumbay anything. Good payers!</p>' : `<p>Nobody yet${boardTab === 'week' ? ' this week' : ''}. Play a round with a friend and you’re first!</p>`}
-    <p class="small">${utang ? 'Who owes Bumbay the most. 😄' : 'Coins won in rounds with at least two real people.'}${boardTab === 'week' ? ` A new week starts in ${board.endsIn > 864e5 ? Math.ceil(board.endsIn / 864e5) + ' days' : inTime(board.endsIn)}.` : ''}</p>
+    ${L.length ? `<ol class="board">${L.map((x, i) => row(x, i && L[i - 1].won === x.won ? L.findIndex(y => y.won === x.won) + 1 : i + 1)).join('')}${me && !L.some(x => x.me) ? row({ name: settings.name || 'Player', won: me.won, me: true, good: purse.good && !utang }, me.rank) : ''}</ol>` : utang ? '<p>Nobody owes Mang Jun anything. Good payers!</p>' : `<p>Nobody yet${boardTab === 'week' ? ' this week' : ''}. Play a round with a friend and you’re first!</p>`}
+    <p class="small">${utang ? 'Who owes Mang Jun the most. 😄' : 'Coins won in rounds with at least two real people.'}${boardTab === 'week' ? ` A new week starts in ${board.endsIn > 864e5 ? Math.ceil(board.endsIn / 864e5) + ' days' : inTime(board.endsIn)}.` : ''}</p>
     <div class="row"><button class="btn" data-do="close">Done</button></div>`, 'top');
 }
 function coinDo(k, n) {
-  if (k === 'loan' || k === 'repay') bumbayDo(k, n);
+  if (k === 'loan' || k === 'repay') junDo(k, n);
   friendsDo(k, n);
   if (k === 'gift') takeGift(); if (k === 'top') showBoard(); if (k === 'purse') showMyCoins(); if (k === 'usecode') showUseCode(); if (k === 'setcode') useCode();
   if (k === 'copycode') navigator.clipboard.writeText(myKey().match(/.{4}/g).join('-')).then(() => toast('Code copied'), () => toast('Couldn’t copy. Write it down instead.'));
@@ -2009,8 +2009,8 @@ function showHome(note) {
     <div class="hor">Play with friends</div>
     <div class="h2"><button class="act hviolet" data-h="create">Create room</button><button class="act hgold" data-h="join">Join room</button></div>
     <div class="h2"><button class="act hteal" data-h="top">Leaderboard</button><button class="act hteal" data-h="pals">Friends</button></div></div>
-    <button class="bum" data-h="bumbay" aria-label="Visit Bumbay"><span class="bub">${bumbayLine()}</span>${bumbayRide()}</button>`);
-  showPurse(); loadPurse().then(refreshBumbay);
+    <button class="bum" data-h="jun" aria-label="Visit Mang Jun"><span class="bub">${junLine()}</span>${junStore()}</button>`);
+  showPurse(); loadPurse().then(refreshJun);
 }
 function showLobby() {
   const R = net.room, full = R.seats.every(s => s.kind), key = JSON.stringify(R), people = R.seats.filter(s => s.kind === 'human').length;
@@ -2035,7 +2035,7 @@ $('home').addEventListener('click', e => {
   if (k === 'solo') { $('home').hidden = true; solo = null; start({}); }
   if (k === 'create') showCreate();
   if (k === 'join') showJoin();
-  if (k === 'bumbay') showBumbay();
+  if (k === 'jun') showJun();
   if (k === 'kind') { roomKind = b.dataset.k; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
   if (k === 'refresh') loadTables();
   if (k === 'open' && readName()) lookAt(b.dataset.code);
@@ -2044,9 +2044,9 @@ $('home').addEventListener('click', e => {
   if (k === 'install') openInstall();
   if (k === 'table') { tableKind = b.dataset.k; if (TABLES[tableKind]) pays = asPays(TABLES[tableKind]); const n = $('hName').value; showCreate(); $('hName').value = n; $('home').querySelector(`[data-k="${b.dataset.k}"]`).focus({ preventScroll: true }); }
   if (k === 'less' || k === 'more') { const [, , , , , step] = PAYS.find(p => p[0] === b.dataset.k); setPay(b.dataset.k, pays[b.dataset.k] + (k === 'more' ? step : -step)); }
-  if (k === 'docreate' && readName()) { settings.pays = { ...pays }; saveLocal(); const m = minOf(pays); if (purse.coins !== null && purse.coins < m) return showBumbay(m); invited.clear(); netStart(randomText(5, ABC), { ...rulesOf(pays), open: roomKind === 'public' }); }
+  if (k === 'docreate' && readName()) { settings.pays = { ...pays }; saveLocal(); const m = minOf(pays); if (purse.coins !== null && purse.coins < m) return showJun(m); invited.clear(); netStart(randomText(5, ABC), { ...rulesOf(pays), open: roomKind === 'public' }); }
   if (k === 'dojoin' && readName()) { const c = $('hCode').value.trim().toUpperCase(); if (!/^[A-HJ-NP-Z2-9]{5}$/.test(c)) { $('hErr').textContent = 'The code has 5 letters or numbers, for example K7MPQ.'; $('hCode').focus(); return; } lookAt(c); }
-  if (k === 'sit') { if (purse.coins !== null && purse.coins < looked.min) return showBumbay(looked.min); netStart(looked.code); }
+  if (k === 'sit') { if (purse.coins !== null && purse.coins < looked.min) return showJun(looked.min); netStart(looked.code); }
   if (k === 'back') { const r = lastRoom(); r ? netStart(r.code, null, r.token) : showHome(); }
   if (k === 'share') shareRoom();
   if (k === 'bot' || k === 'nobot') netSend({ t: k, seat: +b.dataset.seat });
@@ -2082,7 +2082,7 @@ function netConnect() {
     if (e.data === 'pong') return;
     const m = JSON.parse(e.data);
     if (m.t === 'err') { net.wait = 0; toast(m.m); SFX.bad(); }
-    if (m.t === 'bumbay') setTimeout(() => bumbayCut(m), 1600);
+    if (m.t === 'jun') setTimeout(() => junCut(m), 1600);
     if (m.t === 'sync') { net.tries = 0; net.create = null; $('netbar').hidden = true; keepRoom({ code: net.code, token: net.token, at: Date.now() }); netSync(m); }
   };
   ws.onclose = e => { if (ws === net.ws) netLost(e); };
@@ -2177,56 +2177,59 @@ function boot(data) {
   solo = data && data.S && data.S.players ? data : null; document.body.classList.add('coins');
   if (!openLink()) showHome();
 }
-// ---------- Bumbay: lends coins 5-6 to players who ran out ----------
+// ---------- Mang Jun: of the sari-sari store: lets players who ran out of coins buy on credit (utang) ----------
 // The server decides about every loan and payment (server/bank.js). These numbers are only for the texts.
 const LOAN = { get: 1000, back: 1200, max: 5, cut: 0.2 };
-const bumbayFace = (mood = 'smile') => `<g><path d="M52 118c4-24 24-32 48-32s44 8 48 32v12H52z" fill="#e8942a"/><path d="M84 84h32v14c-6 9-26 9-32 0z" fill="#b9774a"/><path d="M80 90l20 20 20-20 8 6-20 26h-16L72 96z" fill="#f7b457"/>
-  <ellipse cx="68" cy="58" rx="6" ry="8" fill="#b9774a"/><ellipse cx="132" cy="58" rx="6" ry="8" fill="#b9774a"/><path d="M68 44h64v20c0 20-14 32-32 32S68 84 68 64z" fill="#c98556"/>
-  <path d="M69 64c1 22 14 33 31 33s30-11 31-33c-5 10-10 12-16 12-5-4-25-4-30 0-6 0-11-2-16-12z" fill="#2b2224"/><path d="M84 74c5-5 12-4 16-1 4-3 11-4 16 1-5 4-11 4-16 2-5 2-11 2-16-2z" fill="#2b2224"/>
-  ${mood === 'laugh' ? '<path d="M88 79c4 11 20 11 24 0z" fill="#fff"/><path d="M80 58q5-6 10 0M110 58q5-6 10 0" stroke="#2b2224" stroke-width="3" fill="none" stroke-linecap="round"/>' : '<path d="M91 80c4 5 14 5 18 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="85" cy="57" r="3.600" fill="#2b2224"/><circle cx="115" cy="57" r="3.600" fill="#2b2224"/><circle cx="86.300" cy="55.700" r="1.200" fill="#fff"/><circle cx="116.300" cy="55.700" r="1.200" fill="#fff"/>'}
-  <path d="M77 48q8-5 15-1M108 47q8-4 15 1" stroke="#2b2224" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M100 58c-2 5-5 9-1 10h3" stroke="#a8693f" stroke-width="2.500" fill="none" stroke-linecap="round"/>
-  <path d="M62 48C60 18 78 6 100 6s40 12 38 42c-10-6-24-8-38-8s-28 2-38 8z" fill="#e23b3b"/><path d="M94 6.500h12V40.200a200 200 0 0 0-12 0z" fill="#fff"/><path d="M60 47c12-8 26-10 40-10s28 2 40 10c1 4-1 6-4 5-11-5-23-7-36-7s-25 2-36 7c-3 1-5-1-4-5z" fill="#b32626"/></g>`;
-const bumbayBust = mood => `<svg class="bb" viewBox="40 0 120 130" role="img" aria-label="Bumbay">${bumbayFace(mood)}</svg>`;
-// on his scooter, with the umbrella and the notebook
-const bumbayRide = () => `<svg class="br" viewBox="0 0 220 200" role="img" aria-label="Bumbay on his scooter">
-  <ellipse cx="112" cy="190" rx="98" ry="7" fill="#0003"/>
-  <path d="M196 20 178 128" stroke="#7a4b2a" stroke-width="4" stroke-linecap="round"/><path d="M197 18c8 22 2 62-12 92-8-26-8-66 12-92z" fill="#8a4fd8"/><path d="M197 18c1 24-3 62-12 92-3-26 0-66 12-92z" fill="#a875ee"/>
-  <circle cx="48" cy="166" r="23" fill="#23272f"/><circle cx="48" cy="166" r="11" fill="#cfd6de"/><circle cx="172" cy="166" r="23" fill="#23272f"/><circle cx="172" cy="166" r="11" fill="#cfd6de"/>
-  <path d="M44 166 66 92" stroke="#cfd6de" stroke-width="7" stroke-linecap="round"/><path d="M56 92h26" stroke="#23272f" stroke-width="7" stroke-linecap="round"/>
-  <path d="M70 100c-10 24-8 44 6 54h52c4-18 16-26 40-26h26c4 14-2 26-14 28-14-10-32-4-36 12H66c-14-14-16-46-6-68z" fill="#17a2a8"/><path d="M60 100c4-4 12-4 14 0-8 22-8 40 2 54H66c-12-14-14-36-6-54z" fill="#5fd3d6"/><circle cx="57" cy="106" r="8" fill="#ffe27a"/>
-  <path d="M120 122h70c6 0 8 8 2 10h-70c-6 0-8-10-2-10z" fill="#23272f"/>
-  <path d="M116 126c-14 2-24 8-24 22l2 8h20l2-10 26-6c12-4 12-18 0-20z" fill="#3b4a6b"/><path d="M90 154h26v8H86c-2-4 0-8 4-8z" fill="#5a3520"/>
-  <g transform="translate(38 -6) scale(.96)">${bumbayFace()}</g>
-  <path d="M96 96c-10 2-18 2-24-4" stroke="#e8942a" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="71" cy="92" r="7" fill="#c98556"/>
-  <path d="M166 96c8 8 6 18-4 22" stroke="#e8942a" stroke-width="13" fill="none" stroke-linecap="round"/><g transform="rotate(-10 146 116)"><rect x="128" y="103" width="30" height="24" rx="3" fill="#fff6dd" stroke="#b32626" stroke-width="3"/><path d="M134 111h18M134 117h18M134 122h11" stroke="#8b93a3" stroke-width="2"/></g><circle cx="158" cy="118" r="7" fill="#c98556"/></svg>`;
+const junFace = (mood = 'smile') => `<g><path d="M50 130c0-26 16-38 34-41h32c18 3 34 15 34 41z" fill="#b97a4c"/><path d="M84 82h32v16c-6 9-26 9-32 0z" fill="#a86c40"/>
+  <path d="M68 130V92l11-3c2 14 10 22 21 22s19-8 21-22l11 3v38z" fill="#fff"/><path d="M68 92c1 14-2 26-7 38h7zM132 92c-1 14 2 26 7 38h-7z" fill="#dfe6ec"/><path d="M79 89c2 14 10 22 21 22s19-8 21-22" stroke="#d3dbe2" stroke-width="2.500" fill="none"/>
+  <path d="M122 88l15 4c5 12 6 26 5 38h-15c1-14 0-28-5-42z" fill="#8fd0f0"/><path d="M125 102l16 2M127 114l16 1" stroke="#fff" stroke-width="3"/>
+  <ellipse cx="66" cy="56" rx="6.500" ry="9" fill="#b97a4c"/><ellipse cx="134" cy="56" rx="6.500" ry="9" fill="#b97a4c"/><path d="M67 42C67 18 80 7 100 7s33 11 33 35v18c0 22-14 34-33 34S67 82 67 60z" fill="#cf9162"/>
+  <path d="M67 58c-4-8-5-20-1-29 1 6 5 10 5 17zM133 58c4-8 5-20 1-29-1 6-5 10-5 17z" fill="#33292b"/><path d="M71 24c10-13 40-16 56-3M73 30c12-11 36-13 51-4" stroke="#33292b" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M84 15c5-3 11-4 16-4" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+  <path d="M77 46q8-5 15-1M108 45q8-4 15 1" stroke="#33292b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  ${mood === 'laugh' ? '<path d="M80 57q5-6 10 0M110 57q5-6 10 0" stroke="#33292b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M85 76c4 13 26 13 30 0z" fill="#7a2a2a"/><path d="M87 76h26l-2 4H89z" fill="#fff"/>' : '<circle cx="85" cy="56" r="3.600" fill="#33292b"/><circle cx="115" cy="56" r="3.600" fill="#33292b"/><circle cx="86.300" cy="54.700" r="1.200" fill="#fff"/><circle cx="116.300" cy="54.700" r="1.200" fill="#fff"/><path d="M88 78c6 6 18 6 24 0" stroke="#7a3f2a" stroke-width="3" fill="none" stroke-linecap="round"/>'}
+  <path d="M94 66c0 5 12 5 12 0" stroke="#a5683d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M84 74c5-5 12-5 16-2 4-3 11-3 16 2-5 2-11 2-16 0-5 2-11 2-16 0z" fill="#4a3c3e"/><path d="M75 68q3 3 6 2M119 70q3 1 6-2" stroke="#b5764a" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+const junBust = mood => `<svg class="bb" viewBox="40 0 120 130" role="img" aria-label="Mang Jun">${junFace(mood)}</svg>`;
+// his sari-sari store across the whole width of the splash page. He stands on the right, his words hang in the window
+const sachets = (x, c1, c2, n = 3) => `<path d="M${x + 6} 40v${n * 14}" stroke="#d9c9a8" stroke-width="1.500"/>` + Array.from({ length: n }, (_, k) => `<rect x="${x}" y="${44 + k * 14}" width="12" height="12" rx="1.500" fill="${k % 2 ? c2 : c1}"/><path d="M${x + 3} ${50 + k * 14}h6" stroke="#fff" stroke-width="2"/>`).join('');
+const junStore = () => `<svg class="store" viewBox="0 0 393 160" preserveAspectRatio="xMidYMin slice" role="img" aria-label="Mang Jun in his sari-sari store">
+  <rect y="26" width="393" height="100" fill="#3b2a22"/><path d="M0 76h393M0 106h393" stroke="#7a5638" stroke-width="4"/>
+  
+  <rect width="9" y="26" height="100" fill="#a86f38"/><rect x="384" width="9" y="26" height="100" fill="#a86f38"/>
+  <svg x="262" y="36" width="104" height="94" viewBox="40 2 120 108.500">${junFace()}</svg>
+  ${sachets(246, '#38a9f0', '#e5484d')}${sachets(366, '#ffd23f', '#35b45c')}${[[16, '#35b45c'], [32, '#c56cf0'], [48, '#ffd23f'], [64, '#38a9f0'], [80, '#e5484d'], [96, '#ff8a3c'], [112, '#35b45c'], [128, '#ffd23f'], [144, '#c56cf0'], [160, '#38a9f0'], [176, '#ff8a3c'], [192, '#e5484d'], [208, '#35b45c'], [224, '#ffd23f']].map(a => sachets(a[0], a[1], a[1], 1)).join('')}
+  <rect y="122" width="393" height="38" fill="#c98b4e"/><path d="M0 142h393M0 153h393" stroke="#a86f38" stroke-width="2"/>${[26, 74, 122, 170, 218, 266, 314, 362].map(x => `<path d="M${x} 133v27" stroke="#b57c42" stroke-width="2"/>`).join('')}<rect y="122" width="393" height="10" fill="#e0a866"/><rect y="131" width="393" height="3" fill="#a86f38"/>
+  <g transform="translate(352 101)"><rect width="22" height="23" rx="4" fill="#dff3fa" opacity=".94"/><rect x="-1" y="-5" width="24" height="7" rx="2.500" fill="#e5484d"/><circle cx="6" cy="17" r="4" fill="#ff8a3c"/><circle cx="15" cy="18" r="4" fill="#ffd23f"/><circle cx="10" cy="10" r="4" fill="#c56cf0"/></g>
+  <g transform="rotate(-6 252 114)"><rect x="234" y="101" width="36" height="25" rx="2.500" fill="#fff6dd" stroke="#e23b3b" stroke-width="2.500"/><path d="M240 108h24M240 113h24M240 118h15" stroke="#7d8696" stroke-width="2"/></g>
+  <path d="M0 24h393v6H0z" fill="#0003"/>${Array.from({ length: 14 }, (_, k) => `<path d="M${k * 28.1} 24h28.100v9a14 8 0 0 1-28.100 0z" fill="${k % 2 ? '#fff' : '#e23b3b'}"/>`).join('')}
+  <rect width="393" height="25" fill="#17803d"/><path d="M0 1.500h393M0 23.500h393" stroke="#ffffff77"/><g font-family="Nunito,sans-serif" text-anchor="middle"><text x="196" y="18.500" font-weight="900" font-size="16" letter-spacing=".5" fill="#fff">MANG JUN STORE</text><text x="58" y="17" font-weight="800" font-size="11" fill="#ffe27a">LOAD NA DITO</text><text x="340" y="17" font-weight="800" font-size="11" fill="#ffe27a">MAY YELO</text></g></svg>`;
 const pickLine = a => a[Math.floor(Math.random() * a.length)];
 const owe = () => purse.debt || 0;
 const myChips = () => (net.on && S && net.room && net.room.counts ? S.players[ME].chips : purse.coins || 0);
 const POOR = 400; // without a table: he lends below this many coins
-function bumbayLine() {
+function junLine() {
   const d = owe(), n = purse.loans || 0;
-  if (!d) return 'Wala pera? Wala problema!';
+  if (!d) return 'Walang pera? Walang problema, suki!';
   if (n >= LOAN.max) return `Suki, puno na ang listahan! Utang mo: <b>${fmt(d)}</b>`;
-  return pickLine([`Utang mo: <b>${fmt(d)}</b>. Kailan ang bayad?`, `Hindi ko nakakalimutan: <b>${fmt(d)}</b>!`, `Panalo ka na ba? Utang mo: <b>${fmt(d)}</b>`]);
+  return pickLine([`Utang mo: <b>${fmt(d)}</b>. Kailan ang bayad?`, `Nasa listahan ka pa, suki: <b>${fmt(d)}</b>!`, `Panalo ka na ba? Utang mo: <b>${fmt(d)}</b>`]);
 }
 const loanDots = () => `<div class="dots" aria-label="${purse.loans || 0} of ${LOAN.max} loans">${Array.from({ length: LOAN.max }, (_, i) => `<i class="${i < (purse.loans || 0) ? 'on' : ''}"></i>`).join('')}<span>${purse.loans || 0} of ${LOAN.max} loans</span></div>`;
 let loanNeed = 0, loanTx = '', lending = false;
 // need: what the table asks for. Without it, the player just visits him
-function showBumbay(need = 0) {
+function showJun(need = 0) {
   if (purse.coins === null) { toast('No connection. Try again later.'); loadPurse(); return; }
   loanNeed = need || POOR; loanTx = ''; const have = myChips(), short = need - have, d = owe();
   const loans = short > 0 ? Math.ceil(short / LOAN.get) : 1, can = (purse.loans || 0) + loans <= LOAN.max && (short > 0 || !need && have < POOR);
-  const says = !can && short > 0 ? 'Mahal dito, suki. Sa ibang table muna!' : short > 0 ? 'Wala pera? Wala problema!' : d ? 'Magbabayad ka na? Salamat, suki!' : can ? 'Wala pera? Wala problema!' : 'Marami ka pang pera! Balik ka na lang.';
-  openDlg(`<div class="bhead">${bumbayBust(d && short <= 0 ? 'laugh' : 'smile')}<p class="bub">${says}</p></div>
-    <h2 id="dlgTitle">${short > 0 ? 'Not enough coins' : 'Bumbay 5-6'}</h2>
+  const says = !can && short > 0 ? 'Mahal dito, suki. Sa ibang table muna!' : short > 0 ? 'Walang pera? Walang problema, suki!' : d ? 'Magbabayad ka na? Salamat, suki!' : can ? 'Walang pera? Walang problema, suki!' : 'Marami ka pang pera! Balik ka na lang.';
+  openDlg(`<div class="bhead">${junBust(d && short <= 0 ? 'laugh' : 'smile')}<p class="bub">${says}</p></div>
+    <h2 id="dlgTitle">${short > 0 ? 'Not enough coins' : 'Mang Jun’s store'}</h2>
     ${short > 0 ? `<p>This table needs <b>${fmt(need)}</b> coins. You have <b>${fmt(have)}</b>, so you’re short by <b>${fmt(short)}</b>.</p>` : ''}
-    ${can ? `<div class="offer"><div><small>You get now</small><b>${fmt(LOAN.get * loans)}</b></div><span aria-hidden="true">→</span><div><small>You pay back</small><b>${fmt(LOAN.back * loans)}</b></div></div><p class="small">20% of every win goes to Bumbay until it’s paid. It never grows.</p>` : ''}
+    ${can ? `<div class="offer"><div><small>You get now</small><b>${fmt(LOAN.get * loans)}</b></div><span aria-hidden="true">→</span><div><small>You pay back</small><b>${fmt(LOAN.back * loans)}</b></div></div><p class="small">20% of every win goes to Mang Jun until it’s paid. It never grows.</p>` : ''}
     ${d ? `<p>Your utang: <b class="debt">${fmt(d)}</b></p>` : ''}${d || can ? loanDots() : ''}
     ${can ? `<div class="row wide"><button class="btn alt" data-do="close">No thanks</button><button class="btn gold" data-do="loan" data-n="${loans}">Utang ${fmt(LOAN.get * loans)}</button></div>` : ''}
     ${d && short <= 0 ? `<h3>Pay now</h3><div class="row three">${[...new Set([100, 500, d])].filter(x => x <= d).map(x => `<button class="btn ${x === d ? 'gold' : ''}" data-do="repay" data-n="${x}" ${x > have ? 'disabled' : ''}>${x === d ? 'All' : fmt(x)}</button>`).join('')}</div>` : ''}
-    ${can ? '' : '<div class="row"><button class="btn alt" data-do="close">Close</button></div>'}`, 'bumbay');
+    ${can ? '' : '<div class="row"><button class="btn alt" data-do="close">Close</button></div>'}`, 'jun');
 }
-async function bumbayDo(k, n) {
+async function junDo(k, n) {
   n = +n;
   if (lending) return; lending = true; loanTx = loanTx || randomText(16, ABC); // the same request twice counts once
   try {
@@ -2234,23 +2237,23 @@ async function bumbayDo(k, n) {
     if (!w.done) toast('That didn’t work. Look at your coins and try again.');
     else {
       SFX.win(); netSend({ t: 'coins' }, true);
-      bumbayPop(k === 'loan' ? `O, ayan! <b>+${fmt(LOAN.get * n)}</b> coins. Ingat, suki!` : w.debt ? `Salamat! <b>${fmt(w.debt)}</b> na lang.` : PAID, 'laugh');
+      junPop(k === 'loan' ? `O, ayan! <b>+${fmt(LOAN.get * n)}</b> coins. Nakalista na, suki!` : w.debt ? `Salamat! <b>${fmt(w.debt)}</b> na lang.` : PAID, 'laugh');
     }
-    refreshBumbay(); if (net.on && S && S.phase === 'over') showReplayBar();
+    refreshJun(); if (net.on && S && S.phase === 'over') showReplayBar();
   } catch (e) { toast('No connection. Try again.'); }
   lending = false;
 }
-const PAID = 'Bayad na! Salamat, suki! Good payer ka! 🎉';
+const PAID = 'Bayad na! Burado ka na sa listahan, suki! 🎉';
 // after a win at the table: he takes his 20%
-function bumbayCut(m) { purse.debt = m.debt; purse.loans = Math.ceil(m.debt / LOAN.back); bumbayPop(m.debt ? `Uy, panalo! Akin na ang 20%: <b>${fmt(m.cut)}</b> coins. <b>${fmt(m.debt)}</b> na lang!` : `Uy, panalo! <b>${fmt(m.cut)}</b> coins. ${PAID}`); }
+function junCut(m) { purse.debt = m.debt; purse.loans = Math.ceil(m.debt / LOAN.back); junPop(m.debt ? `Uy, panalo! Akin na ang 20%: <b>${fmt(m.cut)}</b> coins. <b>${fmt(m.debt)}</b> na lang!` : `Uy, panalo! <b>${fmt(m.cut)}</b> coins. ${PAID}`); }
 // no coins left for the next round
 const isBroke = () => !!(net.on && net.room && net.room.counts && S && S.phase === 'over' && S.players[ME].chips < S.rules.ante);
-function refreshBumbay() { const e = $('home').querySelector('.bum .bub'); if (e) e.innerHTML = bumbayLine(); if ($('hMin')) drawMin(); if ($('tCoins')) $('tCoins').innerHTML = haveLine(); }
+function refreshJun() { const e = $('home').querySelector('.bum .bub'); if (e) e.innerHTML = junLine(); if ($('hMin')) drawMin(); if ($('tCoins')) $('tCoins').innerHTML = haveLine(); }
 // he slides in for a moment
 let popTimer = 0;
-function bumbayPop(html, mood = 'laugh') {
+function junPop(html, mood = 'laugh') {
   let e = $('bpop'); if (!e) { e = document.createElement('div'); e.id = 'bpop'; e.setAttribute('role', 'status'); document.body.append(e); }
-  e.innerHTML = `<p class="bub">${html}</p>${bumbayBust(mood)}`; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); clearTimeout(popTimer); popTimer = setTimeout(() => e.classList.remove('in'), 3600);
+  e.innerHTML = `<p class="bub">${html}</p>${junBust(mood)}`; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); clearTimeout(popTimer); popTimer = setTimeout(() => e.classList.remove('in'), 3600);
 }
 
 // ---------- create a room: every payment, and what you need to sit down ----------
@@ -2268,7 +2271,7 @@ function showCreate() {
 }
 function drawMin() {
   const m = minOf(pays), have = purse.coins;
-  $('hMin').innerHTML = `<b>${fmt(m)} coins to sit down</b><small>Enough for two unlucky rounds.${have === null ? '' : have < m ? ` You have ${fmt(have)}: Bumbay can help.` : ` You have ${fmt(have)}.`}</small>`;
+  $('hMin').innerHTML = `<b>${fmt(m)} coins to sit down</b><small>Enough for two unlucky rounds.${have === null ? '' : have < m ? ` You have ${fmt(have)}: Mang Jun can help.` : ` You have ${fmt(have)}.`}</small>`;
 }
 const kindOf = p => Object.keys(TABLES).find(t => PAYS.every(([k], i) => p[k] === TABLES[t][i])) || 'Custom';
 function setPay(k, v, typing) {
@@ -2283,7 +2286,7 @@ $('home').addEventListener('change', e => { if (e.target.id.startsWith('p-')) se
 const noteTag = '<span class="ntag" role="img" aria-label="Has utang" title="Has utang"><svg viewBox="0 0 20 20"><rect x="3" y="2" width="14" height="16" rx="2.500" fill="#fff6dd" stroke="#e23b3b" stroke-width="2"/><path d="M7 7h7M7 10h7M7 13h4" stroke="#6b7280" stroke-width="1.600" stroke-linecap="round"/></svg></span>';
 const payTable = r => { const A = E.amounts(r); return `<div class="ptab"><dl>${PAYS.map(([k, t]) => `<div><dt>${t}</dt><dd>${fmt(A[k])}</dd></div>`).join('')}</dl><p><b>${fmt(E.minCoins(r))} coins</b> to sit down</p></div>`; };
 let looked = null; // the table I am looking at
-const haveLine = () => { const m = looked.min, h = purse.coins; return h === null ? '' : h < m ? `You have <b>${fmt(h)}</b>, short by <b>${fmt(m - h)}</b>. Bumbay can help.` : `You have <b>${fmt(h)}</b> coins.`; };
+const haveLine = () => { const m = looked.min, h = purse.coins; return h === null ? '' : h < m ? `You have <b>${fmt(h)}</b>, short by <b>${fmt(m - h)}</b>. Mang Jun can help.` : `You have <b>${fmt(h)}</b> coins.`; };
 async function lookAt(code) { // first the table's amounts, then sit down
   const r = lastRoom(); if (r && r.code === code) return netStart(code, null, r.token);
   const err = t => { const e = $('hErr'); e ? e.textContent = t : toast(t); }, page = $('home').firstElementChild; if ($('hErr')) err('Looking for the room…');
