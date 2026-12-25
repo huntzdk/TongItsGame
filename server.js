@@ -1110,7 +1110,7 @@ const worker = {
       if (what === 'look') { const c = String(b.code || ''); const r = TongitsRoom.CODE.test(c) ? await (await env.TABLES.get(env.TABLES.idFromName(c)).fetch('https://table/' + c)).json() : { room: false }; if (!r.room && TongitsRoom.CODE.test(c)) await askBank(env, { what: 'list', room: c, table: null }); return Response.json(r, { headers: cors }); }
       return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off }), { headers: cors });
     }
-    return new Response('The Tong-its server is running (v2.6).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('The Tong-its server is running (v2.7).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
 export { TongitsTable, TongitsBank };
