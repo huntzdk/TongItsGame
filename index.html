@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tong-its</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?3.2" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?3.2">
+<link rel="icon" href="icon-192.png?3.3" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?3.3">
 <meta name="theme-color" media="(max-width:640px)" content="#04363f">
 <meta name="theme-color" content="#2a2466">
 <meta name="description" content="A three-player Tong-its card game against two computer opponents. Practice chips only.">
@@ -544,7 +544,7 @@ body.online .solo{display:none!important}body:not(.online) .onl{display:none!imp
 /* Ayuda ni Cong */
 .ht .gift.cong{width:92px;height:92px;border-radius:0;background:none;box-shadow:none;border:0;margin:-6px -2px 0 0;align-self:start;display:block;color:#fff}.ht .gift.cong::after{display:none}.ht .gift.cong .cpic svg{width:auto;height:84px;display:block;margin:0 auto;filter:drop-shadow(0 3px 4px #0007)}
 .ht:has(.cong){align-items:flex-start}.ht:has(.cong) .getapp,.ht:has(.cong) .wal{margin-top:0}.clab{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%) rotate(-3deg);white-space:nowrap;background:#ffd23f;color:#3b2200;border-radius:7px;padding:3px 8px;font:800 13px/1.15 Nunito,sans-serif;box-shadow:0 2px 0 #b97a10,0 4px 8px #0006}
-.cong.new .clab::after{content:"";position:absolute;right:-5px;top:-6px;width:12px;height:12px;border-radius:50%;background:#ff3b47;border:2px solid #fff}.cong:not(.new) .cpic{opacity:.6}.cong:not(.new) .clab{background:#27475a;color:#fff;box-shadow:none}.hp:has(.cong) .hl0.hl2{padding-top:92px!important}
+.cong.new .clab::after{content:"";position:absolute;right:-5px;top:-6px;width:12px;height:12px;border-radius:50%;background:#ff3b47;border:2px solid #fff}.cong:not(.new) .clab{background:#27475a;color:#fff;box-shadow:none}.hp:has(.cong) .hl0.hl2{padding-top:92px!important}
 #cdlg{position:fixed;inset:0;z-index:60;background:#021a1fd9;display:grid;place-items:center;padding:14px;font-family:Nunito,sans-serif;color:#fff}.csheet{width:100%;max-width:370px;background:linear-gradient(#0d5963,#083d47);border:2px solid #2a8c96;border-radius:24px;padding:12px 16px 16px;box-shadow:0 14px 40px #000a}
 .ctop{display:flex;align-items:center;gap:4px;height:168px}.cbig svg{height:176px;display:block;margin:-4px 0 0 -6px}.cbub{position:relative;flex:1;margin:0;background:#fff;color:#17303a;border-radius:16px;padding:11px 13px;font-weight:700;font-size:17px;line-height:1.3}.cbub::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#fff;border-left:0}
 .cenv{position:relative;text-align:center;background:#032f38;border-radius:16px;padding:8px;margin-top:4px}.cenv small{display:block;font-weight:700;font-size:14px;color:#a9d3d6}.cenv strong{display:flex;justify-content:center;align-items:center;gap:9px;font:800 38px/1.15 'Baloo 2',Nunito,sans-serif;color:#ffd23f}.cenv .chip{width:28px;height:28px}
@@ -2148,7 +2148,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   ${turnRow()}<label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v3.2</span></label>
+  <label>Version <span class="mono">v3.3</span></label>
   </div>
   <div class="row"><button class="btn alt solo pc" data-do="reset">New match (reset chips)</button><button class="btn" data-do="close">Done</button></div>`, 'settings');
   bindSettings();
@@ -2800,7 +2800,7 @@ const PD = (() => {
     ${G && (G.players.length !== o.n || JSON.stringify(G.pay) !== JSON.stringify(o.pay)) ? '<p class="small">This starts with the next round.</p>' : ''}`}
     <label ${live ? 'hidden' : ''}>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
     <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
-    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-p="rules">Open</button></label><label>Version <span class="mono">v3.2</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-p="rules">Open</button></label><label>Version <span class="mono">v3.3</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
   }
   function rules() {
     openDlg(`<h2 id="dlgTitle">How to play Pusoy Dos</h2><p>Be the first to play all your cards. Every player gets 13 cards. With 3 players, the other 13 cards are not used.</p>
