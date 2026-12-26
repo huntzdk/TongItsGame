@@ -1,4 +1,4 @@
-// Built by tools/build.py. Do not edit: change src/engine.js, src/room.js or server/worker.js instead.
+// Built by tools/build.py. Do not edit: change src/engine.js, src/pusoy.js, src/room.js or server/worker.js instead.
 // Tong-its rules engine + AI. Pure logic, no DOM. Works in the browser and in Node.
 const TongitsEngine = (() => {
   'use strict';
@@ -565,17 +565,178 @@ const TongitsEngine = (() => {
     createMatch, startRound, check, apply, hasMeld, hasHouse, hasSpecial, top, layoffTargets, takeOptions, chooseAction
   };
 })();
-// One online table with three seats. Pure logic: no network and no clock of its own, so the server, the tests
+// Pusoy Dos rules engine + computer players. Pure logic, no DOM. Works in the browser and in Node.
+// Rules agreed with the owner: see RULES-PUSOY-DOS.md. Cards have the same numbers as in engine.js.
+const PusoyEngine = (() => {
+  'use strict';
+  const SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const suit = c => Math.floor(c / 13), rank = c => (c % 13) + 1, label = c => RANKS[rank(c)] + SUITS[suit(c)];
+  const SUIT_ORDER = [1, 2, 3, 0];                 // clubs lowest, then spades, hearts, diamonds highest
+  const strength = c => SUIT_ORDER[suit(c)];
+  const height = c => (rank(c) + 10) % 13;         // 3 is 0 ... ace is 11, 2 is 12
+  const power = c => height(c) * 4 + strength(c);  // 3 of clubs is 0, 2 of diamonds is 51
+  const byPower = (a, b) => power(a) - power(b);
+  const points = c => Math.min(10, rank(c));       // butasan: ace 1, 2 to 10 their number, J Q K 10
+  const butas = hand => hand.reduce((s, c) => s + points(c), 0);
+  const TYPES = ['Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'];
+  const NAMES = { 1: 'Aces', 6: '6s', 11: 'Jacks', 12: 'Queens', 13: 'Kings' };
+
+  // What a set of cards is, or null. n: number of cards, t: kind of five-card hand, k: what decides between two of the same kind
+  function combo(cards) {
+    const n = cards.length; if (!n || n > 5 || n === 4) return null;
+    const s = [...cards].sort(byPower), top = s[n - 1], many = NAMES[rank(top)] || rank(top) + 's';
+    if (n < 4) {
+      if (!s.every(c => rank(c) === rank(top))) return null;
+      return n === 1 ? { n, t: 0, k: [power(top)], name: label(top) } : { n, t: 0, k: [height(top), strength(top)], name: (n === 2 ? 'Pair of ' : 'Three ') + many };
+    }
+    const by = new Map(); cards.forEach(c => by.set(rank(c), [...(by.get(rank(c)) || []), c]));
+    const groups = [...by.values()].sort((a, b) => b.length - a.length), rs = [...by.keys()].sort((a, b) => a - b);
+    const flush = cards.every(c => suit(c) === suit(top));
+    let run = null; // an ace is low in A-2-3-4-5 and high in 10-J-Q-K-A. No other straight goes past the ace
+    if (rs.length === 5) { if (rs[4] - rs[0] === 4) run = [rs[4], strength(by.get(rs[4])[0])]; else if (rs.join() === '1,10,11,12,13') run = [14, strength(by.get(1)[0])]; }
+    const make = (t, k) => ({ n, t, k, name: TYPES[t] });
+    if (run && flush) return make(4, run);
+    if (groups[0].length === 4) return make(3, [height(groups[0][0])]);
+    if (groups[0].length === 3 && groups.length === 2) return make(2, [height(groups[0][0])]);
+    if (flush) return make(1, [strength(top), ...s.map(height).reverse()]); // the suit decides first
+    return run ? make(0, run) : null;
+  }
+  function beats(a, b) {
+    if (!a || !b || a.n !== b.n) return false;
+    if (a.t !== b.t) return a.t > b.t;
+    for (let i = 0; i < a.k.length; i++) if (a.k[i] !== b.k[i]) return a.k[i] > b.k[i];
+    return false;
+  }
+  // Every combination in a hand
+  function plays(hand) {
+    const out = [], h = [...hand].sort(byPower), n = h.length, add = cards => { const x = combo(cards); if (x) out.push({ cards, combo: x }); };
+    for (let a = 0; a < n; a++) {
+      add([h[a]]);
+      for (let b = a + 1; b < n; b++) {
+        if (rank(h[a]) === rank(h[b])) { add([h[a], h[b]]); for (let c = b + 1; c < n; c++) if (rank(h[c]) === rank(h[a])) add([h[a], h[b], h[c]]); }
+        for (let c = b + 1; c < n; c++) for (let d = c + 1; d < n; d++) for (let e = d + 1; e < n; e++) add([h[a], h[b], h[c], h[d], h[e]]);
+      }
+    }
+    return out;
+  }
+
+  // ---------- a match ----------
+  const PAY = { way: 'butasan', fixed: 50, point: 2 };
+  const LIMITS = { fixed: [1, 5000, 1], point: [1, 100, 1] };
+  function cleanPay(p = {}) {
+    const f = k => { const [lo, hi, step] = LIMITS[k], v = Math.round(+p[k] / step) * step; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : PAY[k]; };
+    return { way: p.way === 'fixed' ? 'fixed' : 'butasan', fixed: f('fixed'), point: f('point') };
+  }
+  const startCoins = pay => Math.max(1000, pay.way === 'fixed' ? pay.fixed * 20 : pay.point * 400);
+  const needCoins = pay => (pay.way === 'fixed' ? pay.fixed : pay.point * 40); // for one ordinary bad round
+  // To sit down in a room: enough for two bad rounds. A bad round is a doubled fixed amount, or 100 points (50 points left, doubled)
+  const badRound = pay => (pay.way === 'fixed' ? pay.fixed * 2 : pay.point * 100);
+  const minCoins = pay => Math.ceil(badRound(pay) * 2 / 50) * 50;
+  function createMatch({ names, coins, pay } = {}) {
+    names = names || ['You', 'Cardo', 'Boyet', 'Tess']; pay = cleanPay(pay);
+    return { game: 'pusoy', phase: 'over', round: 0, pay, result: null, log: [], players: names.map((name, i) => ({ name, chips: coins ? coins[i] : startCoins(pay), hand: [], pass: false, wins: 0 })) };
+  }
+  const say = (st, i, you, they, rest) => st.log.push(`${st.players[i].name} ${st.players[i].name === 'You' ? you : they}${rest}`);
+  function startRound(st, rnd = Math.random) {
+    const d = Array.from({ length: 52 }, (_, i) => i);
+    for (let i = 51; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    st.players.forEach((P, i) => { P.hand = d.slice(i * 13, i * 13 + 13); P.pass = false; }); // with 3 players the other 13 cards are not used
+    const low = st.players.flatMap(P => P.hand).sort(byPower)[0];
+    Object.assign(st, { phase: 'play', round: st.round + 1, last: null, used: [], passes: 0, must: low, turn: st.players.findIndex(P => P.hand.includes(low)), result: null, moves: 0, log: [] });
+    say(st, st.turn, 'have', 'has', ` the lowest card, ${label(low)}, and ${st.players[st.turn].name === 'You' ? 'start' : 'starts'}.`);
+    return st;
+  }
+  // a: { type: 'play', cards } or { type: 'pass' }. Returns what is wrong, or ''
+  function check(st, p, a) {
+    if (st.phase !== 'play') return 'The round is over.';
+    if (st.turn !== p) return 'It’s not your turn.';
+    if (a && a.type === 'pass') return st.last ? '' : 'You start this pile, so you have to play.';
+    if (!a || a.type !== 'play' || !Array.isArray(a.cards)) return 'That’s not possible.';
+    const h = st.players[p].hand; if (new Set(a.cards).size !== a.cards.length || !a.cards.every(c => h.includes(c))) return 'You don’t have those cards.';
+    const x = combo(a.cards); if (!x) return a.cards.length ? 'Those cards are not a combination.' : 'Choose cards first.';
+    if (st.must !== null && !a.cards.includes(st.must)) return `The first play needs ${label(st.must)}.`;
+    if (st.last && x.n !== st.last.combo.n) return `You need ${st.last.combo.n === 1 ? 'one card' : st.last.combo.n + ' cards'}.`;
+    if (st.last && !beats(x, st.last.combo)) return `${x.name} is too low.`;
+    return '';
+  }
+  // Plays or passes. When everyone else has passed, the pile is closed and its last player starts a new one
+  function apply(st, p, a) {
+    const err = check(st, p, a); if (err) throw new Error(err);
+    const P = st.players[p], n = st.players.length; st.moves++;
+    if (a.type === 'pass') {
+      P.pass = true; st.passes++; say(st, p, 'pass', 'passes', '.');
+      if (st.passes < n - 1) { st.turn = (p + 1) % n; return {}; }
+      const by = st.last.by, closed = st.last; st.used.push(st.last.cards); st.last = null; st.passes = 0; st.turn = by; st.players.forEach(x => { x.pass = false; });
+      say(st, by, 'start', 'starts', ' a new pile.'); return { closed };
+    }
+    const x = combo(a.cards), cards = [...a.cards].sort(byPower);
+    if (st.last) st.used.push(st.last.cards);
+    P.hand = P.hand.filter(c => !cards.includes(c)); st.players.forEach(q => { q.pass = false; }); // a pass only skips one turn
+    st.last = { by: p, cards, combo: x }; st.passes = 0; st.must = null; say(st, p, 'play', 'plays', ` ${x.n === 5 ? 'a ' + x.name.toLowerCase() : x.name.replace(/^(Pair|Three)/, m => (m === 'Pair' ? 'a pair' : 'three'))}.`);
+    if (P.hand.length) { st.turn = (p + 1) % n; return {}; }
+    settle(st, p, x.n === 1 && rank(cards[0]) === 2); return { over: true };
+  }
+  function settle(st, w, double) {
+    let total = 0;
+    const pays = st.players.map((P, i) => { if (i === w) return null; const pts = butas(P.hand), amount = Math.min(P.chips, (st.pay.way === 'fixed' ? st.pay.fixed : pts * st.pay.point) * (double ? 2 : 1)); P.chips -= amount; total += amount; return { points: pts, amount }; });
+    st.players[w].chips += total; st.players[w].wins++; st.phase = 'over'; st.result = { winner: w, double, pays, total };
+    say(st, w, 'win', 'wins', ` ${total} coins.${double ? ' Pusoy Dos! Losers pay double.' : ''}`);
+  }
+  // Plays that are allowed now for player p
+  const options = (st, p) => plays(st.players[p].hand).filter(o => !check(st, p, { type: 'play', cards: o.cards }));
+
+  // For someone who runs out of time: pass, or the lowest card when they have to start
+  const timeUp = (st, p) => (st.last ? { type: 'pass' } : { type: 'play', cards: [[...st.players[p].hand].sort(byPower)[0]] });
+
+  // ---------- computer players: they only look at their own cards and at what everyone can see ----------
+  const kinds = h => new Set(h.map(rank)).size;
+  // about how many plays it takes to get rid of these cards. fives: the five-card hands in them
+  function turnsLeft(h, fives) {
+    let best = kinds(h); if (h.length < 5) return best;
+    const has = new Set(h), F = fives.filter(f => f.every(c => has.has(c)));
+    for (const f of F) { const r = h.filter(c => !f.includes(c)); let k = 1 + kinds(r); if (r.length >= 5) for (const g of F) if (g.every(c => r.includes(c))) { k = Math.min(k, 2 + kinds(r.filter(c => !g.includes(c)))); if (k <= 2) break; } if (k < best) best = k; if (best <= 1) break; }
+    return best;
+  }
+  function chooseAction(st, p, level = 'normal', rnd = Math.random) {
+    const hand = st.players[p].hand, L = options(st, p); if (!L.length) return { type: 'pass' };
+    const play = o => ({ type: 'play', cards: o.cards }), out = L.find(o => o.cards.length === hand.length); if (out) return play(out);
+    const least = Math.min(...st.players.filter((_, i) => i !== p).map(P => P.hand.length)), next = st.players[(p + 1) % st.players.length].hand.length;
+    const high = o => o.cards.reduce((s, c) => s + height(c), 0) / o.cards.length, count = r => hand.filter(c => rank(c) === r).length;
+    const broken = o => o.cards.filter(c => count(rank(c)) > o.cards.filter(d => rank(d) === rank(c)).length).length;
+    const low = f => L.map(o => ({ o, s: f(o) })).sort((a, b) => a.s - b.s)[0];
+    if (level === 'easy') { if (st.last && rnd() < 0.25) return { type: 'pass' }; return play(low(o => high(o) - (st.last ? 0 : o.cards.length * 0.4) + rnd() * 3).o); }
+    if (level !== 'hard') {
+      const rush = least <= 3 || hand.length <= 5;
+      const b = low(o => high(o) + (rush ? 0 : o.cards.filter(c => height(c) >= 11).length * 6) + broken(o) * 1.5 - (st.last ? 0 : o.cards.length * 1.6)).o;
+      return st.last && !rush && b.cards.length < 5 && b.cards.some(c => rank(c) === 2) ? { type: 'pass' } : play(b);
+    }
+    // hard: plan the whole hand, and keep the highest cards to get the lead back
+    const fives = plays(hand).filter(o => o.combo.n === 5).map(o => o.cards), now = turnsLeft(hand, fives), rush = least <= 2, strong = o => o.cards.filter(c => height(c) >= 11).length;
+    const cost = o => {
+      const rest = turnsLeft(hand.filter(c => !o.cards.includes(c)), fives), n = o.cards.length;
+      let s = rest * 10 + high(o) * (rush && st.last ? -0.6 : 0.55) + (rush || rest <= 2 ? 0 : strong(o) * 4 / n) - n * 0.6;
+      if (n === 1 && next === 1) s += st.last ? -power(o.cards[0]) : 14 - power(o.cards[0]) * 0.8; // never help someone with one card left
+      if (!st.last && n === 1 && least === 1) s += 8;
+      return s;
+    };
+    const b = low(cost), rest = turnsLeft(hand.filter(c => !b.o.cards.includes(c)), fives);
+    if (st.last && !rush && (rest >= now || strong(b.o) && b.o.cards.length < 5 && now > 3 && st.last.combo.k[0] < 36 && least > 5)) return { type: 'pass' };
+    return play(b.o);
+  }
+
+  return { SUITS, RANKS, suit, rank, label, height, strength, power, byPower, points, butas, combo, beats, plays, PAY, LIMITS, cleanPay, startCoins, needCoins, minCoins, timeUp, createMatch, startRound, check, apply, options, chooseAction };
+})();
+// One online table: Tong-its with three seats, or Pusoy Dos with three or four. Pure logic: no network and no clock of its own, so the server, the tests
 // and the preview all run the same code. The room deals, checks every move and never sends anyone another player's cards.
 //
-// Besides the three seats there are viewers, with an id like 'v1' in place of a seat number. They see the table but no hands.
+// Besides the seats there are viewers, with an id like 'v1' in place of a seat number. They see the table but no hands.
 // host = { now(), send(seat, msg), wake(time or null), save(data or null), alive(seat), random(),
 //          pay([{ pid, delta, round }]), drop(seat, reason), list(code, table or null) }
 // list: what the list of open tables shows about a public room. A private room is never listed.
 // host.pay with delta 0 asks the bank for the wallet again, in line behind the other payments.
 // Coins: a person's chips at the table are the coins in their wallet. Every change goes to the bank through host.pay.
 // Rounds count when at least two real people sit at the table. Otherwise it is practice and the wallets stay as they are.
-const TongitsRoom = (E => {
+const TongitsRoom = ((E, P) => {
   'use strict';
   const AWAY = 30e3;          // a player who is gone this long is played by the computer until they return
   const TURN = 30e3, FIGHT = 15e3; // time for a whole turn, and to answer a fight. After that the computer does it
@@ -594,25 +755,43 @@ const TongitsRoom = (E => {
   // chat: one line, without invisible characters that could mix up the screen
   const cleanSay = t => [...String(t ?? '').slice(0, 400).replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200c\u200e\u200f\u2028-\u202e\u2060-\u206f]/g, ' ').replace(/\s+/g, ' ').trim()].slice(0, 80).join('').trim();
   const startChips = (base, ante) => Math.max(1000, base * 100, ante * 20);
+  // What a room has to know about a game. A new game gets its own entry here, and a view() of its table for each player.
+  // rules: checks the amounts from the phone. min: coins to sit down. floor: coins for one more round. late: what happens when the time is up
+  const GAMES = {
+    tongits: {
+      E, seats: () => 3, min: r => E.minCoins(r), floor: r => r.ante, chips: r => startChips(r.base, r.ante), late: null,
+      rules: m => { const base = int(m.base, 1, 1000, 10), ante = Math.round(int(m.ante, 5, 5000, 50) / 5) * 5; return { base, ante, laban: int(m.laban, 1, 2000, base * 2), tongits: int(m.tongits, 1, 2000, base * 2), ace: int(m.ace, 0, 1000, base), special: int(m.special, 0, 5000, ante) }; },
+      match: (names, r, rnd) => E.createMatch({ names, dealer: Math.floor(rnd() * 3), rules: { ...r, noDebt: true }, seed: 1 })
+    },
+    pusoy: {
+      E: P, seats: m => (+m.n === 3 ? 3 : 4), min: r => P.minCoins(r), floor: r => P.needCoins(r), chips: r => P.startCoins(r), late: P.timeUp,
+      rules: m => P.cleanPay(m), match: (names, r) => P.createMatch({ names, pay: r })
+    }
+  };
+  const OLD = 'Pusoy Dos rooms are only for phones, with the newest version of the game.';
 
   class Room {
     constructor(host, data) { this.h = host; this.d = data && data.v === 2 ? data : null; this.talk = new Map(); } // rooms from before v2.2 had no coins
     get exists() { return !!this.d; }
+    get game() { return GAMES[(this.d && this.d.game) || 'tongits']; }
+    get n() { return this.d.seats.length; }
+    get all() { return this.d.seats.map((_, i) => i); }
+    min() { return this.game.min(this.rules()); }
 
     // ---------- coming and going ----------
     // Returns { seat } or { error }. m.pid and m.coins come from the bank, never from the phone
     join(m, code) {
       const now = this.h.now(), token = String(m.token || '');
       if (token.length < 16 || token.length > 64 || !m.pid) return { error: 'Please update the game and try again.' };
-      const base = int(m.base, 1, 1000, 10), ante = Math.round(int(m.ante, 5, 5000, 50) / 5) * 5;
-      const rules = { base, ante, laban: int(m.laban, 1, 2000, base * 2), tongits: int(m.tongits, 1, 2000, base * 2), ace: int(m.ace, 0, 1000, base), special: int(m.special, 0, 5000, ante) };
-      const poor = r => { const n = E.minCoins(r); return m.coins < n ? { error: `You need ${n} coins for this table. You have ${m.coins}.` } : null; };
+      const pusoy = m.game === 'pusoy', kind = GAMES[pusoy ? 'pusoy' : 'tongits'], rules = kind.rules(m);
+      const poor = n => (m.coins < n ? { error: `You need ${n} coins for this table. You have ${m.coins}.` } : null);
       if (!this.d) {
         if (!m.create) return { error: 'There is no room with that code.' };
-        if (poor(rules)) return poor(rules);
+        if (poor(kind.min(rules))) return poor(kind.min(rules));
         if (m.timer === false && m.open !== true) rules.timer = false; // public rooms always have the timer
-        this.d = { v: 2, code, base, ante, rules, open: m.open === true, host: 0, seats: [null, null, null], S: null, ready: [], movedAt: now, auto: null, dealt: 0, ends: 0, counts: false, hold: null };
+        this.d = { v: 2, code, ...(pusoy ? { game: 'pusoy' } : { base: rules.base, ante: rules.ante }), rules, open: m.open === true, host: 0, seats: Array(kind.seats(m)).fill(null), S: null, ready: [], movedAt: now, auto: null, dealt: 0, ends: 0, counts: false, hold: null };
       } else if (m.create) return { taken: true };
+      if (this.d.game === 'pusoy' && !m.pd) return { error: OLD };
       const d = this.d, name = cleanName(m.name) || 'Player';
       const same = s => s && s.kind === 'human' && (s.token === token || s.pid === m.pid);
       let i = d.seats.findIndex(s => same(s) || s && same(s.next));
@@ -624,7 +803,7 @@ const TongitsRoom = (E => {
       i = d.seats.findIndex(s => !s);
       if (i < 0) i = d.seats.findIndex(s => (s.kind === 'bot' || s.left) && !s.next); // a friend takes the computer's place
       if (i < 0) return { error: 'This room is full.' };
-      if (poor(this.rules())) return poor(this.rules());
+      if (poor(this.min())) return poor(this.min());
       const me = { kind: 'human', name: this.freeName(name, i), token, pid: m.pid, coins: m.coins, debt: m.debt || 0, on: true, since: now, eyes: !!m.eyes }; // eyes: this game can show a live table to someone who waits
       if (d.S) d.seats[i].next = me; // sits down when the next round starts
       else d.seats[i] = me;
@@ -638,6 +817,7 @@ const TongitsRoom = (E => {
     watch(m) {
       const d = this.d, token = String(m.token || ''); if (!d) return { error: 'There is no room with that code.' };
       if (token.length < 16 || token.length > 64 || !m.pid) return { error: 'Please update the game and try again.' };
+      if (d.game === 'pusoy' && !m.pd) return { error: OLD };
       const same = s => s && s.kind === 'human' && (s.token === token || s.pid === m.pid);
       if (d.seats.some(s => same(s) || s && same(s.next))) return this.join(m); // they have a seat here already
       let w = this.viewers.find(x => x.token === token);
@@ -653,7 +833,7 @@ const TongitsRoom = (E => {
     sit(id, m) {
       const w = this.viewers.find(x => x.id === id); if (!w) return { error: 'Please open the table again.' };
       if (!this.freeSeat()) return { error: 'Someone else took that seat.' };
-      const r = this.join({ name: w.name, token: w.token, pid: w.pid, coins: m.coins, debt: m.debt, eyes: true });
+      const r = this.join({ name: w.name, token: w.token, pid: w.pid, coins: m.coins, debt: m.debt, eyes: true, pd: true });
       if (!r.error) this.d.viewers = this.viewers.filter(x => x !== w);
       return r;
     }
@@ -668,15 +848,15 @@ const TongitsRoom = (E => {
       const now = this.h.now(), last = (this.talk.get(s.token) || []).filter(x => now - x < 15e3);
       if (last.length >= 6 || now - last[last.length - 1] < 500) return this.h.send(i, { t: 'err', m: 'Not so fast! Wait a moment.' });
       this.talk.set(s.token, [...last, now]);
-      const out = viewer || d.S && s !== d.seats[i], to = (id, v) => this.h.send(id, { t: 'say', p: out ? 'w' : (i - v + 3) % 3, n: s.name, m: t, ...(id === i ? { me: true } : {}) });
-      [0, 1, 2].forEach(v => { const p = this.person(v); if (p && p.on) to(v, v); });
+      const out = viewer || d.S && s !== d.seats[i], to = (id, v) => this.h.send(id, { t: 'say', p: out ? 'w' : (i - v + this.n) % this.n, n: s.name, m: t, ...(id === i ? { me: true } : {}) });
+      this.all.forEach(v => { const p = this.person(v); if (p && p.on) to(v, v); });
       this.viewers.forEach(w => to(w.id, 0));
     }
     rules() { const d = this.d; return d.rules || { base: d.base, ante: d.ante }; } // rooms from before v2.3 have two amounts
     // Public rooms: names, amounts and free seats for the list, while someone is there. Called after every change
     listing() {
       const d = this.d, P = d && d.open ? this.people() : [];
-      return P.some(s => s.on) ? { people: P.map(s => s.name), rules: this.rules(), min: E.minCoins(this.rules()), playing: !!d.S, ...(this.viewers.length ? { viewers: this.viewers.length } : {}) } : null;
+      return P.some(s => s.on) ? { people: P.map(s => s.name), rules: this.rules(), min: this.min(), playing: !!d.S, ...(d.game ? { game: d.game, n: this.n } : {}), ...(this.viewers.length ? { viewers: this.viewers.length } : {}) } : null;
     }
     announce() {
       const d = this.d; if (!d || !d.open || !this.h.list) return;
@@ -685,11 +865,11 @@ const TongitsRoom = (E => {
     // What anyone with the code may see before sitting down
     look() {
       const d = this.d; if (!d) return { room: false };
-      return { room: true, open: !!d.open, host: (d.seats[d.host] || {}).name || '', rules: this.rules(), min: E.minCoins(this.rules()), playing: !!d.S, full: !this.freeSeat(), watch: true };
+      return { room: true, open: !!d.open, host: (d.seats[d.host] || {}).name || '', rules: this.rules(), min: this.min(), ...(d.game ? { game: d.game, n: this.n } : {}), playing: !!d.S, full: !this.freeSeat(), watch: true };
     }
     // The person behind a seat: the player, or whoever is waiting to sit there
     person(i) { const s = this.d && this.d.seats[i]; return !s ? null : s.kind === 'human' && !s.left ? s : s.next || null; }
-    people() { return [0, 1, 2].map(i => this.person(i)).filter(Boolean); }
+    people() { return this.all.map(i => this.person(i)).filter(Boolean); }
     freeName(name, i) {
       if (/^you$/i.test(name)) name = 'Player';
       const used = this.d.seats.flatMap((s, k) => (s ? [k !== i && s.name, s.next && s.next.name] : [])).filter(Boolean).map(n => n.toLowerCase());
@@ -701,7 +881,7 @@ const TongitsRoom = (E => {
     // The computer gets the seat for good, with its own coins
     toBot(i) {
       const d = this.d; d.seats[i] = null; this.addBot(i); d.S.players[i].name = d.seats[i].name; d.S.players[i].chips = 0;
-      for (const x of [d.S, d.hold]) if (x && x.streak.p === i) x.streak = { p: null, n: 0 };
+      for (const x of [d.S, d.hold]) if (x && x.streak && x.streak.p === i) x.streak = { p: null, n: 0 };
       d.ready = d.ready.filter(x => x !== i); if (d.auto === i) d.auto = null;
     }
     gone(i) { if (typeof i === 'string') return this.stopWatching(i); const s = this.person(i); if (s && s.on) { s.on = false; s.since = this.h.now(); this.sync(); } }
@@ -716,7 +896,7 @@ const TongitsRoom = (E => {
       this.newHost(); if (!this.checkReady()) this.sync();
     }
     close() { const d = this.d; if (d && d.open && this.h.list) this.h.list(d.code, null); const W = this.viewers; this.d = null; W.forEach(w => this.h.drop(w.id, 'Everyone has left the table.')); this.h.save(null); this.h.wake(null); }
-    newHost() { const d = this.d, ok = i => { const s = d.seats[i]; return s && s.kind === 'human' && !s.left; }; if (!ok(d.host)) d.host = [0, 1, 2].find(i => ok(i) && d.seats[i].on) ?? [0, 1, 2].find(ok) ?? d.host; }
+    newHost() { const d = this.d, ok = i => { const s = d.seats[i]; return s && s.kind === 'human' && !s.left; }; if (!ok(d.host)) d.host = this.all.find(i => ok(i) && d.seats[i].on) ?? this.all.find(ok) ?? d.host; }
     // If the creator is away, anyone at the table may act for them, so nobody gets stuck
     isHost(i) { const d = this.d, h = d.seats[d.host]; return i === d.host || !h || !h.on; }
 
@@ -731,14 +911,14 @@ const TongitsRoom = (E => {
       if (m.t === 'coins') { const now = this.h.now(); if (now - (s.asked || 0) > 800) { s.asked = now; this.h.pay([{ pid: s.pid, delta: 0, round: 0 }]); } return; } // after a gift or a loan
       if (m.t === 'here') { if (s.idle) { this.here(i); this.sync(); } return; }
       if (!d.S) { // waiting room
-        const k = int(m.seat, 0, 2, -1);
+        const k = int(m.seat, 0, this.n - 1, -1);
         if (m.t === 'bot' || m.t === 'nobot' || m.t === 'start') {
           if (!this.isHost(i)) return fail('Only the person who made the room can do that.');
           if (m.t === 'bot' && k >= 0 && !d.seats[k]) this.addBot(k);
           else if (m.t === 'nobot' && k >= 0 && d.seats[k] && d.seats[k].kind === 'bot') d.seats[k] = null;
           else if (m.t === 'start') {
-            if (!d.seats.every(Boolean)) return fail('You need three players. Add a computer player to an empty seat.');
-            d.S = E.createMatch({ names: d.seats.map(x => x.name), dealer: Math.floor(this.h.random() * 3), rules: { ...this.rules(), noDebt: true }, seed: 1 });
+            if (!d.seats.every(Boolean)) return fail(`You need ${this.n === 4 ? 'four' : 'three'} players. Add a computer player to an empty seat.`);
+            d.S = this.game.match(d.seats.map(x => x.name), this.rules(), () => this.h.random());
             return this.deal();
           }
           this.sync();
@@ -746,7 +926,7 @@ const TongitsRoom = (E => {
         return;
       }
       if (m.t === 'act') {
-        const a = this.cleanAction(m.a), err = a ? E.check(d.S, i, a) : 'That move is not possible.';
+        const a = this.cleanAction(m.a), err = a ? this.game.E.check(d.S, i, a) : 'That move is not possible.';
         if (err) return fail(err);
         if (d.auto === i) d.auto = null;
         s.idle = false; s.missed = 0;
@@ -754,14 +934,14 @@ const TongitsRoom = (E => {
       }
       if (m.t === 'nudge') { // no timer, and someone hasn't played for a long time: the computer plays this one turn
         const slow = this.slowOnes(i); if (!slow.length || this.h.now() < this.slowAt() - 500) return;
-        slow.forEach(k => { d.seats.forEach((x, v) => { const p = this.person(v); if (x.kind === 'human' && p === x && p.on) this.h.send(v, { t: 'note', who: (k - v + 3) % 3 }); }); });
+        slow.forEach(k => { d.seats.forEach((x, v) => { const p = this.person(v); if (x.kind === 'human' && p === x && p.on) this.h.send(v, { t: 'note', who: (k - v + this.n) % this.n }); }); });
         if (d.S.phase !== 'fight') { d.auto = slow[0]; return this.tick(); }
         slow.forEach(k => { if (d.S.phase === 'fight' && d.S.fight.pending.includes(k)) this.play(k, E.chooseAction(d.S, k, 'normal', () => this.h.random())); });
         return;
       }
       if (m.t === 'next' && d.S.phase === 'over' && !d.ready.includes(i)) {
         s.idle = false; s.missed = 0;
-        if (d.counts && s.coins < d.ante) return fail('You have no coins left for the next round.'); // a loan can still save the seat
+        if (d.counts && s.coins < this.game.floor(this.rules())) return fail('You have no coins left for the next round.'); // a loan can still save the seat
         d.ready.push(i);
         if (!this.checkReady()) this.sync();
       }
@@ -770,6 +950,7 @@ const TongitsRoom = (E => {
     cleanAction(a) {
       const card = c => Number.isInteger(c) && c >= 0 && c < 52;
       if (!a || typeof a !== 'object') return null;
+      if (this.d.game === 'pusoy') return a.type === 'pass' ? { type: 'pass' } : a.type === 'play' && Array.isArray(a.cards) && a.cards.length <= 5 && a.cards.every(card) ? { type: 'play', cards: a.cards.slice() } : null;
       switch (a.type) {
         case 'draw': case 'tongits': case 'callFight': return { type: a.type };
         case 'take': case 'meld': return Array.isArray(a.cards) && a.cards.length <= 13 && a.cards.every(card) ? { type: a.type, cards: a.cards.slice() } : null;
@@ -791,11 +972,11 @@ const TongitsRoom = (E => {
 
     // ---------- the match ----------
     deal() {
-      const d = this.d, S = d.S, min = E.minCoins(this.rules()), add = Math.max(min, startChips(d.base, d.ante));
+      const d = this.d, S = d.S, R = this.rules(), min = this.min(), add = Math.max(min, this.game.chips(R)), floor = this.game.floor(R);
       d.seats.forEach((s, i) => { // who is still here, who sits down
         const next = s.next; delete s.next;
         if (s.kind === 'human') {
-          const why = s.left ? 'left' : !s.on || s.idle ? 'You were away, so you left the table. Your coins are safe.' : s.coins < d.ante ? 'You don’t have enough coins for the next round.' : '';
+          const why = s.left ? 'left' : !s.on || s.idle ? 'You were away, so you left the table. Your coins are safe.' : s.coins < floor ? 'You don’t have enough coins for the next round.' : '';
           if (why) { if (s.on) this.h.drop(i, why); this.toBot(i); }
         }
         if (next && next.on && d.seats[i].kind === 'bot') { this.toBot(i); d.seats[i] = next; S.players[i].name = next.name; }
@@ -804,11 +985,11 @@ const TongitsRoom = (E => {
       if (!real) return this.close();
       this.newHost();
       const was = d.counts; d.counts = real >= 2;
-      if (!d.counts && !d.hold) { d.hold = { pot: S.pot, streak: S.streak }; S.pot = 0; S.streak = { p: null, n: 0 }; d.seats.forEach((s, i) => { if (s.kind === 'human') S.players[i].chips = s.coins; }); }
-      if (d.counts) { if (d.hold) { S.pot = d.hold.pot; S.streak = d.hold.streak; d.hold = null; } d.seats.forEach((s, i) => { if (s.kind === 'human') S.players[i].chips = s.coins; }); }
+      if (!d.counts && !d.hold) { d.hold = S.streak ? { pot: S.pot, streak: S.streak } : {}; if (S.streak) { S.pot = 0; S.streak = { p: null, n: 0 }; } d.seats.forEach((s, i) => { if (s.kind === 'human') S.players[i].chips = s.coins; }); }
+      if (d.counts) { if (d.hold) { if (S.streak) { S.pot = d.hold.pot; S.streak = d.hold.streak; } d.hold = null; } d.seats.forEach((s, i) => { if (s.kind === 'human') S.players[i].chips = s.coins; }); }
       S.players.forEach((P, i) => { if (d.seats[i].kind === 'bot' || !d.counts) while (P.chips < min) P.chips += add; });
-      E.startRound(S, () => this.h.random());
-      d.ready = []; d.auto = null; d.movedAt = this.h.now(); d.dealt = 1; d.ends = d.movedAt + DEAL + TURN;
+      this.game.E.startRound(S, () => this.h.random());
+      d.ready = []; d.auto = null; d.movedAt = this.h.now(); d.dealt = 1; d.closed = 0; d.ends = d.movedAt + DEAL + TURN;
       this.commit(0);
       this.sync({ start: true, broke: [], add: 0, news: was !== d.counts || S.round === 1 });
     }
@@ -835,12 +1016,12 @@ const TongitsRoom = (E => {
     cuts(list) { for (const x of list) if (x.cut && this.d) { const i = this.d.seats.findIndex(s => s && s.kind === 'human' && s.pid === x.pid && !s.left); if (i >= 0) this.h.send(i, { t: 'jun', cut: x.cut, debt: x.debt }); } }
     play(i, a) {
       const d = this.d, before = d.S.turn;
-      E.apply(d.S, i, a);
-      d.movedAt = this.h.now(); d.dealt = 0;
+      const r = this.game.E.apply(d.S, i, a);
+      d.movedAt = this.h.now(); d.dealt = 0; d.closed = r && r.closed ? 1 : 0; // closed: everyone passed, the phones show that for a moment
       if (d.S.turn !== before || d.S.phase === 'over' || d.S.phase === 'fight') d.auto = null;
       if (d.S.phase === 'over') this.commit(1);
       if (d.S.phase === 'over') {
-        const broke = d.counts && d.seats.some(s => s.kind === 'human' && s.on && !s.left && !s.idle && s.coins < d.ante);
+        const broke = d.counts && d.seats.some(s => s.kind === 'human' && s.on && !s.left && !s.idle && s.coins < this.game.floor(this.rules()));
         d.ends = d.movedAt + (d.S.result.hit ? 2100 : 950) + NEXT + (broke ? BORROW : 0);
       }
       else if (d.S.phase === 'fight') { if (a.type === 'callFight') d.ends = d.movedAt + FIGHT; }
@@ -871,8 +1052,8 @@ const TongitsRoom = (E => {
       if (!d.S) d.seats.forEach((s, i) => { if (s && s.kind === 'human' && !s.on) jobs.push({ at: s.since + LOBBY_KEEP, run: () => this.leave(i) }); });
       else if (d.S.phase === 'over') { if (here.some(s => !s.idle)) jobs.push({ at: d.ends || 0, run: () => this.deal() }); } // nobody watching: wait
       else for (const i of this.actors()) {
-        const s = d.seats[i], start = d.movedAt + (d.dealt ? DEAL : BOT);
-        const auto = () => this.play(i, E.chooseAction(d.S, i, 'normal', () => this.h.random()));
+        const s = d.seats[i], start = d.movedAt + (d.dealt ? DEAL : BOT) + (d.closed ? 1000 : 0);
+        const auto = late => this.play(i, late && this.game.late ? this.game.late(d.S, i) : this.game.E.chooseAction(d.S, i, 'normal', () => this.h.random()));
         if (s.kind === 'bot' || s.left) jobs.push({ at: start, run: auto });
         else if (d.auto === i || s.idle) jobs.push({ at: start, run: () => { d.auto = i; auto(); } });
         else if (!s.on) jobs.push({ at: Math.max(start, this.timed ? Math.min(s.since + AWAY, d.ends || 0) : s.since + AWAY), run: () => { d.auto = i; auto(); } });
@@ -883,7 +1064,7 @@ const TongitsRoom = (E => {
         else jobs.push({ at: (d.ends || d.movedAt + TURN) + GRACE, run: () => { // time is up
           if (!this.h.alive(i)) { s.on = false; s.since = this.h.now() - AWAY; } // the phone vanished without saying goodbye
           else { s.missed = (s.missed || 0) + 1; s.idle = s.missed >= MISSED; }
-          d.auto = i; auto();
+          d.auto = i; auto(s.on && !s.idle);
         } });
       }
       return jobs.sort((a, b) => a.at - b.at)[0] || null;
@@ -894,7 +1075,7 @@ const TongitsRoom = (E => {
     // ---------- what each player gets to see ----------
     // blind: someone who only watches gets nobody's hand, also not the one of seat v
     view(v, blind) {
-      const S = this.d.S; if (!S) return null;
+      const S = this.d.S; if (!S) return null; if (this.d.game === 'pusoy') return this.viewPusoy(v, blind);
       const at = i => (i === null || i === undefined ? i : (i - v + 3) % 3), over = S.phase === 'over', order = [0, 1, 2].map(k => (v + k) % 3);
       const keys = o => Object.fromEntries(Object.entries(o).map(([k, x]) => [at(+k), x]));
       const hide = a => a.map(() => null);
@@ -909,13 +1090,21 @@ const TongitsRoom = (E => {
         log: S.log.slice(-30)
       };
     }
+    viewPusoy(v, blind) {
+      const S = this.d.S, n = this.n, at = i => (i - v + n) % n, order = this.all.map(k => (v + k) % n), over = S.phase === 'over', R = S.result;
+      return {
+        game: 'pusoy', phase: S.phase, round: S.round, moves: S.moves, pay: S.pay, turn: at(S.turn), passes: S.passes, must: S.must, used: S.used.map(c => c.slice()), last: S.last && { ...S.last, by: at(S.last.by) },
+        players: order.map((i, k) => { const q = S.players[i]; return { name: k || blind ? q.name : 'You', chips: q.chips, pass: q.pass, wins: q.wins, hand: (k || blind) && !over ? q.hand.map(() => null) : q.hand.slice() }; }),
+        result: R && { ...R, winner: at(R.winner), pays: order.map(i => R.pays[i]) }, log: S.log.slice(-30)
+      };
+    }
     roomFor(v) {
-      const d = this.d, at = i => (i - v + 3) % 3, mine = this.person(v) === d.seats[v], slow = mine ? this.slowOnes(v) : [];
-      return { viewers: this.viewers.map(w => w.name), slow: slow.length ? { who: at(slow[0]), left: this.slowAt() - this.h.now() } : null, code: d.code, base: d.base, ante: d.ante, rules: this.rules(), min: E.minCoins(this.rules()), open: !!d.open, host: at(d.host), boss: this.isHost(v), playing: !!d.S, ready: d.ready.map(at), idle: !!(d.seats[v] && d.seats[v].idle), wait: !!d.S && this.person(v) !== d.seats[v], counts: d.counts, clock: d.S && (this.timed || d.S.phase === 'over') ? { left: Math.max(0, d.ends - this.h.now()), total: d.S.phase === 'over' ? Math.max(NEXT, Math.min(NEXT + BORROW, d.ends - d.movedAt - 950)) : d.S.phase === 'fight' ? FIGHT : TURN } : null, seats: [0, 1, 2].map(k => { const i = (v + k) % 3, s = d.seats[i]; return s && { kind: s.kind, name: s.name, on: s.on && !s.idle, left: !!s.left, coins: s.kind === 'human' ? s.coins : null, owes: s.kind === 'human' && s.debt > 0, next: s.next ? s.next.name : null, seat: i }; }).map((s, k) => s || { kind: null, seat: (v + k) % 3 }) };
+      const d = this.d, n = this.n, at = i => (i - v + n) % n, mine = this.person(v) === d.seats[v], slow = mine ? this.slowOnes(v) : [];
+      return { viewers: this.viewers.map(w => w.name), slow: slow.length ? { who: at(slow[0]), left: this.slowAt() - this.h.now() } : null, code: d.code, base: d.base, ante: d.ante, rules: this.rules(), min: this.min(), floor: this.game.floor(this.rules()), game: d.game || 'tongits', n, open: !!d.open, host: at(d.host), boss: this.isHost(v), playing: !!d.S, ready: d.ready.map(at), idle: !!(d.seats[v] && d.seats[v].idle), wait: !!d.S && this.person(v) !== d.seats[v], counts: d.counts, clock: d.S && (this.timed || d.S.phase === 'over') ? { left: Math.max(0, d.ends - this.h.now()), total: d.S.phase === 'over' ? Math.max(NEXT, Math.min(NEXT + BORROW, d.ends - d.movedAt - 950)) : d.S.phase === 'fight' ? FIGHT : TURN } : null, seats: this.all.map(k => { const i = (v + k) % n, s = d.seats[i]; return s && { kind: s.kind, name: s.name, on: s.on && !s.idle, left: !!s.left, coins: s.kind === 'human' ? s.coins : null, owes: s.kind === 'human' && s.debt > 0, next: s.next ? s.next.name : null, seat: i }; }).map((s, k) => s || { kind: null, seat: (v + k) % n }) };
     }
     sync(ev) {
       const d = this.d; if (!d) return;
-      const evFor = v => { const at = i => (i - v + 3) % 3; return !ev ? null : ev.start ? { start: true, broke: ev.broke.map(at), add: ev.add, news: ev.news } : { p: at(ev.p), a: ev.a }; };
+      const evFor = v => { const at = i => (i - v + this.n) % this.n; return !ev ? null : ev.start ? { start: true, broke: ev.broke.map(at), add: ev.add, news: ev.news } : { p: at(ev.p), a: ev.a }; };
       d.seats.forEach((s, v) => {
         const p = this.person(v); if (!p || !p.on) return;
         if (d.S && p !== s) return this.h.send(v, p.eyes ? { t: 'sync', room: this.roomFor(v), s: this.view(v, true), ev: evFor(v) } : { t: 'sync', room: this.roomFor(v), s: null, ev: null });
@@ -926,7 +1115,7 @@ const TongitsRoom = (E => {
     }
   }
   return { Room, CODE, cleanName, startChips };
-})(TongitsEngine);
+})(TongitsEngine, PusoyEngine);
 // Sends notifications to phones (Web Push), with nothing but the standard crypto of the server.
 // The key pair is made once by the bank and never leaves it. Messages are encrypted for the one phone they go to (RFC 8291, RFC 8292).
 const pushHost = u => { try { const x = new URL(u); return x.protocol === 'https:' && !x.port && !x.username && /(^|\.)(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/.test(x.hostname) ? x : null; } catch (e) { return null; } }; // only the real push services
@@ -1006,7 +1195,7 @@ class TongitsBank {
     if (now - p.asked < 60e3) return { sent: true, again: true };
     this.sql.exec('UPDATE pals SET asked = ? WHERE a = ? AND b = ?', now, id, p.b);
     const keys = await this.pushKeys(), list = this.sql.exec('SELECT * FROM phones WHERE id = ? ORDER BY at DESC LIMIT 5', p.b).toArray(); let sent = false;
-    for (const [s, r] of await Promise.all(list.map(async s => [s, await sendPush(keys, s, { from: me.name || 'A friend', code: m.code })]))) { if (r === 'ok') sent = true; if (r === 'gone') this.sql.exec('DELETE FROM phones WHERE endpoint = ?', s.endpoint); }
+    for (const [s, r] of await Promise.all(list.map(async s => [s, await sendPush(keys, s, { from: me.name || 'A friend', code: m.code, game: m.game === 'pusoy' ? 'Pusoy Dos' : 'Tong-its' })]))) { if (r === 'ok') sent = true; if (r === 'gone') this.sql.exec('DELETE FROM phones WHERE endpoint = ?', s.endpoint); }
     if (!sent) this.sql.exec('UPDATE pals SET asked = 0 WHERE a = ? AND b = ?', id, p.b);
     return { sent };
   }
@@ -1020,9 +1209,9 @@ class TongitsBank {
   do(what, id, m) {
     const now = Date.now();
     if (what === 'me') return this.wallet(this.player(id, m.name));
-    if (what === 'rooms') return this.sql.exec('SELECT data FROM tables WHERE at > ? ORDER BY free = 0, at DESC LIMIT 30', now - 3 * 3600e3).toArray().map(x => JSON.parse(x.data));
+    if (what === 'rooms') return this.sql.exec('SELECT data FROM tables WHERE at > ? ORDER BY free = 0, at DESC LIMIT 30', now - 3 * 3600e3).toArray().map(x => JSON.parse(x.data)).filter(t => !t.game || m.pd); // older phones only know Tong-its
     if (what === 'list') { // from a public room, when something in it changed
-      if (m.table) this.sql.exec('INSERT OR REPLACE INTO tables (code, data, free, at) VALUES (?, ?, ?, ?)', m.room, JSON.stringify({ code: m.room, ...m.table }), 3 - m.table.people.length, now); else this.sql.exec('DELETE FROM tables WHERE code = ?', m.room);
+      if (m.table) this.sql.exec('INSERT OR REPLACE INTO tables (code, data, free, at) VALUES (?, ?, ?, ?)', m.room, JSON.stringify({ code: m.room, ...m.table }), (m.table.n || 3) - m.table.people.length, now); else this.sql.exec('DELETE FROM tables WHERE code = ?', m.room);
       this.sql.exec('DELETE FROM tables WHERE at < ?', now - BANK.DAY); return {};
     }
     if (what === 'friends') return this.pushKeys().then(k => ({ list: this.friends(id), key: k.pub }));
@@ -1189,9 +1378,9 @@ const worker = {
       let b = {}; try { const t = await req.text(); if (t.length < 3000) b = JSON.parse(t) || {}; } catch (e) {}
       if (!KEY.test(b.key || '')) return Response.json({ error: 'key' }, { status: 400, headers: cors });
       if (what === 'look') { const c = String(b.code || ''); const r = TongitsRoom.CODE.test(c) ? await (await env.TABLES.get(env.TABLES.idFromName(c)).fetch('https://table/' + c)).json() : { room: false }; if (!r.room && TongitsRoom.CODE.test(c)) await askBank(env, { what: 'list', room: c, table: null }); return Response.json(r, { headers: cors }); }
-      return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off }), { headers: cors });
+      return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off, game: b.game, pd: !!b.pd }), { headers: cors });
     }
-    return new Response('The Tong-its server is running (v2.9).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('The Tong-its server is running (v3.1).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
 export { TongitsTable, TongitsBank };

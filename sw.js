@@ -1,5 +1,5 @@
 // Makes the game work offline. Online, it always tries for the newest files first.
-const CACHE = 'tongits-v2.9';
+const CACHE = 'tongits-v3.1';
 const FILES = ['./', 'manifest.webmanifest', 'baloo2.woff2', 'nunito.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -13,7 +13,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('push', e => {
   let m = {}; try { m = e.data.json(); } catch (x) {}
   const code = /^[A-HJ-NP-Z2-9]{5}$/.test(m.code) ? m.code : '';
-  e.waitUntil(self.registration.showNotification('Tong-its', { body: `${String(m.from || 'A friend').slice(0, 12)} invites you to play!`, icon: 'icon-192.png', tag: 'invite-' + code, data: { code } }));
+  e.waitUntil(self.registration.showNotification('Tong-its', { body: `${String(m.from || 'A friend').slice(0, 12)} invites you to play${m.game === 'Pusoy Dos' ? ' Pusoy Dos' : ''}!`, icon: 'icon-192.png', tag: 'invite-' + code, data: { code } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const code = e.notification.data && e.notification.data.code;
