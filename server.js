@@ -165,7 +165,7 @@ const TongitsEngine = (() => {
 
   // ---------- game state ----------
   function createMatch(opts = {}) {
-    const names = opts.names || ['You', 'Cardo', 'Tess'];
+    const names = opts.names || ['You', 'Cardo', 'Birut'];
     return {
       rules: Object.assign({}, DEFAULT_RULES, opts.rules || {}),
       seed: opts.seed >>> 0 || ((Math.random() * 2 ** 32) >>> 0),
@@ -633,7 +633,7 @@ const PusoyEngine = (() => {
   const badRound = pay => (pay.way === 'fixed' ? pay.fixed * 2 : pay.point * 100);
   const minCoins = pay => Math.ceil(badRound(pay) * 2 / 50) * 50;
   function createMatch({ names, coins, pay } = {}) {
-    names = names || ['You', 'Cardo', 'Boyet', 'Tess']; pay = cleanPay(pay);
+    names = names || ['You', 'Cardo', 'Boyet', 'Birut']; pay = cleanPay(pay);
     return { game: 'pusoy', phase: 'over', round: 0, pay, result: null, log: [], players: names.map((name, i) => ({ name, chips: coins ? coins[i] : startCoins(pay), hand: [], pass: false, wins: 0 })) };
   }
   const say = (st, i, you, they, rest) => st.log.push(`${st.players[i].name} ${st.players[i].name === 'You' ? you : they}${rest}`);
@@ -688,6 +688,28 @@ const PusoyEngine = (() => {
   // For someone who runs out of time: pass, or the lowest card when they have to start
   const timeUp = (st, p) => (st.last ? { type: 'pass' } : { type: 'play', cards: [[...st.players[p].hand].sort(byPower)[0]] });
 
+  // Auto sort: ways to split a hand into as few plays as possible, the best first. Every combination of up to two
+  // five-card hands is tried; the rest goes into threes, pairs and loose cards. Returns [{ groups, loose }]
+  function arrange(hand, max = 6) {
+    const h = [...hand].sort(byPower), n = h.length, F = plays(h).filter(o => o.combo.n === 5).map(o => ({ m: o.cards.reduce((s, c) => s | 1 << h.indexOf(c), 0), o }));
+    const cost = o => 3 - o.combo.t * 0.4 + o.cards.reduce((s, c) => s + (height(c) === 12 ? 6 : height(c) === 11 ? 1.5 : 0), 0); // keep the 2s free if possible
+    F.forEach(f => { f.c = cost(f.o); }); const found = [], seen = new Set(), full = (1 << n) - 1;
+    const rest = m => { const by = {}; for (let i = 0; i < n; i++) if (m >> i & 1) (by[height(h[i])] ??= []).push(h[i]); return Object.values(by); };
+    const memo = new Map(), value = m => { // number of plays and loose low cards in what is left
+      if (!memo.has(m)) { const cnt = Array(13).fill(0); for (let i = 0; i < n; i++) if (m >> i & 1) cnt[height(h[i])]++; let s = 0; for (let k = 0; k < 13; k++) if (cnt[k]) s += cnt[k] === 4 ? 200 : 100 + (cnt[k] === 1 ? (12 - k) * 0.5 : 0); memo.set(m, s); } return memo.get(m); };
+    const add = fs => { const m = fs.reduce((s, f) => s & ~f.m, full); found.push({ fs, m, s: fs.length * 100 + fs.reduce((s, f) => s + f.c, 0) + value(m) }); };
+    add([]); F.forEach((a, i) => { add([a]); for (let j = i + 1; j < F.length; j++) if (!(a.m & F[j].m)) add([a, F[j]]); });
+    found.sort((a, b) => a.s - b.s); const out = [];
+    for (const x of found) {
+      if (out.length >= max || x.s > found[0].s + 130) break;
+      const groups = x.fs.sort((a, b) => b.o.combo.t - a.o.combo.t).map(f => f.o.cards), loose = [];
+      rest(x.m).sort((a, b) => b.length - a.length || height(b[0]) - height(a[0])).forEach(g => { if (g.length === 4) groups.push(g.slice(0, 2), g.slice(2)); else if (g.length > 1) groups.push(g); else loose.push(g[0]); });
+      const key = groups.map(g => combo(g).t + ':' + g.map(height).sort().join()).sort().join('|'); if (seen.has(key)) continue; seen.add(key); // the same with other suits is not a new idea
+      out.push({ groups, loose: loose.sort(byPower) });
+    }
+    return out;
+  }
+
   // ---------- computer players: they only look at their own cards and at what everyone can see ----------
   const kinds = h => new Set(h.map(rank)).size;
   // about how many plays it takes to get rid of these cards. fives: the five-card hands in them
@@ -724,7 +746,7 @@ const PusoyEngine = (() => {
     return play(b.o);
   }
 
-  return { SUITS, RANKS, suit, rank, label, height, strength, power, byPower, points, butas, combo, beats, plays, PAY, LIMITS, cleanPay, startCoins, needCoins, minCoins, timeUp, createMatch, startRound, check, apply, options, chooseAction };
+  return { SUITS, RANKS, suit, rank, label, height, strength, power, byPower, points, butas, combo, beats, plays, PAY, LIMITS, cleanPay, startCoins, needCoins, minCoins, timeUp, createMatch, startRound, check, apply, options, arrange, chooseAction };
 })();
 // One online table: Tong-its with three seats, or Pusoy Dos with three or four. Pure logic: no network and no clock of its own, so the server, the tests
 // and the preview all run the same code. The room deals, checks every move and never sends anyone another player's cards.
@@ -748,7 +770,7 @@ const TongitsRoom = ((E, P) => {
   const BORROW = 15e3;        // extra time on the results when someone has no coins left, to visit Mang Jun
   const SLOW = 180e3;         // room without a timer: after this long the others may let the computer play one turn
   const VIEWERS = 10;
-  const BOTS = ['Cardo', 'Tess', 'Lito'];
+  const BOTS = ['Cardo', 'Birut', 'Lito'];
   const CODE = /^[A-HJ-NP-Z2-9]{5}$/; // no I, O, 0 or 1: they look alike
   const int = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : d);
   const cleanName = n => String(n ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12).trim();
@@ -1156,6 +1178,8 @@ async function sendPush(keys, sub, message) {
 const BANK = { LOAN: 1000, BACK: 1200, LOANS: 5, CUT: 0.2, START: 1000, GIFT: 500, DAY: 864e5, TOP: 50 };
 const bankDay = now => Math.floor(now / BANK.DAY);            // a new gift every day at 00:00 UTC
 const bankWeek = now => Math.floor((bankDay(now) + 3) / 7);   // weeks start on Monday, 00:00 UTC
+// Two names that look the same count as one: Ana, ana and A.n.a
+const nameTag = n => { const s = String(n || '').normalize('NFKC').toLowerCase(); return s.replace(/[\s._\-'’*]+/g, '') || s; };
 class TongitsBank {
   constructor(ctx) {
     this.ctx = ctx; this.sql = ctx.storage.sql;
@@ -1171,12 +1195,27 @@ class TongitsBank {
       CREATE TABLE IF NOT EXISTS phones (endpoint TEXT PRIMARY KEY, id TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS by_phone ON phones (id);
       CREATE TABLE IF NOT EXISTS keep (k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
     this.sql.exec('CREATE INDEX IF NOT EXISTS by_debt ON players (debt DESC)');
+    // v3.2: one player for each name. tag: the name without capitals and spaces, of the one player who owns it. hid: replaced by another wallet
+    if (!has.includes('tag')) this.ctx.storage.transactionSync(() => {
+      this.sql.exec("ALTER TABLE players ADD COLUMN tag TEXT NOT NULL DEFAULT ''"); this.sql.exec('ALTER TABLE players ADD COLUMN hid INTEGER NOT NULL DEFAULT 0');
+      this.sql.exec('CREATE INDEX IF NOT EXISTS by_tag ON players (tag)');
+      for (const p of this.sql.exec("SELECT id, name FROM players WHERE name != '' ORDER BY rounds DESC, seen DESC").toArray()) this.setName(p.id, this.freeName(p.name)); // most rounds first: that one keeps the name
+    });
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
+  owner(name) { return this.one('SELECT * FROM players WHERE tag = ? LIMIT 1', nameTag(name)); }
+  setName(id, name) { this.sql.exec('UPDATE players SET name = ?, tag = ? WHERE id = ?', name, nameTag(name), id); }
+  freeName(name) { let n = name, k = 2; while (this.owner(n)) n = name.slice(0, 11 - String(k).length).trim() + ' ' + k++; return n; }
+  // May this player have that name? A name nobody ever finished a round with is free again after a day
+  claim(p, name) {
+    const o = this.owner(name); if (o && o.id !== p.id) { if (o.rounds || o.seen > Date.now() - BANK.DAY) return false; this.sql.exec("UPDATE players SET name = '', tag = '' WHERE id = ?", o.id); }
+    this.setName(p.id, name); return true;
+  }
+  // name: what the phone calls itself. A name of someone else is not taken over: the player keeps the old one, or gets a number
   player(id, name) {
     const now = Date.now(); let p = this.one('SELECT * FROM players WHERE id = ?', id);
-    if (!p) { this.sql.exec('INSERT INTO players (id, name, coins, seen) VALUES (?, ?, ?, ?)', id, name || '', BANK.START, now); p = this.one('SELECT * FROM players WHERE id = ?', id); p.fresh = true; }
-    else if (name && name !== p.name) { this.sql.exec('UPDATE players SET name = ?, seen = ? WHERE id = ?', name, now, id); p.name = name; }
+    if (!p) { this.sql.exec('INSERT INTO players (id, coins, seen) VALUES (?, ?, ?)', id, BANK.START, now); p = { ...this.one('SELECT * FROM players WHERE id = ?', id), fresh: true }; }
+    if (name && (name !== p.name || !p.tag)) { this.sql.exec('UPDATE players SET seen = ? WHERE id = ?', now, id); if (!this.claim(p, name) && !p.tag) this.setName(id, this.freeName(name)); p = { ...this.one('SELECT * FROM players WHERE id = ?', id), fresh: p.fresh }; }
     return p;
   }
   pushKeys() { // made once, then kept
@@ -1209,6 +1248,8 @@ class TongitsBank {
   do(what, id, m) {
     const now = Date.now();
     if (what === 'me') return this.wallet(this.player(id, m.name));
+    if (what === 'name') { const p = this.player(id), n = m.name; return n && (n === p.name && p.tag || this.claim(p, n)) ? { name: n } : { taken: true }; } // before making or joining a room
+    if (what === 'retire') { if (m.to && m.to !== id && this.one('SELECT 1 AS x FROM players WHERE id = ?', id) && this.one('SELECT 1 AS x FROM players WHERE id = ?', m.to)) this.sql.exec("UPDATE players SET hid = 1, tag = '' WHERE id = ?", id); return {}; } // this phone now uses another wallet
     if (what === 'rooms') return this.sql.exec('SELECT data FROM tables WHERE at > ? ORDER BY free = 0, at DESC LIMIT 30', now - 3 * 3600e3).toArray().map(x => JSON.parse(x.data)).filter(t => !t.game || m.pd); // older phones only know Tong-its
     if (what === 'list') { // from a public room, when something in it changed
       if (m.table) this.sql.exec('INSERT OR REPLACE INTO tables (code, data, free, at) VALUES (?, ?, ?, ?)', m.room, JSON.stringify({ code: m.room, ...m.table }), (m.table.n || 3) - m.table.people.length, now); else this.sql.exec('DELETE FROM tables WHERE code = ?', m.room);
@@ -1248,10 +1289,10 @@ class TongitsBank {
       const p = this.player(id), w = bankWeek(now), list = q => q.toArray().map(x => ({ name: x.name || 'Player', won: x.n, me: x.id === id, good: !!x.good }));
       const mine = p.week === w ? p.week_won : 0;
       return {
-        week: list(this.sql.exec('SELECT id, name, good, week_won AS n FROM players WHERE week = ? ORDER BY week_won DESC, seen LIMIT ?', w, BANK.TOP)),
-        all: list(this.sql.exec('SELECT id, name, good, won AS n FROM players WHERE rounds > 0 ORDER BY won DESC, seen LIMIT ?', BANK.TOP)),
-        utang: list(this.sql.exec('SELECT id, name, 0 AS good, debt AS n FROM players WHERE debt > 0 ORDER BY debt DESC, seen LIMIT ?', BANK.TOP)),
-        me: { week: p.rounds && p.week === w ? { won: mine, rank: this.one('SELECT COUNT(*) AS n FROM players WHERE week = ? AND week_won > ?', w, mine).n + 1 } : null, all: p.rounds ? { won: p.won, rank: this.one('SELECT COUNT(*) AS n FROM players WHERE rounds > 0 AND won > ?', p.won).n + 1 } : null, utang: p.debt ? { won: p.debt, rank: this.one('SELECT COUNT(*) AS n FROM players WHERE debt > ?', p.debt).n + 1 } : null },
+        week: list(this.sql.exec('SELECT id, name, good, week_won AS n FROM players WHERE week = ? AND hid = 0 ORDER BY week_won DESC, seen LIMIT ?', w, BANK.TOP)),
+        all: list(this.sql.exec('SELECT id, name, good, won AS n FROM players WHERE rounds > 0 AND hid = 0 ORDER BY won DESC, seen LIMIT ?', BANK.TOP)),
+        utang: list(this.sql.exec('SELECT id, name, 0 AS good, debt AS n FROM players WHERE debt > 0 AND hid = 0 ORDER BY debt DESC, seen LIMIT ?', BANK.TOP)),
+        me: { week: p.rounds && p.week === w ? { won: mine, rank: this.one('SELECT COUNT(*) AS n FROM players WHERE week = ? AND hid = 0 AND week_won > ?', w, mine).n + 1 } : null, all: p.rounds ? { won: p.won, rank: this.one('SELECT COUNT(*) AS n FROM players WHERE rounds > 0 AND hid = 0 AND won > ?', p.won).n + 1 } : null, utang: p.debt ? { won: p.debt, rank: this.one('SELECT COUNT(*) AS n FROM players WHERE hid = 0 AND debt > ?', p.debt).n + 1 } : null },
         endsIn: ((w + 1) * 7 - 3) * BANK.DAY - now
       };
     }
@@ -1266,7 +1307,7 @@ class TongitsBank {
         for (const x of m.list) {
           if (!x.delta && !x.round) continue; // only asks what is in the wallet
           const p = this.player(x.pid), cut = x.round && x.delta > 0 ? Math.min(p.debt, Math.ceil(x.delta * BANK.CUT)) : 0; // Mang Jun's part of a win
-          this.sql.exec('UPDATE players SET coins = MAX(0, coins + ?1), won = won + ?1, week_won = CASE WHEN week = ?2 THEN week_won ELSE 0 END + ?1, week = ?2, rounds = rounds + ?3, seen = ?4 WHERE id = ?5', x.delta, w, x.round, now, x.pid);
+          this.sql.exec('UPDATE players SET coins = MAX(0, coins + ?1), won = won + ?1, week_won = CASE WHEN week = ?2 THEN week_won ELSE 0 END + ?1, week = ?2, rounds = rounds + ?3, hid = CASE WHEN ?3 > 0 THEN 0 ELSE hid END, seen = ?4 WHERE id = ?5', x.delta, w, x.round, now, x.pid);
           if (cut) { this.sql.exec('UPDATE players SET coins = coins - ?1, debt = debt - ?1, good = CASE WHEN debt = ?1 THEN 1 ELSE good END WHERE id = ?2', cut, x.pid); cuts[x.pid] = cut; }
         }
       });
@@ -1336,7 +1377,7 @@ class TongitsTable {
       if (at.busy) return; ws.serializeAttachment({ ...at, busy: 1 });
       if (KEY.test(m.key || '')) try {
         const id = await playerId(m.key), w = await askBank(this.env, { what: 'me', id, name: TongitsRoom.cleanName(m.name) });
-        m.pid = id; m.coins = w.coins; m.debt = w.debt;
+        m.pid = id; m.coins = w.coins; m.debt = w.debt; if (w.name) m.name = w.name; // the name that belongs to this wallet
       } catch (e) { return ws.close(1013, 'bank'); }
       if (ws.readyState !== 1) return;
       const r = m.watch === true ? this.room.watch(m) : this.room.join(m, at.code);
@@ -1373,14 +1414,14 @@ const worker = {
   async fetch(req, env) {
     const m = new URL(req.url).pathname.match(/^\/room\/([A-Z0-9]{5})$/);
     if (m && TongitsRoom.CODE.test(m[1]) && req.headers.get('Upgrade') === 'websocket') return env.TABLES.get(env.TABLES.idFromName(m[1])).fetch(req);
-    const what = (new URL(req.url).pathname.match(/^\/(me|gift|top|known|loan|repay|look|rooms|friends|unfriend|invite|alerts)$/) || [])[1], cors = { 'access-control-allow-origin': '*' };
+    const what = (new URL(req.url).pathname.match(/^\/(me|name|retire|gift|top|known|loan|repay|look|rooms|friends|unfriend|invite|alerts)$/) || [])[1], cors = { 'access-control-allow-origin': '*' };
     if (what && req.method === 'POST') {
       let b = {}; try { const t = await req.text(); if (t.length < 3000) b = JSON.parse(t) || {}; } catch (e) {}
       if (!KEY.test(b.key || '')) return Response.json({ error: 'key' }, { status: 400, headers: cors });
       if (what === 'look') { const c = String(b.code || ''); const r = TongitsRoom.CODE.test(c) ? await (await env.TABLES.get(env.TABLES.idFromName(c)).fetch('https://table/' + c)).json() : { room: false }; if (!r.room && TongitsRoom.CODE.test(c)) await askBank(env, { what: 'list', room: c, table: null }); return Response.json(r, { headers: cors }); }
-      return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off, game: b.game, pd: !!b.pd }), { headers: cors });
+      return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off, game: b.game, pd: !!b.pd, ...(what === 'retire' && KEY.test(b.to || '') ? { to: await playerId(b.to) } : {}) }), { headers: cors });
     }
-    return new Response('The Tong-its server is running (v3.1).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('The Tong-its server is running (v3.2).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
 export { TongitsTable, TongitsBank };
