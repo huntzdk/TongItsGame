@@ -4,6 +4,9 @@
   "main": "server.js",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
+  "keep_vars": true,
+  // every ten minutes: look how much of the free daily limit is used
+  "triggers": { "crons": ["*/10 * * * *"] },
   "durable_objects": { "bindings": [{ "name": "TABLES", "class_name": "TongitsTable" }, { "name": "BANK", "class_name": "TongitsBank" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TongitsTable"] }, { "tag": "v2", "new_sqlite_classes": ["TongitsBank"] }]
 }

@@ -1,5 +1,5 @@
 // Makes the game work offline. Online, it always tries for the newest files first.
-const CACHE = 'tongits-v3.3';
+const CACHE = 'tongits-v3.4';
 const FILES = ['./', 'manifest.webmanifest', 'baloo2.woff2', 'nunito.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -12,11 +12,13 @@ self.addEventListener('activate', e => {
 // An invite from a friend. The server sends { from, code }
 self.addEventListener('push', e => {
   let m = {}; try { m = e.data.json(); } catch (x) {}
+  if (m.admin) return e.waitUntil(self.registration.showNotification('Tong-its admin', { body: String(m.admin).slice(0, 120), icon: 'icon-192.png', tag: 'admin', data: { admin: 1 } }));
   const code = /^[A-HJ-NP-Z2-9]{5}$/.test(m.code) ? m.code : '';
   e.waitUntil(self.registration.showNotification('Tong-its', { body: `${String(m.from || 'A friend').slice(0, 12)} invites you to play${m.game === 'Pusoy Dos' ? ' Pusoy Dos' : ''}!`, icon: 'icon-192.png', tag: 'invite-' + code, data: { code } }));
 });
 self.addEventListener('notificationclick', e => {
-  e.notification.close(); const code = e.notification.data && e.notification.data.code;
+  e.notification.close(); if (e.notification.data && e.notification.data.admin) return e.waitUntil(self.clients.openWindow(self.registration.scope + 'admin.html'));
+  const code = e.notification.data && e.notification.data.code;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async all => {
     const w = all.find(c => c.url.startsWith(self.registration.scope));
     if (w) { try { await w.focus(); } catch (x) {} if (code) w.postMessage({ invite: code }); return; }
@@ -26,7 +28,7 @@ self.addEventListener('notificationclick', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  const page = e.request.mode === 'navigate';
+  const page = e.request.mode === 'navigate'; if (page && !/\/(index\.html)?$/.test(url.pathname)) return; // the admin page is not part of the app
   e.respondWith(caches.open(CACHE).then(async c => {
     const key = page ? './' : e.request;
     try {

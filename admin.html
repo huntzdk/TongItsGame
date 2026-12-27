@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tong-its admin</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Nunito;src:url(nunito.woff2) format('woff2');font-weight:200 1000}@font-face{font-family:'Baloo 2';src:url(baloo2.woff2) format('woff2');font-weight:400 800}
+:root{color-scheme:dark;--ink:#fff;--soft:#b3d6d9;--gold:#ffd23f;--panel:#053c46;--line:#1a6a74}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;height:100dvh;background:#0b656c linear-gradient(#0b656c,#07525a 40%,#043039) fixed;color:var(--ink);font:500 16px/1.4 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header,main,nav{width:100%;max-width:480px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px}h1{font:700 24px/1.1 'Baloo 2',sans-serif;margin:0;flex:1}.ex{font-size:14px;color:var(--soft)}
+main{flex:1;overflow:auto;padding:4px 16px 24px}h2{font-size:18px;font-weight:800;margin:26px 0 8px;color:var(--gold)}p{margin:0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:#03262d;border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;min-height:54px;color:var(--soft);font-weight:700;font-size:14px;display:grid;justify-items:center;align-content:center;gap:2px;border-radius:12px}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-pressed=true]{color:var(--gold);background:#0d5f6955}
+.hero{padding:10px 0 4px}.hero b{font:700 76px/.95 'Baloo 2',sans-serif;display:block;letter-spacing:-.02em}.hero strong{font-size:18px;font-weight:800}.soft{color:var(--soft);font-size:15px}
+.bar{height:14px;border-radius:99px;background:#02242b;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:#2fb5c4}.big.bar{height:22px;margin:12px 0 8px}.big.bar i{background:var(--gold)}
+.m{margin:14px 0 0}.m div:first-child{display:flex;justify-content:space-between;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);margin-top:20px}.tiles div{padding:10px 4px;text-align:center}.tiles b{display:block;font:700 30px/1 'Baloo 2',sans-serif}.tiles span{font-size:14px;color:var(--soft)}
+.wk{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:170px;margin-top:16px}.wk button{border:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:14px;color:var(--soft);position:relative;z-index:1}.wk i{display:block;width:24px;border-radius:4px 4px 0 0;background:#2fb5c4}.wk [aria-pressed=true]{color:#fff;font-weight:800}.wk [aria-pressed=true] i{background:var(--gold)}.wk .lim{position:absolute;left:0;right:0;top:20px;border-top:2px dashed #ff9aa4;font-size:14px;color:#ffc2c8;line-height:1}.wk .lim span{position:absolute;right:0;top:-18px}
+#wkt{margin-top:8px;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #14565f}.row>div{flex:1}.row b{display:block;font-weight:800;font-size:17px}.row small{font-size:14px;color:var(--soft);display:block}
+.b{min-height:44px;border:0;border-radius:12px;padding:0 14px;font-weight:800;font-size:15px;background:#27566a;flex:none}.red{background:#b3303c}.go{background:#e8850c}.wide{width:100%;min-height:50px;font-size:17px}
+.on{display:inline-block;width:10px;height:10px;border-radius:50%;background:#4be37c;margin-right:7px}.on.p{background:#ffa61f}
+.warn{color:#ffd08a!important}.warn::before{content:"⚠ "}
+.sw{width:58px;height:34px;border-radius:99px;border:0;background:#02242b;box-shadow:inset 0 0 0 2px var(--line);position:relative;flex:none}.sw::after{content:"";position:absolute;left:5px;top:5px;width:24px;height:24px;border-radius:50%;background:#a9c6ca;transition:.2s}.sw[aria-checked=true]{background:#1f9a4d}.sw[aria-checked=true]::after{transform:translateX(24px);background:#fff}
+.in{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:#032f38;padding:10px 14px;font-size:16px;margin:4px 0 8px;display:block}
+dialog{border:0;border-radius:22px;background:#0a4a54;color:#fff;width:min(380px,calc(100vw - 32px));padding:20px;box-shadow:0 0 0 2px #2a8c96,0 20px 60px #000}dialog::backdrop{background:#021a1fcc}dialog h3{margin:0 0 8px;font:700 24px/1.15 'Baloo 2',sans-serif}dialog .f{display:grid;gap:8px;margin-top:16px}
+#lf{display:grid;gap:12px;margin:0}.box{background:#ffd23f1c;border:1.5px solid #ffd23f;border-radius:14px;padding:12px;margin:12px 0;line-height:1.4}#gate{flex:1;display:grid;align-content:center;gap:12px;width:100%;max-width:400px;margin:auto;padding:20px;text-align:center}#gate h1{font-size:34px}
+#t{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#fff;color:#0a3a42;font-weight:800;padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:94vw}#t.s{opacity:1}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="gate"><h1>Tong-its admin</h1><form id="lf"><p class="soft">Only you know the password. You set it yourself in Cloudflare.</p><input class="in" id="pw" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password"><button class="b go wide">Open</button><p id="ge" role="alert" style="min-height:3em;margin-top:12px;font-weight:700;color:#ffd08a"></p></form></div>
+<header hidden><h1 id="ti">Today</h1><button class="b" id="rf">Refresh</button></header><main hidden></main>
+<nav hidden aria-label="Admin"><button data-v="today"><svg viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg>Today</button><button data-v="rooms"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="9" height="13" rx="2"/><path d="m11 5 7-1 2 12-5 1"/></svg>Rooms</button><button data-v="players"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 20c0-3-1-5-4-6"/></svg>Players</button><button data-v="tools"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Tools</button></nav>
+<dialog id="d"></dialog><div id="t" role="status"></div>
+<script>// Tong-its rules engine + AI. Pure logic, no DOM. Works in the browser and in Node.
+const TongitsEngine = (() => {
+  'use strict';
+
+  // ---------- cards ----------
+  // id 0..51: suit = floor(id/13) (0 spades, 1 hearts, 2 diamonds, 3 clubs), rank = id%13+1 (1=A .. 13=K)
+  const SUITS = ['♠', '♥', '♦', '♣'];
+  const SUIT_NAMES = ['spades', 'hearts', 'diamonds', 'clubs'];
+  const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const RANK_NAMES = ['', 'Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King'];
+  const suit = c => Math.floor(c / 13);
+  const rank = c => (c % 13) + 1;
+  const value = c => Math.min(rank(c), 10);
+  const isRed = c => suit(c) === 1 || suit(c) === 2;
+  const label = c => RANKS[rank(c)] + SUITS[suit(c)];
+  const longName = c => RANK_NAMES[rank(c)] + ' of ' + SUIT_NAMES[suit(c)];
+
+  const DEFAULT_RULES = {
+    ante: 10,               // each player adds this to the hits pot every round
+    hitsNeeded: 2,          // wins in a row that take the pot
+    sapawLock: true,        // a card that fits a meld on the table cannot be discarded
+    specialIsHouse: true,   // four of a kind or a 5+ straight flush in hand counts as a house
+    base: 10,               // practice chips per loser
+    tongitsMult: 2,         // Tong-its win: each loser pays this many stakes
+    fightLoserMult: 2,      // players who fought and lost pay double
+    laban: null, tongits: null, ace: null, special: null, // online tables can set each payment. null: worked out from the stake and the hits pot entry
+    noDebt: false,          // online: nobody pays more than they have, and the winner gets what is left
+    burnExtra: 1,           // burned (no house): a fee of this many hits pot entries, paid to the winner
+    challengerWinsTie: true // in a fight, a challenger beats the caller on a tie
+  };
+
+  // Every payment of a table in one place
+  const amounts = R => ({ entry: R.ante, win: R.base, laban: R.laban ?? R.base * (R.fightLoserMult ?? 2), tongits: R.tongits ?? R.base * (R.tongitsMult ?? 2), ace: R.ace ?? R.base, special: R.special ?? R.ante, burned: R.ante * (R.burnExtra ?? 1) });
+  // Coins needed to sit down at an online table: enough for two unlucky rounds, rounded up to 50.
+  // Unlucky: the entry, the highest payment, burned, two aces and one special secret
+  const badRound = R => { const A = amounts(R); return A.entry + Math.max(A.win, A.laban, A.tongits) + A.burned + A.ace * 2 + A.special; };
+  const minCoins = R => Math.ceil(badRound(R) * 2 / 50) * 50;
+
+  // ---------- rng ----------
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, rnd) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  const newDeck = () => Array.from({ length: 52 }, (_, i) => i);
+
+  // ---------- melds ----------
+  function meldType(cards) {
+    if (!cards || cards.length < 3) return null;
+    const r0 = rank(cards[0]);
+    if (cards.length <= 4 && cards.every(c => rank(c) === r0)) return 'set';
+    const s0 = suit(cards[0]);
+    if (!cards.every(c => suit(c) === s0)) return null;
+    const rs = cards.map(rank).sort((a, b) => a - b);
+    for (let i = 1; i < rs.length; i++) if (rs[i] !== rs[i - 1] + 1) return null;
+    return 'run'; // Ace is low only: A-2-3 is a run, Q-K-A is not
+  }
+  const isMeld = cards => meldType(cards) !== null;
+  const sortMeld = cards => cards.slice().sort((a, b) => rank(a) - rank(b) || suit(a) - suit(b));
+  const canLayOff = (meldCards, card) => isMeld(meldCards.concat([card]));
+  const handValue = cards => cards.reduce((s, c) => s + value(c), 0);
+
+  // Groups that pay extra when the winner still holds them in hand (secret)
+  function bonusType(cards) {
+    const t = meldType(cards);
+    if (t === 'set' && cards.length === 4) return 'quads';
+    if (t === 'run' && cards.length >= 5) return 'flush';
+    return null;
+  }
+
+  // All melds that can be formed from a set of cards
+  function candidateMelds(cards) {
+    const out = [];
+    const byRank = {};
+    cards.forEach(c => (byRank[rank(c)] = byRank[rank(c)] || []).push(c));
+    Object.values(byRank).forEach(g => {
+      if (g.length >= 3) {
+        if (g.length === 4) {
+          out.push(g.slice());
+          for (let skip = 0; skip < 4; skip++) out.push(g.filter((_, i) => i !== skip));
+        } else out.push(g.slice());
+      }
+    });
+    for (let s = 0; s < 4; s++) {
+      const inSuit = cards.filter(c => suit(c) === s).sort((a, b) => rank(a) - rank(b));
+      let i = 0;
+      while (i < inSuit.length) {
+        let j = i;
+        while (j + 1 < inSuit.length && rank(inSuit[j + 1]) === rank(inSuit[j]) + 1) j++;
+        for (let a = i; a <= j; a++) for (let b = a + 2; b <= j; b++) out.push(inSuit.slice(a, b + 1));
+        i = j + 1;
+      }
+    }
+    return out;
+  }
+
+  // Best split of a hand into melds + deadwood: lowest deadwood value, then most bonus groups
+  // Puro: two cards that need one more to become a group. A pair, two in a row of one suit, or a gap of one in the same suit
+  function isPuro(a, b) {
+    return rank(a) === rank(b) || (suit(a) === suit(b) && Math.abs(rank(a) - rank(b)) <= 2);
+  }
+  // Splits cards into as many puro pairs as possible. On a tie, pairs and neighbours come before gaps
+  function puroPairs(hand) {
+    const memo = new Map();
+    function solve(cards) {
+      if (cards.length < 2) return { n: 0, q: 0, pairs: [] };
+      const key = cards.join();
+      if (memo.has(key)) return memo.get(key);
+      const [a, ...rest] = cards;
+      let best = solve(rest);
+      rest.forEach((b, i) => {
+        if (!isPuro(a, b)) return;
+        const r = solve(rest.filter((_, j) => j !== i));
+        const n = r.n + 1, q = r.q + (suit(a) === suit(b) && Math.abs(rank(a) - rank(b)) === 2 ? 0 : 1);
+        if (n > best.n || (n === best.n && q > best.q)) best = { n, q, pairs: [[a, b]].concat(r.pairs) };
+      });
+      memo.set(key, best);
+      return best;
+    }
+    const pairs = solve(hand.slice().sort((a, b) => a - b)).pairs;
+    const used = new Set(pairs.flat());
+    return { pairs, loose: hand.filter(c => !used.has(c)) };
+  }
+
+  function bestPartition(hand, bonusFirst = false) {
+    const cards = hand.slice();
+    const n = cards.length;
+    const idx = new Map(cards.map((c, i) => [c, i]));
+    const cands = candidateMelds(cards).map(m => ({ cards: m, bonus: bonusType(m) !== null, mask: m.reduce((s, c) => s | (1 << idx.get(c)), 0) }));
+    const memo = new Map();
+    function solve(mask) { // mask = cards still unassigned
+      if (mask === 0) return { dw: 0, b: 0, melds: [] };
+      if (memo.has(mask)) return memo.get(mask);
+      let i = 0; while (!(mask & (1 << i))) i++;
+      const rest = solve(mask & ~(1 << i));
+      let best = { dw: rest.dw + value(cards[i]), b: rest.b, melds: rest.melds };
+      for (const m of cands) {
+        if (!(m.mask & (1 << i)) || (m.mask & mask) !== m.mask) continue;
+        const r = solve(mask & ~m.mask);
+        const b = r.b + (m.bonus ? 1 : 0);
+        const better = bonusFirst ? b > best.b || (b === best.b && r.dw < best.dw) : r.dw < best.dw || (r.dw === best.dw && b > best.b);
+        if (better) best = { dw: r.dw, b, melds: [m.cards].concat(r.melds) };
+      }
+      memo.set(mask, best);
+      return best;
+    }
+    const res = solve(n ? (1 << n) - 1 : 0);
+    const used = new Set(res.melds.flat());
+    return { melds: res.melds, deadwood: cards.filter(c => !used.has(c)), value: res.dw };
+  }
+  const deadwoodValue = hand => bestPartition(hand).value;
+
+  // ---------- game state ----------
+  function createMatch(opts = {}) {
+    const names = opts.names || ['You', 'Cardo', 'Birut'];
+    return {
+      rules: Object.assign({}, DEFAULT_RULES, opts.rules || {}),
+      seed: opts.seed >>> 0 || ((Math.random() * 2 ** 32) >>> 0),
+      round: 0,
+      pot: 0, streak: { p: null, n: 0 },
+      dealer: opts.dealer ?? 0,
+      players: names.map((name, i) => ({ name, chips: opts.chips ?? 1000, hand: [], blocked: false, seat: i, wins: 0 })),
+      melds: [], stock: [], discard: [], turn: 0, phase: 'idle', firstTurn: true,
+      fight: null, result: null, log: [], lastStockDrawer: null, moves: 0
+    };
+  }
+
+  // The online server passes its own random numbers, so nobody can work out the deck from a seed
+  function startRound(st, rnd) {
+    st.round++;
+    rnd = rnd || mulberry32(st.seed + st.round * 7919);
+    const deck = shuffle(newDeck(), rnd);
+    st.players.forEach(p => { p.hand = []; p.blocked = false; p.turns = 0; });
+    st.melds = []; st.discard = []; st.fight = null; st.result = null; st.log = []; st.moves = 0;
+    st.lastStockDrawer = null;
+    // dealer gets 13, others 12; 15 left in the stock
+    for (let k = 0; k < 3; k++) {
+      const p = (st.dealer + k) % 3;
+      st.players[p].hand = deck.splice(0, k === 0 ? 13 : 12);
+    }
+    st.stock = deck;
+    st.players.forEach(p => { p.chips -= st.rules.ante; st.pot += st.rules.ante; });
+    st.turn = st.dealer;
+    st.phase = 'play'; // dealer skips the draw on the first turn
+    st.firstTurn = true;
+    log(st, `Round ${st.round}. Dealer: ${st.players[st.dealer].name}, starting with 13 cards.`);
+    return st;
+  }
+
+  function log(st, msg) { st.log.push(msg); if (st.log.length > 60) st.log.shift(); }
+  const hasMeld = (st, p) => st.melds.some(m => m.owner === p);
+  // A four of a kind or a 5+ card straight flush in hand is as good as a house:
+  // the player can fight back, win by Tong-its and is not burned, without melding anything. Calling a fight needs a meld on the table
+  const hasSpecial = hand => candidateMelds(hand).some(m => bonusType(m) !== null);
+  const hasHouse = (st, p) => hasMeld(st, p) || (st.rules.specialIsHouse && hasSpecial(st.players[p].hand));
+  const top = st => st.discard[st.discard.length - 1];
+  const inHand = (st, p, cards) => cards.every(c => st.players[p].hand.includes(c)) && new Set(cards).size === cards.length;
+  function removeFromHand(st, p, cards) { const h = st.players[p].hand; cards.forEach(c => h.splice(h.indexOf(c), 1)); }
+
+  // Returns null if legal, else a short reason the player can read
+  const allGrouped = hand => deadwoodValue(hand) === 0;
+  function check(st, p, a) {
+    if (st.phase === 'over') return 'The round is over.';
+    if (a.type === 'respond') {
+      if (st.phase !== 'fight') return 'No fight to answer.';
+      if (!st.fight.pending.includes(p)) return 'You have already answered.';
+      if (a.choice === 'fight' && !hasHouse(st, p)) return 'You need a meld on the table, a four of a kind or a straight flush to fight.';
+      if (a.choice !== 'fight' && a.choice !== 'fold') return 'Choose fight or fold.';
+      return null;
+    }
+    if (st.phase === 'fight') return 'Waiting for the fight to be answered.';
+    if (p !== st.turn) return 'It is not your turn.';
+    const P = st.players[p];
+    switch (a.type) {
+      case 'draw':
+        if (st.phase !== 'start') return 'You have already drawn this turn.';
+        if (!st.stock.length) return 'The stock is empty.';
+        return null;
+      case 'take': {
+        if (st.phase !== 'start') return 'You have already drawn this turn.';
+        if (!st.discard.length) return 'The discard pile is empty.';
+        const cards = a.cards || [];
+        if (cards.length < 2) return 'Select at least 2 cards from your hand that make a meld with the top discard.';
+        if (!inHand(st, p, cards)) return 'Those cards are not in your hand.';
+        if (!isMeld(cards.concat([top(st)]))) return `${label(top(st))} does not make a meld with the selected cards.`;
+        return null;
+      }
+      case 'meld': {
+        if (st.phase !== 'play') return 'Draw a card first.';
+        const cards = a.cards || [];
+        if (cards.length < 3) return 'A meld needs at least 3 cards.';
+        if (!inHand(st, p, cards)) return 'Those cards are not in your hand.';
+        if (!isMeld(cards)) return 'Not a valid meld: use 3–4 of a kind, or 3+ in a row of one suit.';
+        return null;
+      }
+      case 'layoff': {
+        if (st.phase !== 'play') return 'Draw a card first.';
+        const m = st.melds[a.meld];
+        if (!m) return 'Pick a meld on the table.';
+        if (!inHand(st, p, [a.card])) return 'That card is not in your hand.';
+        if (!canLayOff(m.cards, a.card)) return `${label(a.card)} does not fit that meld.`;
+        return null;
+      }
+      case 'discard':
+        if (st.phase !== 'play') return 'Draw a card first.';
+        if (!inHand(st, p, [a.card])) return 'That card is not in your hand.';
+        if (st.rules.sapawLock && layoffTargets(st, a.card).length) return `${label(a.card)} fits a meld on the table (sapaw), so it can’t be discarded.`;
+        return null;
+      case 'tongits':
+        if (st.phase !== 'play') return 'Draw a card first.';
+        if (!hasHouse(st, p)) return 'You need a house: lay down one meld first.';
+        if (!allGrouped(P.hand)) return 'Every card in your hand must be part of a group.';
+        return null;
+      case 'callFight':
+        if (st.phase !== 'start') return 'Call a fight at the start of your turn, before drawing.';
+        if (!hasMeld(st, p)) return hasHouse(st, p) ? 'Lay down a meld first to call a fight. With only a secret group you can fight back when someone else calls.' : 'You need a meld on the table to call a fight.';
+        if (P.blocked) return 'Someone laid off on your meld, so you cannot call a fight this turn.';
+        return null;
+    }
+    return 'Unknown action.';
+  }
+
+  function apply(st, p, a) {
+    const err = check(st, p, a);
+    if (err) throw new Error(err);
+    const P = st.players[p];
+    st.moves++;
+    switch (a.type) {
+      case 'draw': {
+        const c = st.stock.pop();
+        P.hand.push(c);
+        if (!st.stock.length) st.lastStockDrawer = p;
+        st.phase = 'play';
+        log(st, `${P.name} drew from the stock.`);
+        break;
+      }
+      case 'take': {
+        const c = st.discard.pop();
+        removeFromHand(st, p, a.cards);
+        const cards = sortMeld(a.cards.concat([c]));
+        st.melds.push({ owner: p, cards, type: meldType(cards) });
+        st.phase = 'play';
+        log(st, `${P.name} took ${label(c)} and melded ${cards.map(label).join(' ')}.`);
+        afterHandChange(st, p);
+        break;
+      }
+      case 'meld': {
+        removeFromHand(st, p, a.cards);
+        const cards = sortMeld(a.cards);
+        st.melds.push({ owner: p, cards, type: meldType(cards) });
+        log(st, `${P.name} melded ${cards.map(label).join(' ')}.`);
+        afterHandChange(st, p);
+        break;
+      }
+      case 'layoff': {
+        const m = st.melds[a.meld];
+        removeFromHand(st, p, [a.card]);
+        m.cards = sortMeld(m.cards.concat([a.card]));
+        if (rank(a.card) === 1) m.aces = (m.aces || []).concat([a.card]); // pays the owner of the meld like a pocket ace
+        if (m.owner !== p) st.players[m.owner].blocked = true;
+        log(st, `${P.name} laid off ${label(a.card)} on ${m.owner === p ? 'own' : (st.players[m.owner].name === 'You' ? 'your' : st.players[m.owner].name + '’s')} meld.${rank(a.card) === 1 ? ' The ace counts as a special card.' : ''}`);
+        afterHandChange(st, p);
+        break;
+      }
+      case 'discard': {
+        removeFromHand(st, p, [a.card]);
+        st.discard.push(a.card);
+        log(st, `${P.name} discarded ${label(a.card)}.`);
+        // with a house, groups still in hand are secret and do not need to be laid down
+        if (hasHouse(st, p) && allGrouped(P.hand)) { endTongits(st, p); break; }
+        P.blocked = false; P.turns = (P.turns ?? 9) + 1;
+        st.firstTurn = false;
+        if (!st.stock.length) { endStockOut(st); break; }
+        st.turn = (p + 1) % 3;
+        st.phase = 'start';
+        break;
+      }
+      case 'tongits': endTongits(st, p); break;
+      case 'callFight': {
+        const others = [1, 2].map(k => (p + k) % 3);
+        st.fight = { caller: p, responses: {}, pending: [] };
+        others.forEach(o => {
+          if (hasHouse(st, o)) st.fight.pending.push(o);
+          else st.fight.responses[o] = 'burned';
+        });
+        st.phase = 'fight';
+        log(st, `${P.name} called a fight!`);
+        if (!st.fight.pending.length) resolveFight(st);
+        break;
+      }
+      case 'respond': {
+        st.fight.pending = st.fight.pending.filter(x => x !== p);
+        st.fight.responses[p] = a.choice;
+        log(st, `${P.name}: ${a.choice === 'fight' ? 'fight' : 'fold'}.`);
+        if (!st.fight.pending.length) resolveFight(st);
+        break;
+      }
+    }
+    return st;
+  }
+
+  function afterHandChange(st, p) {
+    if (!st.players[p].hand.length) endTongits(st, p);
+  }
+
+  // What the winner's special cards are worth: each loser pays `each`. Hidden four of a kinds and straight flushes,
+  // aces in the hand, and aces that were added (sapaw) to the winner's melds, by anyone
+  function secretBonus(st, p) {
+    const hand = st.players[p].hand, A = amounts(st.rules);
+    const groups = bestPartition(hand, true).melds.filter(m => bonusType(m)).map(m => ({ type: bonusType(m), cards: sortMeld(m), amount: A.special }));
+    const aces = hand.filter(c => rank(c) === 1);
+    const laid = st.melds.filter(m => m.owner === p).flatMap(m => m.aces || []);
+    return { groups, aces, laid, ace: A.ace, acesAmount: aces.length * A.ace, laidAmount: laid.length * A.ace, each: groups.length * A.special + (aces.length + laid.length) * A.ace };
+  }
+
+  // whyFor(i): what loser i pays for: 'win', 'laban' or 'tongits'
+  function settle(st, winner, kind, whyFor, extra) {
+    const R = st.rules, A = amounts(R);
+    const bonus = secretBonus(st, winner);
+    const pays = {};
+    let total = 0;
+    st.players.forEach((P, i) => {
+      if (i === winner) return;
+      const burned = !hasHouse(st, i);
+      const why = whyFor(i), normal = A[why], burnFee = burned ? A.burned : 0;
+      const full = normal + burnFee + bonus.each, amt = R.noDebt ? Math.min(full, Math.max(0, P.chips)) : full;
+      pays[i] = { amount: amt, short: full - amt, burned, why, normal, burnFee, bonus: bonus.each };
+      P.chips -= amt; total += amt;
+    });
+    st.players[winner].chips += total;
+    st.players[winner].wins++;
+    if (bonus.each) log(st, `Secret bonus for ${st.players[winner].name}: +${bonus.each} from each player.`);
+    // hits: two wins in a row take the pot, then the count starts over
+    st.streak = st.streak.p === winner ? { p: winner, n: st.streak.n + 1 } : { p: winner, n: 1 };
+    let hit = 0;
+    if (st.streak.n >= R.hitsNeeded) {
+      hit = st.pot; st.pot = 0; st.players[winner].chips += hit;
+      st.streak = { p: null, n: 0 };
+      log(st, `Hits! ${st.players[winner].name} won ${R.hitsNeeded} in a row: +${hit} from the pot.`);
+    }
+    st.result = Object.assign({
+      winner, kind, pays, total, hit, bonus,
+      deadwood: st.players.map(P => deadwoodValue(P.hand)),
+      hands: st.players.map(P => P.hand.slice())
+    }, extra || {});
+    st.phase = 'over';
+    st.dealer = winner; // winner deals next round
+  }
+
+  function endTongits(st, p) {
+    log(st, `Tong-its! ${st.players[p].name}: ${st.players[p].hand.length ? 'every card grouped' : 'no cards left'}.`);
+    settle(st, p, 'tongits', () => 'tongits');
+  }
+
+  // Lowest deadwood wins; ties go to `tieOrder` order
+  function lowest(st, contenders, tieOrder) {
+    const dw = contenders.map(i => ({ i, v: deadwoodValue(st.players[i].hand) }));
+    const min = Math.min(...dw.map(d => d.v));
+    const tied = dw.filter(d => d.v === min).map(d => d.i);
+    return tieOrder.find(i => tied.includes(i));
+  }
+
+  function resolveFight(st) {
+    const f = st.fight, c = f.caller;
+    const fighters = [1, 2].map(k => (c + k) % 3).filter(i => f.responses[i] === 'fight');
+    const contenders = [c].concat(fighters);
+    const tieOrder = st.rules.challengerWinsTie ? fighters.concat([c]) : [c].concat(fighters);
+    const winner = fighters.length ? lowest(st, contenders, tieOrder) : c;
+    log(st, fighters.length ? `Fight won by ${st.players[winner].name}.` : `Nobody fought, so the caller ${st.players[c].name} wins.`);
+    settle(st, winner, 'fight', i => (contenders.includes(i) ? 'laban' : 'win'), { caller: c, responses: Object.assign({}, f.responses) });
+  }
+
+  function endStockOut(st) {
+    const order = [0, 1, 2].map(k => (st.lastStockDrawer + k) % 3);
+    let contenders = order.filter(i => hasHouse(st, i));
+    if (!contenders.length) contenders = order;
+    const winner = lowest(st, contenders, order), dw = i => deadwoodValue(st.players[i].hand);
+    const tie = contenders.filter(i => dw(i) === dw(winner)).length > 1; // then the last bunot wins, or else the next player after them
+    log(st, `The stock ran out. Lowest hand: ${st.players[winner].name}.`);
+    settle(st, winner, 'stock', () => 'win', { last: st.lastStockDrawer, tie });
+  }
+
+  // ---------- helpers for the UI ----------
+  function layoffTargets(st, card) {
+    return st.melds.map((m, i) => (canLayOff(m.cards, card) ? i : -1)).filter(i => i >= 0);
+  }
+  // Pairs of hand cards that would let player p take the top discard
+  function takeOptions(st, p) {
+    if (!st.discard.length) return [];
+    const t = top(st);
+    return candidateMelds(st.players[p].hand.concat([t])).filter(m => m.includes(t) && m.length >= 3).map(m => m.filter(c => c !== t));
+  }
+
+  // ---------- AI ----------
+  // Uses only its own hand plus public information (melds, discards, hand sizes).
+  const LEVELS = {
+    easy:   { callAt: 4,  fightAt: 6,  noise: 6, takeGain: 6 },
+    normal: { callAt: 8,  fightAt: 9,  noise: 1.5, takeGain: 3 },
+    hard:   { callAt: 10, fightAt: 11, noise: 0, takeGain: 1 }
+  };
+
+  function seenCards(st) { // public: discards + melds
+    return new Set(st.discard.concat(...st.melds.map(m => m.cards)));
+  }
+
+  function discardChoice(st, p, level, rnd) {
+    const L = LEVELS[level] || LEVELS.normal;
+    const hand = st.players[p].hand;
+    const part = bestPartition(hand);
+    const legal = c => !st.rules.sapawLock || !layoffTargets(st, c).length;
+    let pool = part.deadwood.filter(legal);
+    if (!pool.length) pool = hand.filter(legal);
+    if (!pool.length) return null;
+    const seen = level === 'hard' ? seenCards(st) : new Set();
+    const live = c => !seen.has(c);
+    let best = null, bestScore = -Infinity;
+    for (const c of pool) {
+      let keep = 0;
+      for (const o of pool) {
+        if (o === c) continue;
+        if (rank(o) === rank(c)) { // pair: needs one of the 2 other cards of this rank
+          const outs = [0, 1, 2, 3].map(s => s * 13 + rank(c) - 1).filter(x => x !== c && x !== o && live(x)).length;
+          keep += outs ? 3 + outs * 1.5 : 0;
+        } else if (suit(o) === suit(c) && Math.abs(rank(o) - rank(c)) <= 2) {
+          const lo = Math.min(rank(o), rank(c)), hi = Math.max(rank(o), rank(c));
+          const needs = hi - lo === 1 ? [lo - 1, hi + 1] : [lo + 1];
+          const outs = needs.filter(r => r >= 1 && r <= 13).map(r => suit(c) * 13 + r - 1).filter(live).length;
+          keep += outs ? 2 + outs * 1.5 : 0;
+        }
+      }
+      // feeding: the next player could take a card that fits public melds' neighbours less often; mild penalty
+      const fitsTable = layoffTargets(st, c).length ? 2 : 0;
+      const score = value(c) * 1.2 - keep - fitsTable + (L.noise ? rnd() * L.noise : 0);
+      if (score > bestScore) { bestScore = score; best = c; }
+    }
+    return best;
+  }
+
+  function chooseAction(st, p, level = 'normal', rnd = Math.random) {
+    const L = LEVELS[level] || LEVELS.normal;
+    const P = st.players[p];
+    if (st.phase === 'fight') {
+      if (!st.fight.pending.includes(p)) return null;
+      if (!hasHouse(st, p)) return { type: 'respond', choice: 'fold' };
+      const dw = deadwoodValue(P.hand);
+      const callerCards = st.players[st.fight.caller].hand.length;
+      // Early in the round few points are rare, so it fights back with more: less than 35 after its first turn, then 30, 25 and 20 (the owner's numbers)
+      const early = [34, 34, 29, 24, 19][P.turns] ?? 15;
+      const at = Math.max(early, L.fightAt + (level === 'hard' ? Math.max(0, callerCards - 3) * 1.5 : 0));
+      return { type: 'respond', choice: dw <= at ? 'fight' : 'fold' };
+    }
+    if (p !== st.turn || st.phase === 'over') return null;
+
+    if (st.phase === 'start') {
+      if (!check(st, p, { type: 'callFight' })) {
+        const dw = deadwoodValue(P.hand);
+        const oppMin = Math.min(...[1, 2].map(k => st.players[(p + k) % 3].hand.length));
+        const at = L.callAt - (level === 'hard' && oppMin <= 3 ? 4 : 0);
+        if (dw <= at) return { type: 'callFight' };
+      }
+      // take the discard if it makes a meld and helps enough
+      const opts = takeOptions(st, p);
+      if (opts.length) {
+        const now = deadwoodValue(P.hand);
+        let bestOpt = null, bestDw = Infinity;
+        for (const o of opts) {
+          const rest = P.hand.filter(c => !o.includes(c));
+          const dw = deadwoodValue(rest);
+          if (dw < bestDw) { bestDw = dw; bestOpt = o; }
+        }
+        // after taking, a discard is still required, so compare to now minus typical discard
+        const gain = now - bestDw;
+        if (gain >= L.takeGain || !st.stock.length) return { type: 'take', cards: bestOpt };
+      }
+      return { type: 'draw' };
+    }
+
+    // play phase: expose melds, lay off deadwood, then discard
+    const part = bestPartition(P.hand);
+    if (!check(st, p, { type: 'tongits' })) return { type: 'tongits' };
+    // first meld is the house; after that normal and hard keep the rest secret
+    if (part.melds.length && (!hasHouse(st, p) || level === 'easy')) {
+      // keep groups that pay a secret bonus hidden if another one can be the house
+      const cost = m => (bonusType(m) ? 10 : 0) + m.filter(c => rank(c) === 1).length;
+      return { type: 'meld', cards: part.melds.slice().sort((a, b) => cost(a) - cost(b))[0] };
+    }
+    for (const c of part.deadwood) {
+      const t = layoffTargets(st, c);
+      if (t.length) {
+        const own = t.find(i => st.melds[i].owner === p);
+        if (rank(c) === 1) { // an ace pays the owner of the meld
+          if (own === undefined && part.deadwood.length > 1) continue;
+          return { type: 'layoff', card: c, meld: own ?? t[0] };
+        }
+        const other = t.find(i => st.melds[i].owner !== p); // laying on others also blocks their fight call
+        return { type: 'layoff', card: c, meld: other ?? t[0] };
+      }
+    }
+    const out = discardChoice(st, p, level, rnd);
+    if (out === null) return { type: 'layoff', card: P.hand[0], meld: layoffTargets(st, P.hand[0])[0] };
+    return { type: 'discard', card: out };
+  }
+
+  // ready-made chat messages. In public rooms the server accepts nothing else
+  const CHAT = { emoji: ['😂', '👏', '🔥', '😭', '😎', '🎉'], quick: ['Ang galing!', 'Sayang!', 'Laban na!', 'Bilis naman!', 'Wait lang', 'Suwerte!', 'Isa pa!', 'Good game!'] };
+
+  return {
+    CHAT, SUITS, RANKS, DEFAULT_RULES, LEVELS, amounts, minCoins,
+    suit, rank, value, isRed, label, longName,
+    mulberry32, shuffle, newDeck,
+    meldType, bonusType, secretBonus, isMeld, sortMeld, canLayOff, handValue, candidateMelds, bestPartition, isPuro, puroPairs, deadwoodValue,
+    createMatch, startRound, check, apply, hasMeld, hasHouse, hasSpecial, top, layoffTargets, takeOptions, chooseAction
+  };
+})();
+// Pusoy Dos rules engine + computer players. Pure logic, no DOM. Works in the browser and in Node.
+// Rules agreed with the owner: see RULES-PUSOY-DOS.md. Cards have the same numbers as in engine.js.
+const PusoyEngine = (() => {
+  'use strict';
+  const SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const suit = c => Math.floor(c / 13), rank = c => (c % 13) + 1, label = c => RANKS[rank(c)] + SUITS[suit(c)];
+  const SUIT_ORDER = [1, 2, 3, 0];                 // clubs lowest, then spades, hearts, diamonds highest
+  const strength = c => SUIT_ORDER[suit(c)];
+  const height = c => (rank(c) + 10) % 13;         // 3 is 0 ... ace is 11, 2 is 12
+  const power = c => height(c) * 4 + strength(c);  // 3 of clubs is 0, 2 of diamonds is 51
+  const byPower = (a, b) => power(a) - power(b);
+  const points = c => Math.min(10, rank(c));       // butasan: ace 1, 2 to 10 their number, J Q K 10
+  const butas = hand => hand.reduce((s, c) => s + points(c), 0);
+  const TYPES = ['Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'];
+  const NAMES = { 1: 'Aces', 6: '6s', 11: 'Jacks', 12: 'Queens', 13: 'Kings' };
+
+  // What a set of cards is, or null. n: number of cards, t: kind of five-card hand, k: what decides between two of the same kind
+  function combo(cards) {
+    const n = cards.length; if (!n || n > 5 || n === 4) return null;
+    const s = [...cards].sort(byPower), top = s[n - 1], many = NAMES[rank(top)] || rank(top) + 's';
+    if (n < 4) {
+      if (!s.every(c => rank(c) === rank(top))) return null;
+      return n === 1 ? { n, t: 0, k: [power(top)], name: label(top) } : { n, t: 0, k: [height(top), strength(top)], name: (n === 2 ? 'Pair of ' : 'Three ') + many };
+    }
+    const by = new Map(); cards.forEach(c => by.set(rank(c), [...(by.get(rank(c)) || []), c]));
+    const groups = [...by.values()].sort((a, b) => b.length - a.length), rs = [...by.keys()].sort((a, b) => a - b);
+    const flush = cards.every(c => suit(c) === suit(top));
+    let run = null; // an ace is low in A-2-3-4-5 and high in 10-J-Q-K-A. No other straight goes past the ace
+    if (rs.length === 5) { if (rs[4] - rs[0] === 4) run = [rs[4], strength(by.get(rs[4])[0])]; else if (rs.join() === '1,10,11,12,13') run = [14, strength(by.get(1)[0])]; }
+    const make = (t, k) => ({ n, t, k, name: TYPES[t] });
+    if (run && flush) return make(4, run);
+    if (groups[0].length === 4) return make(3, [height(groups[0][0])]);
+    if (groups[0].length === 3 && groups.length === 2) return make(2, [height(groups[0][0])]);
+    if (flush) return make(1, [strength(top), ...s.map(height).reverse()]); // the suit decides first
+    return run ? make(0, run) : null;
+  }
+  function beats(a, b) {
+    if (!a || !b || a.n !== b.n) return false;
+    if (a.t !== b.t) return a.t > b.t;
+    for (let i = 0; i < a.k.length; i++) if (a.k[i] !== b.k[i]) return a.k[i] > b.k[i];
+    return false;
+  }
+  // Every combination in a hand
+  function plays(hand) {
+    const out = [], h = [...hand].sort(byPower), n = h.length, add = cards => { const x = combo(cards); if (x) out.push({ cards, combo: x }); };
+    for (let a = 0; a < n; a++) {
+      add([h[a]]);
+      for (let b = a + 1; b < n; b++) {
+        if (rank(h[a]) === rank(h[b])) { add([h[a], h[b]]); for (let c = b + 1; c < n; c++) if (rank(h[c]) === rank(h[a])) add([h[a], h[b], h[c]]); }
+        for (let c = b + 1; c < n; c++) for (let d = c + 1; d < n; d++) for (let e = d + 1; e < n; e++) add([h[a], h[b], h[c], h[d], h[e]]);
+      }
+    }
+    return out;
+  }
+
+  // ---------- a match ----------
+  const PAY = { way: 'butasan', fixed: 50, point: 2 };
+  const LIMITS = { fixed: [1, 5000, 1], point: [1, 100, 1] };
+  function cleanPay(p = {}) {
+    const f = k => { const [lo, hi, step] = LIMITS[k], v = Math.round(+p[k] / step) * step; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : PAY[k]; };
+    return { way: p.way === 'fixed' ? 'fixed' : 'butasan', fixed: f('fixed'), point: f('point') };
+  }
+  const startCoins = pay => Math.max(1000, pay.way === 'fixed' ? pay.fixed * 20 : pay.point * 400);
+  const needCoins = pay => (pay.way === 'fixed' ? pay.fixed : pay.point * 40); // for one ordinary bad round
+  // To sit down in a room: enough for two bad rounds. A bad round is a doubled fixed amount, or 100 points (50 points left, doubled)
+  const badRound = pay => (pay.way === 'fixed' ? pay.fixed * 2 : pay.point * 100);
+  const minCoins = pay => Math.ceil(badRound(pay) * 2 / 50) * 50;
+  function createMatch({ names, coins, pay } = {}) {
+    names = names || ['You', 'Cardo', 'Boyet', 'Birut']; pay = cleanPay(pay);
+    return { game: 'pusoy', phase: 'over', round: 0, pay, result: null, log: [], players: names.map((name, i) => ({ name, chips: coins ? coins[i] : startCoins(pay), hand: [], pass: false, wins: 0 })) };
+  }
+  const say = (st, i, you, they, rest) => st.log.push(`${st.players[i].name} ${st.players[i].name === 'You' ? you : they}${rest}`);
+  function startRound(st, rnd = Math.random) {
+    const d = Array.from({ length: 52 }, (_, i) => i);
+    for (let i = 51; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    st.players.forEach((P, i) => { P.hand = d.slice(i * 13, i * 13 + 13); P.pass = false; }); // with 3 players the other 13 cards are not used
+    const low = st.players.flatMap(P => P.hand).sort(byPower)[0];
+    Object.assign(st, { phase: 'play', round: st.round + 1, last: null, used: [], passes: 0, must: low, turn: st.players.findIndex(P => P.hand.includes(low)), result: null, moves: 0, log: [] });
+    say(st, st.turn, 'have', 'has', ` the lowest card, ${label(low)}, and ${st.players[st.turn].name === 'You' ? 'start' : 'starts'}.`);
+    return st;
+  }
+  // a: { type: 'play', cards } or { type: 'pass' }. Returns what is wrong, or ''
+  function check(st, p, a) {
+    if (st.phase !== 'play') return 'The round is over.';
+    if (st.turn !== p) return 'It’s not your turn.';
+    if (a && a.type === 'pass') return st.last ? '' : 'You start this pile, so you have to play.';
+    if (!a || a.type !== 'play' || !Array.isArray(a.cards)) return 'That’s not possible.';
+    const h = st.players[p].hand; if (new Set(a.cards).size !== a.cards.length || !a.cards.every(c => h.includes(c))) return 'You don’t have those cards.';
+    const x = combo(a.cards); if (!x) return a.cards.length ? 'Those cards are not a combination.' : 'Choose cards first.';
+    if (st.must !== null && !a.cards.includes(st.must)) return `The first play needs ${label(st.must)}.`;
+    if (st.last && x.n !== st.last.combo.n) return `You need ${st.last.combo.n === 1 ? 'one card' : st.last.combo.n + ' cards'}.`;
+    if (st.last && !beats(x, st.last.combo)) return `${x.name} is too low.`;
+    return '';
+  }
+  // Plays or passes. When everyone else has passed, the pile is closed and its last player starts a new one
+  function apply(st, p, a) {
+    const err = check(st, p, a); if (err) throw new Error(err);
+    const P = st.players[p], n = st.players.length; st.moves++;
+    if (a.type === 'pass') {
+      P.pass = true; st.passes++; say(st, p, 'pass', 'passes', '.');
+      if (st.passes < n - 1) { st.turn = (p + 1) % n; return {}; }
+      const by = st.last.by, closed = st.last; st.used.push(st.last.cards); st.last = null; st.passes = 0; st.turn = by; st.players.forEach(x => { x.pass = false; });
+      say(st, by, 'start', 'starts', ' a new pile.'); return { closed };
+    }
+    const x = combo(a.cards), cards = [...a.cards].sort(byPower);
+    if (st.last) st.used.push(st.last.cards);
+    P.hand = P.hand.filter(c => !cards.includes(c)); st.players.forEach(q => { q.pass = false; }); // a pass only skips one turn
+    st.last = { by: p, cards, combo: x }; st.passes = 0; st.must = null; say(st, p, 'play', 'plays', ` ${x.n === 5 ? 'a ' + x.name.toLowerCase() : x.name.replace(/^(Pair|Three)/, m => (m === 'Pair' ? 'a pair' : 'three'))}.`);
+    if (P.hand.length) { st.turn = (p + 1) % n; return {}; }
+    settle(st, p, x.n === 1 && rank(cards[0]) === 2); return { over: true };
+  }
+  function settle(st, w, double) {
+    let total = 0;
+    const pays = st.players.map((P, i) => { if (i === w) return null; const pts = butas(P.hand), amount = Math.min(P.chips, (st.pay.way === 'fixed' ? st.pay.fixed : pts * st.pay.point) * (double ? 2 : 1)); P.chips -= amount; total += amount; return { points: pts, amount }; });
+    st.players[w].chips += total; st.players[w].wins++; st.phase = 'over'; st.result = { winner: w, double, pays, total };
+    say(st, w, 'win', 'wins', ` ${total} coins.${double ? ' Pusoy Dos! Losers pay double.' : ''}`);
+  }
+  // Plays that are allowed now for player p
+  const options = (st, p) => plays(st.players[p].hand).filter(o => !check(st, p, { type: 'play', cards: o.cards }));
+
+  // For someone who runs out of time: pass, or the lowest card when they have to start
+  const timeUp = (st, p) => (st.last ? { type: 'pass' } : { type: 'play', cards: [[...st.players[p].hand].sort(byPower)[0]] });
+
+  // Auto sort: ways to split a hand into as few plays as possible, the best first. Every combination of up to two
+  // five-card hands is tried; the rest goes into threes, pairs and loose cards. Returns [{ groups, loose }]
+  function arrange(hand, max = 6) {
+    const h = [...hand].sort(byPower), n = h.length, F = plays(h).filter(o => o.combo.n === 5).map(o => ({ m: o.cards.reduce((s, c) => s | 1 << h.indexOf(c), 0), o }));
+    const cost = o => 3 - o.combo.t * 0.4 + o.cards.reduce((s, c) => s + (height(c) === 12 ? 6 : height(c) === 11 ? 1.5 : 0), 0); // keep the 2s free if possible
+    F.forEach(f => { f.c = cost(f.o); }); const found = [], seen = new Set(), full = (1 << n) - 1;
+    const rest = m => { const by = {}; for (let i = 0; i < n; i++) if (m >> i & 1) (by[height(h[i])] ??= []).push(h[i]); return Object.values(by); };
+    const memo = new Map(), value = m => { // number of plays and loose low cards in what is left
+      if (!memo.has(m)) { const cnt = Array(13).fill(0); for (let i = 0; i < n; i++) if (m >> i & 1) cnt[height(h[i])]++; let s = 0; for (let k = 0; k < 13; k++) if (cnt[k]) s += cnt[k] === 4 ? 200 : 100 + (cnt[k] === 1 ? (12 - k) * 0.5 : 0); memo.set(m, s); } return memo.get(m); };
+    const add = fs => { const m = fs.reduce((s, f) => s & ~f.m, full); found.push({ fs, m, s: fs.length * 100 + fs.reduce((s, f) => s + f.c, 0) + value(m) }); };
+    add([]); F.forEach((a, i) => { add([a]); for (let j = i + 1; j < F.length; j++) if (!(a.m & F[j].m)) add([a, F[j]]); });
+    found.sort((a, b) => a.s - b.s); const out = [];
+    for (const x of found) {
+      if (out.length >= max || x.s > found[0].s + 130) break;
+      const groups = x.fs.sort((a, b) => b.o.combo.t - a.o.combo.t).map(f => f.o.cards), loose = [];
+      rest(x.m).sort((a, b) => b.length - a.length || height(b[0]) - height(a[0])).forEach(g => { if (g.length === 4) groups.push(g.slice(0, 2), g.slice(2)); else if (g.length > 1) groups.push(g); else loose.push(g[0]); });
+      const key = groups.map(g => combo(g).t + ':' + g.map(height).sort().join()).sort().join('|'); if (seen.has(key)) continue; seen.add(key); // the same with other suits is not a new idea
+      out.push({ groups, loose: loose.sort(byPower) });
+    }
+    return out;
+  }
+
+  // ---------- computer players: they only look at their own cards and at what everyone can see ----------
+  const kinds = h => new Set(h.map(rank)).size;
+  // about how many plays it takes to get rid of these cards. fives: the five-card hands in them
+  function turnsLeft(h, fives) {
+    let best = kinds(h); if (h.length < 5) return best;
+    const has = new Set(h), F = fives.filter(f => f.every(c => has.has(c)));
+    for (const f of F) { const r = h.filter(c => !f.includes(c)); let k = 1 + kinds(r); if (r.length >= 5) for (const g of F) if (g.every(c => r.includes(c))) { k = Math.min(k, 2 + kinds(r.filter(c => !g.includes(c)))); if (k <= 2) break; } if (k < best) best = k; if (best <= 1) break; }
+    return best;
+  }
+  function chooseAction(st, p, level = 'normal', rnd = Math.random) {
+    const hand = st.players[p].hand, L = options(st, p); if (!L.length) return { type: 'pass' };
+    const play = o => ({ type: 'play', cards: o.cards }), out = L.find(o => o.cards.length === hand.length); if (out) return play(out);
+    const least = Math.min(...st.players.filter((_, i) => i !== p).map(P => P.hand.length)), next = st.players[(p + 1) % st.players.length].hand.length;
+    const high = o => o.cards.reduce((s, c) => s + height(c), 0) / o.cards.length, count = r => hand.filter(c => rank(c) === r).length;
+    const broken = o => o.cards.filter(c => count(rank(c)) > o.cards.filter(d => rank(d) === rank(c)).length).length;
+    const low = f => L.map(o => ({ o, s: f(o) })).sort((a, b) => a.s - b.s)[0];
+    if (level === 'easy') { if (st.last && rnd() < 0.25) return { type: 'pass' }; return play(low(o => high(o) - (st.last ? 0 : o.cards.length * 0.4) + rnd() * 3).o); }
+    if (level !== 'hard') {
+      const rush = least <= 3 || hand.length <= 5;
+      const b = low(o => high(o) + (rush ? 0 : o.cards.filter(c => height(c) >= 11).length * 6) + broken(o) * 1.5 - (st.last ? 0 : o.cards.length * 1.6)).o;
+      return st.last && !rush && b.cards.length < 5 && b.cards.some(c => rank(c) === 2) ? { type: 'pass' } : play(b);
+    }
+    // hard: plan the whole hand, and keep the highest cards to get the lead back
+    const fives = plays(hand).filter(o => o.combo.n === 5).map(o => o.cards), now = turnsLeft(hand, fives), rush = least <= 2, strong = o => o.cards.filter(c => height(c) >= 11).length;
+    const cost = o => {
+      const rest = turnsLeft(hand.filter(c => !o.cards.includes(c)), fives), n = o.cards.length;
+      let s = rest * 10 + high(o) * (rush && st.last ? -0.6 : 0.55) + (rush || rest <= 2 ? 0 : strong(o) * 4 / n) - n * 0.6;
+      if (n === 1 && next === 1) s += st.last ? -power(o.cards[0]) : 14 - power(o.cards[0]) * 0.8; // never help someone with one card left
+      if (!st.last && n === 1 && least === 1) s += 8;
+      return s;
+    };
+    const b = low(cost), rest = turnsLeft(hand.filter(c => !b.o.cards.includes(c)), fives);
+    if (st.last && !rush && (rest >= now || strong(b.o) && b.o.cards.length < 5 && now > 3 && st.last.combo.k[0] < 36 && least > 5)) return { type: 'pass' };
+    return play(b.o);
+  }
+
+  return { SUITS, RANKS, suit, rank, label, height, strength, power, byPower, points, butas, combo, beats, plays, PAY, LIMITS, cleanPay, startCoins, needCoins, minCoins, timeUp, createMatch, startRound, check, apply, options, arrange, chooseAction };
+})();
+</script>
+<script>{
+// The owner's admin screen. The password is checked by the server; this page keeps only a pass that ends after 7 days
+const SRV=(window.TONGITS_SERVER||'https://tong-its.hydardk.workers.dev').replace(/\/+$/,''),$=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='tongits-admin';let token='',view='today',pick=null,note='',find='',tt,T=null,R=null,P=null,busy=0,sim='',qt;
+try{token=localStorage.getItem(KEY)||''}catch(e){}
+const F=n=>Math.round(n).toLocaleString('en-US'),toast=s=>{const t=$('#t');t.textContent=s;t.classList.add('s');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('s'),2600)};
+const keep=t=>{token=t;try{t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}catch(e){}};
+async function ask(what,x={}){
+  let r;try{r=await fetch(SRV+'/admin',{method:'POST',body:JSON.stringify({...x,do:what,token})});}catch(e){throw new Error('No connection to the server.')}
+  const j=await r.json().catch(()=>({}));if(j.rest&&r.status===503)throw new Error('The free limit is used up. Only the Today page works until it starts again.');if(!r.ok)throw new Error('The server had a problem. Try again.');
+  if(j.error==='login'||j.error==='nopass'||j.error==='short'){keep('');gate(j.error==='login'?'Please type your password again.':WHY[j.error]);throw new Error('')}
+  if(j.error)throw new Error(j.error);return j}
+const WHY={wrong:'That password is not right.',wait:'Too many tries. Wait 15 minutes.',nopass:'There is no admin password yet. Add ADMIN_PASSWORD as a secret in Cloudflare.',short:'The admin password in Cloudflare is too short. Use at least 12 characters.'};
+function gate(t=''){$('#gate').hidden=false;$('header').hidden=$('main').hidden=$('nav').hidden=true;$('#ge').textContent=t}
+$('#lf').onsubmit=async e=>{e.preventDefault();const p=$('#pw').value;if(!p)return;$('#ge').textContent='Checking…';try{const r=await fetch(SRV+'/admin',{method:'POST',body:JSON.stringify({do:'login',pass:p})}),j=await r.json();if(!j.token)return $('#ge').textContent=WHY[j.error]||'That didn’t work. Try again.';$('#pw').value='';keep(j.token);open()}catch(x){$('#ge').textContent='No connection to the server.'}};
+function open(){$('#gate').hidden=true;$('header').hidden=$('main').hidden=$('nav').hidden=false;go(view)}
+const today=()=>Math.floor(Date.now()/864e5),pct=d=>d?Math.max(d.time/T.limit.time,d.msgs/T.limit.msgs,d.saves/T.limit.saves)*100:0,show=p=>p>0&&p<1?'<1':String(Math.floor(p));
+const meter=(t,p,s,big)=>`<div class="m"><div><span>${t}</span><span>${show(p)}%</span></div><div class="bar"><i style="width:${Math.min(100,p)}%"></i></div><p class="soft">${s}</p></div>`;
+const swi=(k,t,s)=>`<div class="row"><div><b>${t}</b><small>${s}</small></div><button class="sw" role="switch" aria-checked="${!!T.ops[k]}" aria-label="${t}" data-s="${k}"></button></div>`;
+const hm=t=>{const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')},when=t=>new Date(t).toDateString()===new Date().toDateString()?hm(t):new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),ago=ms=>{const m=Math.max(1,Math.round(ms/6e4));return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
+const reset=()=>(today()+1)*864e5,left=()=>{const m=Math.ceil((reset()-Date.now())/6e4);return `${Math.floor(m/60)} h ${m%60} min`};
+const V={
+today(){if(!T)return'<p>Loading…</p>';const D=T.days,d=D.find(x=>x.day===today())||{time:0,msgs:0,saves:0,bank:0},p=pct(d),W=Array.from({length:7},(_,i)=>{const day=today()-6+i,x=D.find(y=>y.day===day);return{day,p:x?pct(x):0,n:day===today()?'Today':new Date(day*864e5+432e5).toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})}}),s=pick??6;
+const top=[['server time',d.time/T.limit.time],['messages',d.msgs/T.limit.msgs],['saves',d.saves/T.limit.saves]].sort((a,b)=>b[1]-a[1])[0],rate=T.rounds>20?d.time/T.rounds:0,free=rate?(T.limit.time-d.time)/rate:0;
+return`<p><span class="on ${T.rest||T.ops&&(T.ops.pause||T.ops.full)?'p':''}"></span><b>${T.rest?'Online play is resting':T.ops.pause?'Online play is paused':T.ops.full?'No new rooms until '+hm(reset()):'Online play is running'}</b></p>
+${T.real?'':`<div class="box">${T.why==='nokey'?'<b>These are estimates.</b> Add CF_TOKEN and CF_ACCOUNT in Cloudflare to see the real numbers.':`<b>These are estimates.</b> Cloudflare says: ${esc(T.why)}`}</div>`}
+<div class="hero"><b>${show(p)}%</b><strong>of today’s free limit used</strong><div class="bar big"><i style="width:${Math.min(100,p)}%"></i></div><p class="soft">${p>=.5?`Mostly ${top[0]}. `:''}${top[0]==='server time'&&free>0&&T.real?`Enough for about ${F(Math.max(0,free))} more rounds. `:''}It starts again at ${hm(reset())}, in ${left()}.</p></div>
+${T.rest?'<div class="box">The free limit is used up. Players can still play alone. Rooms, players and tools work again after the restart.</div>':`<div class="tiles"><div><b>${F(T.now)}</b><span>playing now</span></div><div><b>${F(T.rounds)}</b><span>online rounds</span></div><div><b>${F(T.practice)}</b><span>rounds alone</span></div></div>`}
+<h2>The three free limits</h2>${meter('Server time',d.time/T.limit.time*100,`${F(d.time)} of ${F(T.limit.time)}`)}${meter('Messages',d.msgs/T.limit.msgs*100,`${F(d.msgs)} of ${F(T.limit.msgs)}`)}${meter('Saves',d.saves/T.limit.saves*100,`${F(d.saves)} of ${F(T.limit.saves)}`)}
+${T.real&&d.time>0?`<h2>What used the server time</h2>${meter('Rooms',(1-d.bank/d.time)*100,'Online tables')}${meter('Coins, leaderboards, Playing now',d.bank/d.time*100,'Everything that isn’t a table')}`:''}
+<h2>Last 7 days</h2><div class="wk"><div class="lim"><span>Free limit</span></div>${W.map((x,i)=>`<button data-d="${i}" aria-pressed="${i===s}" aria-label="${x.n}, ${show(x.p)}%"><i style="height:${Math.max(x.p?2:0,Math.min(100,x.p)*1.27)}px"></i>${x.n}</button>`).join('')}</div><p id="wkt">${W[s].n}: ${show(W[s].p)}% of the free limit</p><p class="ex">${T.real?'Cloudflare’s numbers can be a few minutes behind. They count everything in your Cloudflare account.':'Counted from the rounds, on the careful side.'}</p>`},
+rooms(){if(!R)return'<p>Loading…</p>';const alone=T&&T.alone||[];return`<p class="soft">You never see anyone’s cards or private chats here.</p>${R.length?R.map((r,i)=>`<div class="row"><div><b>${r.game==='pusoy'?'Pusoy Dos':'Tong-its'} · ${r.code}</b><small>${esc([...r.people,...r.bots.map(b=>b+' (computer)')].join(', '))||'Nobody'}</small><small>${r.open?'Public':'Private'}, ${r.playing?'playing':'waiting to start'}${r.born?', open for '+ago(Date.now()-r.born):''}${r.viewers?`, ${r.viewers} watching`:''}</small></div><button class="b red" data-c="${i}">Close</button></div>`).join(''):'<div class="row"><b>No rooms open</b></div>'}<h2>Playing alone</h2><p>${alone.length?esc(alone.slice(0,12).join(', '))+(alone.length>12?` and ${alone.length-12} others`:''):'Nobody right now'}</p><p class="soft">They play on their own phone and use almost nothing.</p>`},
+players(){return`<input class="in" id="q" type="search" placeholder="Search a name" aria-label="Search a name" value="${esc(find)}"><p class="soft">${T?`${F(T.players)} players, ${F(T.fresh)} new today. `:''}No one, not even you, can give coins here.</p><div id="pl">${plist()}</div>`},
+tools(){if(!T)return'<p>Loading…</p>';if(T.rest)return'<p>The free limit is used up. This page works again at '+hm(reset())+'.</p>';const o=T.ops;return`${swi('pause','Pause online play','Rounds that are going on finish first. Playing alone still works.')}${swi('save','Save the last 10%','At 90%, no new rooms, so open games can finish')}${swi('warn','Warn me at 80%',o.warnTo?`A notification for ${esc(o.warnTo)}${o.phones?'':'. Notifications are not on in the game yet'}`:'Type your player name below first')}
+<label class="soft" style="display:block;margin-top:12px">Your own player name, for the warning<input class="in" id="wn" maxlength="12" value="${esc(o.warnTo)}" placeholder="Your name in the game"></label><button class="b" data-a="warnto">Save name</button><p class="soft" style="margin-top:6px">Turn on notifications in the game itself: Friends, then Turn on.</p>
+<h2>Message to everyone</h2>${o.msg?`<div class="box">Showing now: <b>${esc(o.msg)}</b><br><button class="b" style="margin-top:8px" data-a="unmsg">Remove</button></div>`:''}<textarea class="in" id="msg" rows="2" maxlength="80" placeholder="For example: New version tonight at 20:00!" aria-label="Message to everyone">${esc(note)}</textarea><button class="b go wide" data-a="send">Show it in the game</button><p class="soft" style="margin-top:6px">Players see it on the splash page for 24 hours.</p>
+<h2>Simulations</h2><p class="soft">Computers play pretend rounds on your own phone, to test the rules. No real rooms or coins.</p><button class="b wide" style="margin-top:10px" data-a="sim">Run 1,000 rounds of each game</button><p id="sim" style="margin-top:8px;font-weight:700">${sim}</p>
+<h2>What you did</h2>${T.log.length?T.log.map(l=>`<div class="row"><div>${esc(l.what)}</div><span class="soft">${when(l.at)}</span></div>`).join(''):'<p class="soft">Nothing yet</p>'}
+<button class="b wide" style="margin-top:24px" data-a="out">Log out</button>`}};
+const plist=()=>!P?'<p style="padding:14px 0">Loading…</p>':P.map((p,i)=>`<div class="row"><div><b>${esc(p.name)}</b><small>${p.blocked?'Blocked':p.st==='room'?'In room '+esc(p.room):p.st==='solo'?'Playing alone':p.st?'Has the game open':'Last seen '+when(p.seen)} · ${F(p.coins)} coins${p.debt?`, owes ${F(p.debt)}`:''}</small>${p.flag?`<small class="warn">${esc(p.flag)}</small>`:''}</div><button class="b" data-p="${i}">Open</button></div>`).join('')||'<p style="padding:14px 0">Nobody with that name.</p>';
+const draw=top=>{const m=$('main'),y=m.scrollTop,f=document.activeElement&&document.activeElement.id;if(!top&&['q','msg','wn'].includes(f))return view==='players'?void($('#pl').innerHTML=plist()):0;m.innerHTML=V[view]();$('#ti').textContent={today:'Today',rooms:'Rooms',players:'Players',tools:'Tools'}[view];document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));m.scrollTop=top?0:y};
+async function load(quiet){const v=view,n=++busy;try{if(v==='rooms')R=(await ask('rooms')).rooms;if(v==='players')P=(await ask('players',{q:find})).list;if(v!=='players'||!T)T=await ask('today');if(n===busy)draw()}catch(e){if(e.message&&!quiet)toast(e.message)}}
+const go=v=>{view=v;draw(1);load()};setInterval(()=>{if(token&&!document.hidden&&$('#gate').hidden&&!$('#d').open&&view!=='players')load(1)},60e3);
+const act=async(what,x,ok)=>{try{await ask(what,x);toast(ok);await load()}catch(e){if(e.message)toast(e.message)}};
+const sure=(h,p,yes,f,extra='')=>{const d=$('#d');d.innerHTML=`<h3>${h}</h3><p>${p}</p>${extra}<div class="f"><button class="b wide ${/^(Block|Close|Pause)/.test(yes)?'red':'go'}" id="y">${yes}</button><button class="b wide" id="n">Cancel</button></div>`;d.showModal();$('#n').onclick=()=>d.close();$('#y').onclick=()=>{d.close();f()}};
+$('#rf').onclick=()=>{load();toast('Refreshed')};
+document.addEventListener('input',e=>{if(e.target.id==='q'){find=e.target.value;clearTimeout(qt);qt=setTimeout(()=>load(),350)}if(e.target.id==='msg')note=e.target.value});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+if(s.v)go(s.v);if(s.d){pick=+s.d;draw()}
+if(s.c){const r=R[s.c];sure(`Close room ${r.code}?`,'The round finishes first. Then everyone goes back to the splash page.','Close room',()=>act('close',{code:r.code},'The room closes'))}
+if(s.s){const k=s.s,on=!T.ops[k],f=()=>act('set',{[k]:on},on?'On':'Off');k==='pause'&&on?sure('Pause online play?','Players see “Online play is resting” and can still play alone.','Pause',f):f()}
+if(s.p){const p=P[s.p];sure(esc(p.name),`${F(p.coins)} coins · ${F(p.rounds)} online rounds${p.flag?`<br><span class="warn">${esc(p.flag)}</span>`:''}`,p.blocked?'Unblock':'Block this player',()=>act('block',{id:p.id,on:!p.blocked},p.blocked?'Unblocked':'Blocked'),`<label class="soft" style="display:block;margin-top:12px">Change a bad name<input class="in" id="nm" maxlength="12" value="${esc(p.name)}"></label><button class="b" id="sv">Save name</button><p class="soft" style="margin-top:12px">Someone you block can’t play online with this wallet. They can still play alone, or start again with a new wallet.</p>`);$('#sv').onclick=()=>{const v=$('#nm').value.trim();$('#d').close();if(v&&v!==p.name)act('name',{id:p.id,name:v},'Name saved')}}
+if(s.a==='warnto'){const v=$('#wn').value.trim();$('#wn').blur();if(v)act('set',{warnTo:v},'Saved')}
+if(s.a==='send'){if(!note.trim())return toast('Type a message first');sure('Show this to everyone?',`“${esc(note.trim())}”`,'Show it',()=>{const m=note.trim();note='';act('msg',{msg:m},'Everyone sees it now')})}
+if(s.a==='unmsg')act('msg',{msg:''},'Removed');if(s.a==='sim')simulate();
+if(s.a==='out'){keep('');T=R=P=null;gate('')}});
+// 1,000 rounds of each game between computers. Checks after every round that no card and no coin appeared or got lost
+async function simulate(){
+  if(sim.startsWith('Round'))return;const bad=[],put=t=>{sim=t;const e=$('#sim');if(e)e.textContent=t},tick=()=>new Promise(r=>setTimeout(r));let moves=0;
+  const E=TongitsEngine,Q=PusoyEngine,L=['easy','normal','hard'],sum=S=>S.players.reduce((n,p)=>n+p.chips,0)+(S.pot||0);
+  for(const [name,X,make,n] of [['Tong-its',E,()=>E.createMatch({names:['A','B','C'],rules:{base:10,ante:50},chips:1e7}),3],['Pusoy Dos',Q,()=>{const S=Q.createMatch({names:['A','B','C','D'],pay:Q.cleanPay({})});S.players.forEach(p=>{p.chips=1e7});return S},4]]){
+    const S=make(),all=sum(S);
+    for(let k=1;k<=1000;k++){let t=0;X.startRound(S);while(S.phase!=='over'&&t++<2000){const p=S.phase==='fight'?S.fight.pending[0]:S.turn,a=X.chooseAction(S,p,L[(p+k)%3]);if(X.check(S,p,a)){bad.push(name+' round '+k+': a move that isn’t allowed');break}X.apply(S,p,a);moves++}
+      if(S.phase!=='over'){bad.push(name+' round '+k+' never ended');break}if(Math.abs(sum(S)-all)>1e-6){bad.push(name+' round '+k+': coins don’t add up');break}
+      if(k%20===0){put(`Round ${k} of ${name}…`);await tick()}}}
+  put(bad.length?'Problem found. '+bad[0]:`Done: 2,000 rounds, ${F(moves)} moves, no mistakes.`)}
+token?open():gate();
+}</script></body></html>
