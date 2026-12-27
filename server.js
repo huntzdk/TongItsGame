@@ -1211,6 +1211,7 @@ class TongitsBank {
       for (const p of this.sql.exec("SELECT id, name FROM players WHERE name != '' ORDER BY rounds DESC, seen DESC").toArray()) this.setName(p.id, this.freeName(p.name)); // most rounds first: that one keeps the name
     });
     this.meetTables(has); // v3.4, in meet.js
+    if (ctx.setWebSocketAutoResponse) ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); // the open lines sleep
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
   owner(name) { return this.one('SELECT * FROM players WHERE tag = ? LIMIT 1', nameTag(name)); }
@@ -1266,7 +1267,7 @@ class TongitsBank {
     if (what === 'rooms') return this.sql.exec('SELECT data FROM tables WHERE at > ? ORDER BY free = 0, at DESC LIMIT 30', now - 3 * 3600e3).toArray().map(x => JSON.parse(x.data)).filter(t => !t.game || m.pd); // older phones only know Tong-its
     if (what === 'list') { // from a public room, when something in it changed
       if (m.table) this.sql.exec('INSERT OR REPLACE INTO tables (code, data, free, at) VALUES (?, ?, ?, ?)', m.room, JSON.stringify({ code: m.room, ...m.table }), (m.table.n || 3) - m.table.people.length, now); else this.sql.exec('DELETE FROM tables WHERE code = ?', m.room);
-      this.sql.exec('DELETE FROM tables WHERE at < ?', now - BANK.DAY); return {};
+      this.sql.exec('DELETE FROM tables WHERE at < ?', now - BANK.DAY); this.changed(); return {};
     }
     if (what === 'friends') return this.pushKeys().then(k => ({ list: this.friends(id), key: k.pub }));
     if (what === 'unfriend') { this.sql.exec('UPDATE pals SET off = ? WHERE a = ? AND ref = ?', m.back ? 0 : 1, id, String(m.ref || '')); return {}; }
@@ -1330,21 +1331,21 @@ class TongitsBank {
     }
     return null;
   }
-  async fetch(req) { const m = await req.json(); return Response.json(await this.do(m.what, m.id, m)); }
+  async fetch(req) { if (req.headers.get('Upgrade') === 'websocket') return this.openLine(); const m = await req.json(); return Response.json(await this.do(m.what, m.id, m)); }
 }
 const KEY = /^[A-HJ-NP-Z2-9]{16}$/; // the secret on each phone, also shown as the recovery code. The bank only knows its fingerprint
 const playerId = async key => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tong-its:' + key)))].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
 const askBank = async (env, m) => { const r = await env.BANK.get(env.BANK.idFromName('bank')).fetch('https://bank/', { method: 'POST', body: JSON.stringify(m) }); if (!r.ok) throw new Error('bank ' + r.status); return r.json(); };
 // More of the bank (v3.4): who is playing now, invitations between phones, the practice leaderboard, and what the admin screen may do.
 // Nothing here can give anyone coins. Players see each other by name and a random ref, never by player ID.
-const MEET = { HERE: 100e3, WRITE: 45e3, ASK: 180e3, NO: 600e3, OPEN: 5, ROUND: 40e3, MOST: 2000 };
+const MEET = { HERE: 100e3, WRITE: 45e3, ASK: 180e3, NO: 600e3, OPEN: 5, ROUND: 40e3, MOST: 2000, JOIN: 2 };
 const REST = 'Online play is resting. Try again later.';
 const newCode = () => [...crypto.getRandomValues(new Uint32Array(5))].map(x => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join('');
 const nextDay = () => (bankDay(Date.now()) + 1) * BANK.DAY;
 Object.assign(TongitsBank.prototype, {
   meetTables(has) {
     if (!has.includes('blocked')) this.sql.exec('ALTER TABLE players ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0');
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS here (id TEXT PRIMARY KEY, ref TEXT NOT NULL, st TEXT NOT NULL, game TEXT NOT NULL, room TEXT NOT NULL, at INTEGER NOT NULL);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS here (id TEXT PRIMARY KEY, ref TEXT NOT NULL, st TEXT NOT NULL, game TEXT NOT NULL, room TEXT NOT NULL, at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS by_here ON here (at);
       CREATE TABLE IF NOT EXISTS asks (a TEXT NOT NULL, b TEXT NOT NULL, st TEXT NOT NULL, game TEXT NOT NULL, code TEXT NOT NULL, meet INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS practice (id TEXT PRIMARY KEY, won INTEGER NOT NULL, week INTEGER NOT NULL, week_won INTEGER NOT NULL, rounds INTEGER NOT NULL, at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS days (day INTEGER PRIMARY KEY, rounds INTEGER NOT NULL DEFAULT 0, practice INTEGER NOT NULL DEFAULT 0, fresh INTEGER NOT NULL DEFAULT 0);
@@ -1356,52 +1357,91 @@ Object.assign(TongitsBank.prototype, {
   count(k, n = 1) { this.sql.exec(`INSERT INTO days (day, ${k}) VALUES (?1, ?2) ON CONFLICT (day) DO UPDATE SET ${k} = ${k} + ?2`, bankDay(Date.now()), n); },
   // ---------- what the owner has switched on ----------
   ops() { if (!this.opsNow) { const r = this.one("SELECT v FROM keep WHERE k = 'ops'"); this.opsNow = { pause: false, warn: true, save: true, warnTo: '', msg: '', until: 0, warned: 0, full: 0, ...(r ? JSON.parse(r.v) : {}) }; } return this.opsNow; },
-  setOps(x) { this.opsNow = { ...this.ops(), ...x }; this.sql.exec("INSERT OR REPLACE INTO keep (k, v) VALUES ('ops', ?)", JSON.stringify(this.opsNow)); },
+  setOps(x) { this.opsNow = { ...this.ops(), ...x }; this.sql.exec("INSERT OR REPLACE INTO keep (k, v) VALUES ('ops', ?)", JSON.stringify(this.opsNow)); this.changed(); },
   shut() { const o = this.ops(), day = bankDay(Date.now()); return o.pause ? { paused: true } : o.full === day ? { at: nextDay(), full: true } : null; }, // no new rooms
   news() { const o = this.ops(); return { ...(this.shut() ? { rest: this.shut() } : {}), ...(o.msg && o.until > Date.now() ? { msg: o.msg } : {}) }; },
   // ---------- who is playing now ----------
+  // Phones with the game on the screen keep a line open (v3.5), so an invitation arrives at once. Older versions, or a phone whose line fails, ask every half minute
+  lines() { // player ID: line. A line that has been silent for a minute is dead
+    const L = new Map(); if (!this.ctx.getWebSockets) return L;
+    for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment() || {}, t = this.ctx.getWebSocketAutoResponseTimestamp(w); if (a.id && Date.now() - Math.max(t ? +t : 0, a.at) < 70e3) L.set(a.id, [...(L.get(a.id) || []), w]); }
+    return L;
+  },
+  everyone() { // everybody who is here now. Kept for a moment, so many phones cost one look in the database
+    const now = Date.now(); if (this.allNow && now - this.allNow.at < 2500) return this.allNow.list; const on = this.lines();
+    const list = this.sql.exec(`SELECT h.id, h.st, h.game, h.room, h.ref, h.at, p.name, p.hid, p.blocked, t.data, t.free FROM here h JOIN players p ON p.id = h.id LEFT JOIN tables t ON t.code = h.room AND h.st = 'room' AND t.at > ? WHERE h.at > ?`, now - 3 * 3600e3, now - BANK.DAY).toArray().filter(x => on.has(x.id) || x.at > now - MEET.HERE);
+    this.allNow = { at: now, list }; return list;
+  },
   near(id, one) {
-    const now = Date.now();
-    return this.sql.exec(`SELECT h.id, h.st, h.game, h.room, h.ref AS href, p.name, f.ref AS fref, t.data, t.free FROM here h JOIN players p ON p.id = h.id
-      LEFT JOIN pals f ON f.a = ?1 AND f.b = h.id LEFT JOIN pals r ON r.a = h.id AND r.b = ?1 LEFT JOIN tables t ON t.code = h.room AND h.st = 'room' AND t.at > ?3
-      WHERE h.at > ?2 AND h.id != ?1 AND p.hid = 0 AND p.blocked = 0 AND p.name != '' AND COALESCE(f.off, 0) = 0 AND COALESCE(r.off, 0) = 0 ${one ? 'AND (f.ref = ?4 OR h.ref = ?4)' : 'AND ?4 = ?4'}
-      ORDER BY f.ref IS NULL, h.st = 'home', h.at DESC LIMIT 30`, id, now - MEET.HERE, now - 3 * 3600e3, one || '').toArray().map(x => ({ id: x.id, st: x.st, room: x.room, ref: x.fref || x.href, name: x.name, friend: !!x.fref, game: x.game, how: x.st !== 'room' ? x.st : !x.data ? 'private' : x.free > 0 ? 'free' : 'full', ...(x.data ? { code: x.room } : {}) }));
+    const F = new Map(this.sql.exec('SELECT f.b, f.ref, f.off, r.off AS roff FROM pals f LEFT JOIN pals r ON r.a = f.b AND r.b = f.a WHERE f.a = ?', id).toArray().map(x => [x.b, x])), order = { solo: 0, room: 0, home: 1 };
+    const L = this.everyone().filter(x => { const f = F.get(x.id); return x.id !== id && !x.hid && !x.blocked && x.name && !(f && (f.off || f.roff)) && (!one || (f ? f.ref : x.ref) === one || x.ref === one); });
+    return L.map(x => { const f = F.get(x.id); return { id: x.id, st: x.st, room: x.room, ref: f ? f.ref : x.ref, name: x.name, friend: !!f, game: x.game, at: x.at, how: x.st !== 'room' ? x.st : !x.data ? 'private' : x.free > 0 ? 'free' : 'full', ...(x.data ? { code: x.room } : {}) }; })
+      .sort((a, b) => b.friend - a.friend || order[a.st] - order[b.st] || b.at - a.at).slice(0, 30);
   },
   shown(x) { return { ref: x.ref, name: x.name, friend: x.friend, game: x.game, how: x.how, ...(x.code ? { code: x.code } : {}) }; },
   here(id, m) {
     const now = Date.now(), old = this.one('SELECT * FROM here WHERE id = ?', id);
-    if (m.st === 'off') { if (old) this.sql.exec('UPDATE here SET at = 0 WHERE id = ?', id); return {}; }
-    const p = this.player(id, m.name), code = String(m.code || ''), room = m.st === 'room' && p.room === code ? code : '', st = m.st === 'room' ? (room ? 'room' : 'home') : m.st === 'solo' ? 'solo' : 'home', game = m.game === 'pusoy' ? 'pusoy' : 'tongits';
-    if (!old || old.st !== st || old.game !== game || old.room !== room || now - old.at > MEET.WRITE) this.sql.exec('INSERT INTO here (id, ref, st, game, room, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (id) DO UPDATE SET st = ?3, game = ?4, room = ?5, at = ?6', id, old ? old.ref : crypto.randomUUID(), st, game, room, now);
-    if (!old) { this.sql.exec('DELETE FROM here WHERE at < ?', now - BANK.DAY); this.sql.exec('DELETE FROM asks WHERE at < ?', now - BANK.DAY); }
-    if (p.blocked) return { near: [], asks: [], ans: [], ...this.news() };
+    if (m.st === 'off') { if (old && old.at) { this.sql.exec('UPDATE here SET at = 0 WHERE id = ?', id); this.changed(); } return {}; }
+    const p = this.player(id, m.name), code = String(m.code || ''), room = m.st === 'room' && p.room === code ? code : '', st = m.st === 'room' ? (room ? 'room' : 'home') : m.st === 'solo' ? 'solo' : 'home', game = m.game === 'pusoy' ? 'pusoy' : 'tongits', other = !old || old.st !== st || old.game !== game || old.room !== room || !old.at || m.was !== undefined && p.name !== m.was;
+    if (!old || old.st !== st || old.game !== game || old.room !== room || now - old.at > MEET.WRITE) { this.sql.exec('INSERT INTO here (id, ref, st, game, room, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (id) DO UPDATE SET st = ?3, game = ?4, room = ?5, at = ?6', id, old ? old.ref : crypto.randomUUID(), st, game, room, now); this.allNow = null; }
+    if (!old) { this.sql.exec('DELETE FROM here WHERE at < ?', now - 2 * BANK.DAY); this.sql.exec('DELETE FROM asks WHERE at < ?', now - BANK.DAY); }
+    if (other) this.changed(); return this.state(id);
+  },
+  // What one phone gets to see
+  state(id) {
+    const now = Date.now(), p = this.one('SELECT blocked FROM players WHERE id = ?', id) || {}, h = this.one('SELECT st, room FROM here WHERE id = ?', id) || {}; if (p.blocked) return { near: [], asks: [], ans: [], ...this.news() };
     const L = this.near(id), who = x => L.find(y => y.id === x) || this.near(id, this.refOf(id, x))[0];
-    const asks = st === 'room' || this.shut() ? [] : this.sql.exec("SELECT * FROM asks WHERE b = ? AND st = 'ask' AND at > ?", id, now - MEET.ASK).toArray().map(x => { const w = who(x.a); return w && { n: x.at, ref: w.ref, name: w.name, game: x.game }; }).filter(Boolean);
-    const ans = this.sql.exec("SELECT s.*, p.name FROM asks s JOIN players p ON p.id = s.b WHERE s.a = ? AND s.st != 'ask' AND s.at > ?", id, now - 60e3).toArray().map(x => ({ n: x.at, ref: this.refOf(id, x.b), name: x.name, yes: x.st === 'yes', game: x.game, ...(x.st === 'yes' ? { code: x.code, meet: !!x.meet } : {}) }));
+    const asks = this.shut() ? [] : this.sql.exec("SELECT * FROM asks WHERE b = ? AND st = 'ask' AND at > ?", id, now - MEET.ASK).toArray().filter(x => (x.meet === MEET.JOIN ? h.st === 'room' && h.room === x.code : h.st !== 'room')).map(x => { const w = who(x.a); return w && { n: x.at, ref: w.ref, name: w.name, game: x.game, ...(x.meet === MEET.JOIN ? { join: true } : {}) }; }).filter(Boolean);
+    const ans = this.sql.exec("SELECT s.*, p.name FROM asks s JOIN players p ON p.id = s.b WHERE s.a = ? AND s.st != 'ask' AND s.at > ?", id, now - 60e3).toArray().map(x => ({ n: x.at, ref: this.refOf(id, x.b), name: x.name, yes: x.st === 'yes', game: x.game, ...(x.meet === MEET.JOIN ? { join: true } : {}), ...(x.st === 'yes' ? { code: x.code, meet: x.meet === 1 } : {}) }));
     return { near: L.map(x => this.shown(x)), asks, ans, ...this.news() };
   },
   refOf(id, other) { const f = this.one('SELECT ref FROM pals WHERE a = ? AND b = ?', id, other) || this.one('SELECT ref FROM here WHERE id = ?', other); return f ? f.ref : ''; },
-  // Ana invites Ben. room: she already sits in a room. Without it, both move to a new one
+  tell(id) { const W = this.lines().get(id); if (W) { const t = JSON.stringify({ t: 'here', ...this.state(id) }); W.forEach(w => { try { w.send(t); } catch (e) {} }); } },
+  // Someone came, went or changed tables: everybody gets a new list, at most once every two seconds, and less often when it is busy
+  changed() {
+    this.allNow = null; if (this.telling || !this.ctx.getWebSockets) return; const n = this.ctx.getWebSockets().length; if (!n) return;
+    this.telling = setTimeout(() => { this.telling = 0; try { for (const id of this.lines().keys()) this.tell(id); } catch (e) {} }, n > 60 ? 30e3 : n > 20 ? 8e3 : 2e3);
+  },
+  // Ana invites Ben. room: she already sits in a room. Without it, both move to a new one. join: she asks to come into the private room where her friend is
   ask(id, m) {
     const now = Date.now(), me = this.player(id), t = this.near(id, String(m.ref || ''))[0]; if (me.blocked || this.shut()) return { rest: this.shut() || { paused: true } };
-    if (!t || t.st === 'room') return { gone: true };
+    const join = m.join === true; if (!t || (join ? t.how !== 'private' || !t.friend : t.st === 'room')) return { gone: true };
     if (!me.name) return { noname: true };
-    const back = this.one("SELECT * FROM asks WHERE a = ? AND b = ? AND st = 'ask' AND at > ?", t.id, id, now - MEET.ASK); if (back) return this.answer(id, { ref: m.ref, yes: true }); // they asked each other
+    const back = !join && this.one("SELECT * FROM asks WHERE a = ? AND b = ? AND st = 'ask' AND meet != ? AND at > ?", t.id, id, MEET.JOIN, now - MEET.ASK); if (back) return this.answer(id, { ref: m.ref, yes: true }); // they asked each other
     const old = this.one('SELECT * FROM asks WHERE a = ? AND b = ?', id, t.id); if (old && old.st === 'no' && now - old.at < MEET.NO) return { busy: true }; if (old && old.st === 'ask' && now - old.at < 60e3) return { sent: true };
     if (this.one("SELECT COUNT(*) AS n FROM asks WHERE a = ? AND st = 'ask' AND at > ?", id, now - 120e3).n >= MEET.OPEN) return { slow: true };
-    const code = /^[A-HJ-NP-Z2-9]{5}$/.test(m.room || '') && me.room === m.room ? m.room : '';
-    this.sql.exec("INSERT OR REPLACE INTO asks (a, b, st, game, code, meet, at) VALUES (?, ?, 'ask', ?, ?, ?, ?)", id, t.id, m.game === 'pusoy' ? 'pusoy' : 'tongits', code, code ? 0 : 1, now);
-    return { sent: true };
+    const code = join ? t.room : /^[A-HJ-NP-Z2-9]{5}$/.test(m.room || '') && me.room === m.room ? m.room : ''; // the code of a private room only goes out after a yes
+    this.sql.exec("INSERT OR REPLACE INTO asks (a, b, st, game, code, meet, at) VALUES (?, ?, 'ask', ?, ?, ?, ?)", id, t.id, (join ? t.game : m.game) === 'pusoy' ? 'pusoy' : 'tongits', code, join ? MEET.JOIN : code ? 0 : 1, now);
+    this.tell(t.id); return { sent: true };
   },
   answer(id, m) {
     const now = Date.now(), t = this.near(id, String(m.ref || ''))[0], x = t && this.one("SELECT * FROM asks WHERE a = ? AND b = ? AND st = 'ask' AND at > ?", t.id, id, now - MEET.ASK);
     if (!x) return { gone: true };
-    if (!m.yes) { this.sql.exec("UPDATE asks SET st = 'no', at = ? WHERE a = ? AND b = ?", now, t.id, id); return {}; }
+    if (!m.yes) { this.sql.exec("UPDATE asks SET st = 'no', at = ? WHERE a = ? AND b = ?", now, t.id, id); this.tell(t.id); return {}; }
     if (this.shut()) return { rest: this.shut() };
+    if (x.meet === MEET.JOIN) { // let in: only to the room where I still am
+      const h = this.one('SELECT room FROM here WHERE id = ?', id); if (!h || h.room !== x.code) return { gone: true };
+      this.sql.exec("UPDATE asks SET st = 'yes', at = ? WHERE a = ? AND b = ?", now, t.id, id); this.tell(t.id); return { in: true, name: t.name };
+    }
     const code = x.code || (t.st === 'room' ? t.room : newCode()), meet = !x.code && t.st !== 'room';
     this.sql.exec("UPDATE asks SET st = 'yes', code = ?, meet = ?, at = ? WHERE a = ? AND b = ?", code, meet ? 1 : 0, now, t.id, id);
-    return { yes: true, code, meet, game: x.game, name: t.name };
+    this.tell(t.id); return { yes: true, code, meet, game: x.game, name: t.name };
   },
+  // ---------- the open line ----------
+  openLine() {
+    if (this.ctx.getWebSockets().length > 1500) return new Response('Too many lines', { status: 429 });
+    const [client, server] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(server); server.serializeAttachment({ id: '', at: Date.now() }); return new Response(null, { status: 101, webSocket: client });
+  },
+  async webSocketMessage(ws, text) {
+    if (typeof text !== 'string' || text.length > 600) return ws.close(4008, 'no'); let m; try { m = JSON.parse(text); } catch (e) { return; } if (!m || typeof m !== 'object') return;
+    const a = ws.deserializeAttachment() || {}, s = Math.floor(Date.now() / 1e4), n = a.s === s ? a.n + 1 : 1; if (n > 25) return ws.close(4008, 'Too many messages');
+    let id = a.id; if (!id) { if (!KEY.test(m.key || '')) return ws.close(4008, 'key'); id = await playerId(m.key); }
+    const name = TongitsRoom.cleanName(m.name); ws.serializeAttachment({ id, at: Date.now(), s, n, name }); this.allNow = null;
+    ws.send(JSON.stringify({ t: 'here', ...this.here(id, { st: String(m.st || ''), game: m.game, code: m.code, name, was: a.name }) }));
+  },
+  lineGone(ws) { const a = ws.deserializeAttachment() || {}; if (!a.id) return; ws.serializeAttachment({ ...a, id: '' }); this.allNow = null; if (!this.lines().has(a.id)) this.here(a.id, { st: 'off' }); },
+  async webSocketClose(ws) { this.lineGone(ws); try { ws.close(); } catch (e) {} },
+  async webSocketError(ws) { this.lineGone(ws); },
   // ---------- practice coins: rounds against the computer, played on the phone. The server can't check them, only limit how fast they grow ----------
   practice(id, m) {
     const now = Date.now(), d = Math.round(+m.d), n = Math.floor(+m.n), w = bankWeek(now), tx = /^[A-Z0-9]{12,24}$/.test(m.tx || '') ? id + ':' + m.tx : '';
@@ -1427,7 +1467,7 @@ Object.assign(TongitsBank.prototype, {
   },
   // ---------- the admin screen. The worker has checked the password before it asks anything here ----------
   wrote(what) { this.sql.exec('INSERT INTO adminlog (at, what) VALUES (?, ?)', Date.now(), what); this.sql.exec('DELETE FROM adminlog WHERE at < ?', Date.now() - 60 * BANK.DAY); },
-  busyRooms() { const now = Date.now(); return [...new Set([...this.sql.exec("SELECT DISTINCT room FROM players WHERE room != '' AND seen > ? LIMIT 60", now - 3600e3).toArray().map(x => x.room), ...this.sql.exec('SELECT code FROM tables WHERE at > ? LIMIT 60', now - 3 * 3600e3).toArray().map(x => x.code), ...this.sql.exec("SELECT DISTINCT room FROM here WHERE room != '' AND at > ?", now - MEET.HERE).toArray().map(x => x.room)])].slice(0, 60); },
+  busyRooms() { const now = Date.now(); return [...new Set([...this.sql.exec("SELECT DISTINCT room FROM players WHERE room != '' AND seen > ? LIMIT 60", now - 3600e3).toArray().map(x => x.room), ...this.sql.exec('SELECT code FROM tables WHERE at > ? LIMIT 60', now - 3 * 3600e3).toArray().map(x => x.code), ...this.everyone().map(x => x.room).filter(Boolean)])].slice(0, 60); },
   // Without Cloudflare's own numbers: a careful guess from the rounds
   guess() { const day = bankDay(Date.now()), D = this.sql.exec('SELECT * FROM days WHERE day > ? ORDER BY day', day - 7).toArray(); return D.map(x => ({ day: x.day, time: x.rounds * 40, msgs: x.rounds * 85 + x.practice * 10, saves: x.rounds * 100 + x.practice * 8 })); },
   async admin(what, m) {
@@ -1435,13 +1475,13 @@ Object.assign(TongitsBank.prototype, {
     if (what === 'adm-try') { const t = this.one('SELECT * FROM tries WHERE ip = ?', m.ip), n = t && now - t.at < 900e3 ? t.n : 0; if (n >= 8) return { locked: true }; this.sql.exec('INSERT OR REPLACE INTO tries (ip, n, at) VALUES (?, ?, ?)', m.ip, n + 1, n ? t.at : now); this.sql.exec('DELETE FROM tries WHERE at < ?', now - 900e3); return {}; }
     if (what === 'adm-ok') { this.sql.exec('DELETE FROM tries WHERE ip = ?', m.ip); return {}; }
     if (what === 'adm-today') {
-      const d = this.one('SELECT * FROM days WHERE day = ?', day) || { rounds: 0, practice: 0, fresh: 0 }, H = this.sql.exec('SELECT h.st, h.room, p.name FROM here h JOIN players p ON p.id = h.id WHERE h.at > ? ORDER BY h.at DESC LIMIT 200', now - MEET.HERE).toArray(), o = this.ops();
+      const d = this.one('SELECT * FROM days WHERE day = ?', day) || { rounds: 0, practice: 0, fresh: 0 }, H = this.everyone(), o = this.ops();
       return { rounds: d.rounds, practice: d.practice, fresh: d.fresh, players: this.one('SELECT COUNT(*) AS n FROM players WHERE hid = 0').n, now: H.length, alone: H.filter(x => x.st === 'solo').map(x => x.name || 'New player'), guess: this.guess(), ops: { pause: o.pause, warn: o.warn, save: o.save, warnTo: (this.one('SELECT name FROM players WHERE id = ?', o.warnTo) || {}).name || '', phones: this.one('SELECT COUNT(*) AS n FROM phones WHERE id = ?', o.warnTo).n, msg: o.until > now ? o.msg : '', full: o.full === day }, log: this.sql.exec('SELECT at, what FROM adminlog ORDER BY at DESC LIMIT 30').toArray() };
     }
     if (what === 'adm-rooms') return { codes: this.busyRooms() };
     if (what === 'adm-players') {
       const q = nameTag(String(m.q || '').slice(0, 12)).replace(/[%_\\]/g, ''), like = '%' + q + '%';
-      return { list: this.sql.exec(`SELECT p.id, p.name, p.coins, p.debt, p.rounds, p.seen, p.blocked, h.st, h.room FROM players p LEFT JOIN here h ON h.id = p.id AND h.at > ?1 WHERE p.hid = 0 AND p.name != '' AND ${q ? 'p.tag LIKE ?2' : '?2 = ?2'} ORDER BY h.id IS NULL, p.seen DESC LIMIT 60`, now - MEET.HERE, like).toArray().map(x => {
+      return { list: this.sql.exec(`SELECT p.id, p.name, p.coins, p.debt, p.rounds, p.seen, p.blocked FROM players p WHERE p.hid = 0 AND p.name != '' AND ${q ? 'p.tag LIKE ?1' : '?1 = ?1'} ORDER BY p.seen DESC LIMIT 60`, like).toArray().map(x => { const h = this.everyone().find(y => y.id === x.id); return { ...x, st: h ? h.st : null, room: h ? h.room : null }; }).sort((a, b) => !a.st - !b.st).map(x => {
         const f = this.one('SELECT f.n, w.name FROM flow f JOIN players w ON w.id = f.b WHERE f.a = ? AND f.n >= 10 AND f.at > ? ORDER BY f.n DESC', x.id, now - 7 * BANK.DAY), g = this.one('SELECT f.n, w.name FROM flow f JOIN players w ON w.id = f.a WHERE f.b = ? AND f.n >= 10 AND f.at > ? ORDER BY f.n DESC', x.id, now - 7 * BANK.DAY);
         return { ...x, flag: f ? `Lost ${f.n} rounds in a row to ${f.name}` : g ? `Won ${g.n} rounds in a row from ${g.name}` : '' };
       }) };
@@ -1618,6 +1658,7 @@ const worker = {
   },
   async scheduled(event, env) { try { const u = await usage(env), d = u && u.days && u.days.find(x => x.day === bankDay(Date.now())); await askBank(env, { what: 'adm-watch', pct: u && u.days ? (d ? usedPct(d) : 0) : null }); } catch (e) {} },
   async serve(req, env) {
+    if (new URL(req.url).pathname === '/line' && req.headers.get('Upgrade') === 'websocket') return env.BANK.get(env.BANK.idFromName('bank')).fetch(req); // the key comes in the first message, never in the address
     const m = new URL(req.url).pathname.match(/^\/room\/([A-Z0-9]{5})$/);
     if (m && TongitsRoom.CODE.test(m[1]) && req.headers.get('Upgrade') === 'websocket') return env.TABLES.get(env.TABLES.idFromName(m[1])).fetch(req);
     const what = (new URL(req.url).pathname.match(/^\/(me|name|retire|gift|top|known|loan|repay|look|rooms|friends|unfriend|invite|alerts|here|ask|answer|practice)$/) || [])[1];
@@ -1626,9 +1667,9 @@ const worker = {
       let b = {}; try { const t = await req.text(); if (t.length < 3000) b = JSON.parse(t) || {}; } catch (e) {}
       if (!KEY.test(b.key || '')) return Response.json({ error: 'key' }, { status: 400, headers: cors });
       if (what === 'look') { const c = String(b.code || ''); const r = TongitsRoom.CODE.test(c) ? await (await env.TABLES.get(env.TABLES.idFromName(c)).fetch('https://table/' + c)).json() : { room: false }; if (!r.room && TongitsRoom.CODE.test(c)) await askBank(env, { what: 'list', room: c, table: null }); return Response.json(r, { headers: cors }); }
-      return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off, game: b.game, pd: !!b.pd, st: String(b.st || ''), room: b.room, yes: b.yes === true, d: b.d, ...(what === 'retire' && KEY.test(b.to || '') ? { to: await playerId(b.to) } : {}) }), { headers: cors });
+      return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off, game: b.game, pd: !!b.pd, st: String(b.st || ''), room: b.room, yes: b.yes === true, join: b.join === true, d: b.d, ...(what === 'retire' && KEY.test(b.to || '') ? { to: await playerId(b.to) } : {}) }), { headers: cors });
     }
-    return new Response('The Tong-its server is running (v3.4).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('The Tong-its server is running (v3.5).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
 export { TongitsTable, TongitsBank };
