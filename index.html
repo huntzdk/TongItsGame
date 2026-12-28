@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tong-its</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?3.6" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?3.6">
+<link rel="icon" href="icon-192.png?3.7" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?3.7">
 <meta name="theme-color" media="(max-width:640px)" content="#04363f">
 <meta name="theme-color" content="#2a2466">
 <meta name="description" content="A three-player Tong-its card game against two computer opponents. Practice chips only.">
@@ -196,7 +196,7 @@ html:fullscreen{overflow-y:auto;background:var(--bg)}
 .hand .card.drag{transition:none;z-index:5;cursor:grabbing;box-shadow:0 0 0 3px #7dd3ff,0 14px 24px #000a}
 .hand .card+.card{margin-left:var(--ov,6px)}
 .hand .card.gap{margin-left:calc(var(--ov,6px) + var(--gp,12px))}
-.hand .card:hover{transform:translateY(-6px)}
+@media(hover:hover) and (pointer:fine){.hand .card:hover{transform:translateY(-6px)}}
 .hand .card.sel{transform:translateY(-18px);box-shadow:0 0 0 3px var(--gold),0 0 18px #ffc53d,0 6px 12px #0007}
 .hand .card.hint{box-shadow:0 0 0 3px #7dd3ff,0 0 16px #7dd3ff}
 .hand.deal .card{animation:deal .35s backwards;animation-delay:calc(650ms + var(--i)*40ms)}
@@ -2138,7 +2138,7 @@ function showRules() {
   <li>Lay down as many <b>melds</b> as you like: 3 or 4 cards of the same rank, or 3+ cards in a row of one suit. Ace is low only (A‑2‑3, not Q‑K‑A).</li>
   <li><b>Lay off</b> single cards onto any meld on the table, yours or an opponent’s. Select one card, then tap the glowing meld.</li>
   <li>End your turn by <b>discarding</b> one card.</li><li><b>Sapaw rule:</b> a card that fits any meld on the table can’t be discarded. Lay it off or keep it.<span class="pc"> On your turn, these cards have a gold edge on top.</span></li></ul>
-  <h3>House and secret groups</h3><ul><li>Your first meld on the table is your <b>house</b>.</li><li>A <b>four of a kind</b> or a <b>straight flush of 5 or more</b> in your hand is a special secret group. Without any meld on the table you can’t be burned, you can win by Tong-its, and you can <b>fight back</b> when someone else calls. To <b>call</b> a fight yourself you need a meld on the table.</li><li>Once you have a house, other sets and runs can stay <b>secret</b> in your hand. They count as 0 points and opponents can’t see them or lay off on them.</li><li class="ph">Complete groups in your hand are colored. <b>Hold</b> a finger on a colored card to select its whole group. You can lay it down whenever you like: on your turn, after drawing, press <b>Meld</b>. Complete groups move to the left by themselves. <b>Auto sort</b> also puts puro (almost complete groups) before loose cards.</li><li class="pc">Select a set or run and press <b>Group</b> to set it aside on the left. You can lay a secret group down whenever you like: on your turn, after drawing, tap the group and press <b>Meld</b>. <b>Ungroup</b> puts the cards back in your hand.</li></ul>
+  <h3>House and secret groups</h3><ul><li>Your first meld on the table is your <b>house</b>.</li><li>A <b>four of a kind</b> or a <b>straight flush of 5 or more</b> in your hand is a special secret group. Without any meld on the table you can’t be burned, you can win by Tong-its, and you can <b>fight back</b> when someone else calls. To <b>call</b> a fight yourself you need a meld on the table.</li><li>Once you have a house, other sets and runs can stay <b>secret</b> in your hand. They count as 0 points and opponents can’t see them or lay off on them.</li><li class="ph">Complete groups in your hand are colored. <b>Tap</b> a colored card to select its whole group. Tap it again to select only that card. You can lay it down whenever you like: on your turn, after drawing, press <b>Meld</b>. Complete groups move to the left by themselves. <b>Auto sort</b> also puts puro (almost complete groups) before loose cards.</li><li class="pc">Select a set or run and press <b>Group</b> to set it aside on the left. You can lay a secret group down whenever you like: on your turn, after drawing, tap the group and press <b>Meld</b>. <b>Ungroup</b> puts the cards back in your hand.</li></ul>
   <h3>Ways to win</h3><ul><li><b>Tong-its:</b> have a house and no loose cards: every card left in your hand is in a group, or you have none left. Each loser pays ${fmt(A.tongits)}, or ${fmt(A.tongits + A.burned)} if burned.</li>
   <li><b>Fight:</b> at the start of your turn, before drawing, you may call a fight if you have a meld on the table. Opponents with a meld on the table or a special secret group choose to fight or fold. The others are burned. The lowest unmatched points wins; a challenger wins a tie. If an opponent laid off on your meld since your last turn, you can’t call a fight this turn.</li>
   <li><b>Stock runs out:</b> after the last stock card is drawn and discarded, the lowest unmatched points among players with a house wins. <b>Equal points?</b> The <b>last bunot</b> wins: the player who drew the last card. If that player has more points, the next player after them wins.</li></ul>
@@ -2189,7 +2189,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   ${turnRow()}<label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v3.6</span></label>
+  <label>Version <span class="mono">v3.7</span></label>
   </div>
   <div class="row"><button class="btn alt solo pc" data-do="reset">New match (reset chips)</button><button class="btn" data-do="close">Done</button></div>`, 'settings');
   bindSettings();
@@ -2205,15 +2205,23 @@ function bindSettings() {
 
 
 // ---------- events ----------
+// Phones, the same as in Pusoy Dos: a card with a color selects its whole group. Once more: only that card
+const colorGroups = () => E.bestPartition(looseHand()).melds;
+function tapCard(x) {
+  const G = isPhone() ? colorGroups() : [], g = G.find(a => a.includes(x)), only = a => sel.size === a.length && a.every(c => sel.has(c));
+  if (g && (!sel.size || G.some(a => a !== g && only(a)))) { sel.clear(); g.forEach(c => sel.add(c)); }
+  else if (g && only(g)) { sel.clear(); sel.add(x); }
+  else sel.has(x) ? sel.delete(x) : sel.add(x);
+}
 $('hand').addEventListener('click', e => {
   const b = e.target.closest('.card'); if (!b || skipClick) return;
   if (watching()) return;
   const c = +b.dataset.c;
-  sel.has(c) ? sel.delete(c) : sel.add(c);
+  tapCard(c);
   hint.clear(); SFX.pick(); render();
 });
 $('hand').addEventListener('dblclick', e => {
-  const b = e.target.closest('.card'); if (!b || !(myTurn() && S.phase === 'play') || Date.now() - heldAt < 600) return;
+  const b = e.target.closest('.card'); if (!b || !(myTurn() && S.phase === 'play') || Date.now() - heldAt < 600 || isPhone() && colorGroups().some(g => g.includes(+b.dataset.c))) return;
   sel.clear(); act(ME, { type: 'discard', card: +b.dataset.c });
 });
 $('table').addEventListener('click', e => {
@@ -2850,7 +2858,7 @@ const PD = (() => {
     ${G && (G.players.length !== o.n || JSON.stringify(G.pay) !== JSON.stringify(o.pay)) ? '<p class="small">This starts with the next round.</p>' : ''}`}
     <label ${live ? 'hidden' : ''}>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
     <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
-    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-p="rules">Open</button></label><label>Version <span class="mono">v3.6</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-p="rules">Open</button></label><label>Version <span class="mono">v3.7</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
   }
   function rules() {
     openDlg(`<h2 id="dlgTitle">How to play Pusoy Dos</h2><p>Be the first to play all your cards. Every player gets 13 cards. With 3 players, the other 13 cards are not used.</p>
