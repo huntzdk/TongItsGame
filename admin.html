@@ -783,6 +783,99 @@ const PusoyEngine = (() => {
 
   return { SUITS, RANKS, suit, rank, label, height, strength, power, byPower, points, butas, combo, beats, plays, PAY, LIMITS, cleanPay, startCoins, needCoins, minCoins, timeUp, createMatch, startRound, check, apply, options, arrange, chooseAction };
 })();
+// Pusoy (Chinese poker): 13 cards in three rows. Top 3, middle 5, back 5. The rules and the computer players.
+// Not to be confused with Pusoy Dos (src/pusoy.js). In the code this game is called "rows"
+const RowsEngine = (() => {
+  const val = c => (c % 13 === 0 ? 14 : c % 13 + 1), suit = c => Math.floor(c / 13), T = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'], N = v => ({ 14: 'A', 13: 'K', 12: 'Q', 11: 'J' }[v] || '' + v);
+  // Strength of 3 or 5 cards as one number. Suits never count. In a row of 3 there are no straights or flushes
+  function rate(cards) {
+    const m = {}; cards.forEach(c => { m[val(c)] = (m[val(c)] || 0) + 1; }); const v = Object.keys(m).map(Number).sort((a, b) => m[b] - m[a] || b - a), k = v.map(x => m[x]); let t = 0, w = v;
+    if (cards.length === 5) { const fl = cards.every(c => suit(c) === suit(cards[0])); let st = v.length === 5 && v[0] - v[4] === 4; if (v.length === 5 && v[0] === 14 && v[1] === 5) { st = true; w = [5]; } t = st && fl ? 8 : k[0] === 4 ? 7 : k[0] === 3 && k[1] === 2 ? 6 : fl ? 5 : st ? 4 : k[0] === 3 ? 3 : k[0] === 2 && k[1] === 2 ? 2 : k[0] === 2 ? 1 : 0; }
+    else t = k[0] === 3 ? 3 : k[0] === 2 ? 1 : 0;
+    let s = t; for (let i = 0; i < 5; i++) s = s * 15 + (w[i] || 0); return { s, t, v: w, name: t === 0 ? `${N(w[0])} high` : t === 1 ? `Pair of ${N(w[0])}s` : t === 2 ? `Two pair, ${N(w[0])}s` : t === 3 ? `Three ${N(w[0])}s` : t === 7 ? `Four ${N(w[0])}s` : T[t] };
+  }
+  // Measured: 100 steps of how strong the rows of a good player are, over 12,000 hands. So chance() is how often a row beats one other player
+  const SEEN = [[317700,422325,483075,533700,571050,581625,591525,625050,635175,639675,643275,645975,646875,682425,686250,690300,693675,696600,697500,699525,700200,700875,701100,726075,733500,739800,743175,744300,746550,747450,747900,749925,750825,751050,751500,751725,753075,754200,754425,754875,754875,755100,755100,755325,755325,755325,897750,938250,978750,1009125,1046250,1073250,1093500,1107000,1134000,1150875,1157625,1181250,1194750,1201500,1208250,1221750,1238625,1248750,1255500,1258875,1279125,1292625,1302750,1306125,1312875,1329750,1339875,1346625,1350000,1356750,1363500,1380375,1390500,1393875,1400625,1404000,1410750,1414125,1431000,1441125,1447875,1451250,1454625,1458000,1464750,1464750,1485000,1495125,1498500,1505250,1508625,1508625,1512000,2430000],[733772,892425,1033695,1095105,1146015,1195455,1236405,1253055,1286580,1297380,1311585,1344885,1350705,1357695,1384455,1395285,1401330,1402485,1406055,1438935,1449030,1449750,1452675,1459395,1460505,1466640,1467300,1499205,1500120,1502820,1503780,1506855,1510710,1513665,1514370,1514745,1678275,1730025,1780425,1786050,1830825,1837125,1841625,1885275,1891800,1895175,1934325,1941075,1947825,1981800,1987200,1997325,2002500,2035575,2043450,2053125,2083725,2090925,2103525,2133900,2143800,2157075,2185200,2205900,2413800,2458125,2505375,2555775,2606625,2664000,2720925,2802150,2866050,3001050,3290625,3290625,3359072,3359072,3413313,3413313,3467554,3467554,3521795,3521795,3576036,3630277,3630277,3684518,3738759,3738759,3793000,4277538,4378772,4389619,4440243,4483638,4494242,4530437,4548228,4782375],[1296930,1492455,1731825,1786050,1837125,1887300,1934325,1982025,1990125,2033100,2042325,2086200,2096775,2141775,2184750,2609325,3290625,3290625,3359072,3413313,3413313,3467554,3467554,3521795,3521795,3576036,3576036,3576036,3630277,3630277,3684518,3684518,3738759,3738759,3793000,3793000,3793000,4281167,4335379,4385747,4389588,4436163,4440003,4443152,4443873,4483653,4489922,4490883,4494197,4496672,4497619,4497893,4530437,4537427,4541043,4543922,4544822,4545109,4547987,4548452,4548711,4551137,4551633,4551893,4552277,4552372,4674375,4714875,4725000,4745250,4775625,4792500,4822875,4839750,4873500,4887000,4920750,4930875,4968000,4978125,4991625,5025375,5035500,5069250,5079375,5092875,5123250,5136750,5170500,5180625,5190750,5224500,5234625,5248125,5278500,5288625,5427000,5629500,5896125,6505054]];
+  const chance = (r, x) => { const a = SEEN[r]; let lo = 0, hi = a.length; while (lo < hi) { const m = lo + hi >> 1; if (a[m] < x.s) lo = m + 1; else hi = m; } return lo / a.length; };
+  function pickN(a, n) { const o = []; const go = (i, p) => { if (p.length === n) { o.push(p); return; } for (let j = i; j <= a.length - (n - p.length); j++) go(j + 1, [...p, a[j]]); }; go(0, []); return o; }
+  // The best ways to set 13 cards, each a different kind of row. rivals: 1 in Bangkaan, everybody else in a normal game
+  function ways(hand, rivals = 1, max = 4) {
+    const at = new Map(hand.map((c, i) => [c, 1 << i])), bit = L => L.reduce((s, c) => s | at.get(c), 0), best = (r, x) => chance(r, x) ** rivals, full = (1 << 13) - 1, top = new Array(full + 1), all = [];
+    const five = pickN(hand, 5).map(c => { const x = rate(c); return { c, b: bit(c), x, m: best(1, x), k: best(2, x) }; }); pickN(hand, 3).forEach(c => { const x = rate(c); top[bit(c)] = { c, x, f: best(0, x) }; });
+    const worth = (a, b, c) => { const p3 = a * b * c, p0 = (1 - a) * (1 - b) * (1 - c), p2 = a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c, p1 = 1 - p3 - p2 - p0; return 2 * p3 + p2 + (rivals > 1 ? 0.4 * p1 : -p1 - 2 * p0) + 0.01 * (a + b + c); };
+    for (const B of five) for (const M of five) { if (B.b & M.b || M.x.s > B.x.s) continue; const F = top[full ^ B.b ^ M.b]; if (F.x.s <= M.x.s) all.push({ F, M, B, e: worth(F.f, M.m, B.k) }); }
+    all.sort((a, b) => b.e - a.e); const out = [], seen = new Set();
+    for (const w of all) { const key = [w.F, w.M, w.B].map(z => z.x.t + ':' + (z.x.t ? z.x.v[0] : '')).join(); if (seen.has(key)) continue; seen.add(key); out.push({ rows: [w.F.c, w.M.c, w.B.c], e: w.e }); if (out.length === max) break; }
+    return out;
+  }
+  // A computer player sets its cards. Easy often takes a worse way, Normal now and then
+  function choose(hand, rivals = 1, level = 'normal', rnd = Math.random) { const L = ways(hand, rivals, level === 'easy' ? 8 : 3), x = rnd(); return L[level === 'hard' ? 0 : level === 'easy' ? Math.floor(x * L.length) : x < 0.8 ? 0 : Math.min(1, L.length - 1)].rows; }
+  const ok = R => rate(R[2]).s >= rate(R[1]).s && rate(R[1]).s >= rate(R[0]).s;
+  // Luck: wins at once. From high to low
+  const LUCK = ['', '3 straights', 'No people', 'Six pairs', '3 colors', 'Four of a kind', 'Straight flush', 'Royal flush'];
+  const straight = c => { const v = c.map(val).sort((x, y) => x - y), n = v.length; return new Set(v).size === n && (v[n - 1] - v[0] === n - 1 || v[n - 1] === 14 && v[n - 2] === n); }, flush = c => c.every(x => suit(x) === suit(c[0]));
+  function three(hand, test) { for (const x of pickN(hand, 5)) { if (!test(x)) continue; const r = hand.filter(c => !x.includes(c)); for (const y of pickN(r, 5)) { if (!test(y)) continue; const z = r.filter(c => !y.includes(c)); if (test(z)) return rate(x).s >= rate(y).s ? [z, y, x] : [z, x, y]; } } return null; }
+  function luck(hand) {
+    const n = {}; hand.forEach(c => { n[val(c)] = (n[val(c)] || 0) + 1; }); const m = Object.values(n), out = (k, rows) => ({ k, name: LUCK[k], rows: rows || ways(hand)[0].rows });
+    let sf = 0; [0, 1, 2, 3].forEach(u => { const v = hand.filter(c => suit(c) === u).map(val); if (v.includes(14)) v.push(1); for (let a = 1; a <= 10; a++) if ([0, 1, 2, 3, 4].every(i => v.includes(a + i))) sf = Math.max(sf, a); });
+    if (sf) return out(sf === 10 ? 7 : 6); if (m.includes(4)) return out(5); let t = three(hand, flush); if (t) return out(4, t); if (m.reduce((a, x) => a + (x >> 1), 0) === 6) { const P = [], z = [...hand].sort((x, y) => val(y) - val(x)); while (z.length > 1) val(z[0]) === val(z[1]) ? P.push(z.splice(0, 2)) : z.push(z.shift()); return out(3, [[...P[4], z[0]], [...P[2], ...P[3], P[5][0]], [...P[0], ...P[1], P[5][1]]]); } if (!hand.some(c => [11, 12, 13].includes(val(c)))) return out(2); t = three(hand, straight); return t ? out(1, t) : null;
+  }
+  // bank: who is the bangka, or -1 when everybody plays against each other. mark: 1 is a point, -1 is not
+  // have: everybody's coins, when nobody may go below zero. The bangka first gets what the losers pay, and then pays the winners, starting on his left
+  function settle(H, L, bank, bet, pot = 0, have = null) {
+    const n = H.length, X = H.map(R => R.map(rate)), mark = H.map(() => [0, 0, 0]), got = Array(n).fill(0), dbl = Array(n).fill(0), pay = (from, to, x) => { got[from] -= x; got[to] += x; }; let win = -1, take = 0;
+    if (bank >= 0) H.forEach((_, i) => {
+      if (i === bank) return; mark[i] = [0, 1, 2].map(r => (X[i][r].s > X[bank][r].s ? 1 : -1)); const p = mark[i].filter(x => x > 0).length;
+      if (L[bank]) { dbl[i] = -1; return pay(i, bank, 2 * bet); } if (L[i]) { dbl[i] = 1; return pay(bank, i, 2 * bet); }
+      if (p > 1) { dbl[i] = p === 3 ? 1 : 0; pay(bank, i, bet * (p === 3 ? 2 : 1)); } else { dbl[i] = p ? 0 : -1; pay(i, bank, bet * (p ? 1 : 2)); }
+    });
+    else {
+      [0, 1, 2].forEach(r => { const top = Math.max(...X.map(x => x[r].s)), w = X.map((x, i) => i).filter(i => X[i][r].s === top); H.forEach((_, i) => { mark[i][r] = w.length === 1 && w[0] === i ? 1 : -1; }); });
+      const v = L.some(Boolean) ? L.map(l => (l ? l.k : 0)) : mark.map(m => m.filter(x => x > 0).length), top = Math.max(...v), w = v.map((x, i) => i).filter(i => v[i] === top);
+      if (w.length === 1) { win = w[0]; const two = L.some(Boolean) || top === 3; dbl[win] = two ? 1 : 0; H.forEach((_, i) => i !== win && pay(i, win, bet * (two ? 2 : 1))); got[win] += pot; take = pot; pot = 0; } else { H.forEach((_, i) => { got[i] = -bet; }); pot += bet * n; }
+    }
+    if (have && bank >= 0) {
+      got.forEach((g, i) => { if (i !== bank && g < 0) got[i] = -Math.min(-g, have[i]); }); let left = have[bank] - got.reduce((s, g, i) => s + (i !== bank && g < 0 ? g : 0), 0);
+      for (let k = 1; k < n; k++) { const i = (bank + k) % n; if (got[i] > 0) { got[i] = Math.min(got[i], left); left -= got[i]; } } got[bank] = left - have[bank];
+    }
+    return { X, mark, pts: mark.map(m => m.filter(x => x > 0).length), got, dbl, win, pot, take };
+  }
+  const LIMITS = [10, 5000], cleanBet = b => Math.min(LIMITS[1], Math.max(LIMITS[0], Math.round(+b) || 50));
+  // Enough for the worst round: 2 times the bet, and for the bangka that from everybody
+  const need = (bet, bangka, n) => bet * 2 * (bangka ? n - 1 : 1);
+  function deal(n, rnd = Math.random) { const d = [...Array(52).keys()]; for (let i = 51; i; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return Array.from({ length: n }, (_, i) => d.slice(i * 13, i * 13 + 13)); }
+
+  // ---------- a match in an online room. Everybody sets the cards at the same time ----------
+  const cleanRules = (m = {}) => ({ mode: m.mode === 'all' ? 'all' : 'bang', n: [2, 3].includes(+m.n) ? +m.n : 4, bet: cleanBet(m.bet) });
+  // To sit down: enough to be the bangka once, or for two bad rounds in a normal game. For one more round: 2 times the bet
+  const minCoins = r => (r.mode === 'bang' ? need(r.bet, true, r.n) : r.bet * 4), needCoins = r => r.bet * 2, startCoins = r => Math.max(1000, r.bet * 20);
+  const createMatch = ({ names, rules, bank = 0 }) => ({ game: 'rows', phase: 'over', round: 0, moves: 0, mode: rules.mode, bet: rules.bet, bank, pot: 0, result: null, log: [], players: names.map(name => ({ name, chips: 0, wins: 0, hand: [], rows: null, ready: false, luck: null })) });
+  const noteOf = (st, t) => { st.log.push(t); if (st.log.length > 60) st.log.shift(); };
+  function startRound(st, rnd = Math.random) {
+    const P = st.players, n = P.length, H = deal(n, rnd); Object.assign(st, { phase: 'play', round: st.round + 1, moves: 0, result: null }); P.forEach((p, i) => Object.assign(p, { hand: H[i], rows: null, ready: false, luck: null, lucky: !!luck(H[i]) })); // lucky: a secret until it shows itself
+    if (st.mode === 'bang') { // the next player who can pay everybody double. Nobody can: whoever has the most
+      const from = st.round === 1 ? st.bank : st.bank + 1, order = P.map((_, k) => (from + k) % n); st.bank = order.find(i => P[i].chips >= need(st.bet, true, n)) ?? order.reduce((a, i) => (P[i].chips > P[a].chips ? i : a)); noteOf(st, `Round ${st.round}: ${P[st.bank].name} is the bangka`);
+    } else noteOf(st, `Round ${st.round}`);
+  }
+  const actors = st => (st.phase === 'play' ? st.players.map((_, i) => i).filter(i => !st.players[i].ready) : []), forced = (st, i) => !!st.players[i].lucky;
+  function check(st, i, a) {
+    const p = st.players[i]; if (st.phase !== 'play') return 'The round is over.'; if (!p || p.ready) return 'Your cards are set already.'; if (a.type === 'luck') return forced(st, i) ? '' : 'You have no luck.';
+    if (a.type !== 'set' || !Array.isArray(a.rows) || a.rows.map(r => r.length).join() !== '3,5,5') return 'Make three rows first.'; const c = a.rows.flat(); if (new Set(c).size !== 13 || c.some(x => !p.hand.includes(x))) return 'Those are not your cards.';
+    if (forced(st, i)) return 'You have luck!'; return ok(a.rows) ? '' : 'The back row must be the strongest and the top row the weakest.';
+  }
+  function apply(st, i, a) { // the last one who is ready, or luck that ends the round, opens all the cards
+    const P = st.players, p = P[i], bank = st.mode === 'bang' ? st.bank : -1; st.moves++; p.ready = true;
+    if (a.type === 'luck') { const l = luck(p.hand); p.luck = { k: l.k, name: l.name }; p.rows = l.rows; noteOf(st, `LUCK! ${p.name}: ${l.name}`); } else p.rows = a.rows.map(r => r.slice());
+    const now = a.type === 'luck' && (bank < 0 || i === bank); if (!now && P.some(q => !q.ready)) return {};
+    P.forEach(q => { if (q.ready) return; const l = luck(q.hand); if (l) { q.luck = { k: l.k, name: l.name }; q.rows = l.rows; } else q.rows = choose(q.hand, bank < 0 ? P.length - 1 : 1, 'hard'); });
+    const L = P.map(q => q.luck), { X, ...r } = settle(P.map(q => q.rows), L, bank, st.bet, st.pot, P.map(q => q.chips)); if (bank < 0) st.pot = r.pot;
+    r.got.forEach((g, k) => { P[k].chips += g; if (g > 0) P[k].wins++; }); st.result = { ...r, fast: bank < 0 ? L.some(Boolean) : !!L[bank] }; st.phase = 'over';
+    noteOf(st, bank < 0 ? (r.win < 0 ? 'Tabla! The bets go in the pot' : `${P[r.win].name} wins ${r.got[r.win]}`) : P.map((q, k) => (r.got[k] ? `${q.name} ${r.got[k] > 0 ? '+' : '−'}${Math.abs(r.got[k])}` : '')).filter(Boolean).join(', ')); return { over: true };
+  }
+  function chooseAction(st, i, level = 'normal', rnd = Math.random) { const p = st.players[i]; return luck(p.hand) ? { type: 'luck' } : { type: 'set', rows: choose(p.hand, st.mode === 'bang' ? 1 : st.players.length - 1, level, rnd) }; }
+  const timeUp = (st, i) => chooseAction(st, i, 'hard'); // the time is up: the game sets the cards as well as it can
+  return { cleanRules, minCoins, needCoins, startCoins, createMatch, startRound, actors, forced, check, apply, chooseAction, timeUp, val, suit, rate, chance, ways, choose, ok, luck, settle, pickN, LUCK, LIMITS, cleanBet, need, deal };
+})();
 </script>
 <script>{
 // The owner's admin screen. The password is checked by the server; this page keeps only a pass that ends after 7 days
@@ -815,7 +908,7 @@ ${T.rest?'<div class="box">The free limit is used up. Players can still play alo
 <h2>The three free limits</h2>${meter('Server time',d.time/T.limit.time*100,`${F(d.time)} of ${F(T.limit.time)}`)}${meter('Messages',d.msgs/T.limit.msgs*100,`${F(d.msgs)} of ${F(T.limit.msgs)}`)}${meter('Saves',d.saves/T.limit.saves*100,`${F(d.saves)} of ${F(T.limit.saves)}`)}
 ${T.real&&d.time>0?`<h2>What used the server time</h2>${meter('Rooms',(1-d.bank/d.time)*100,'Online tables')}${meter('Coins, leaderboards, Playing now',d.bank/d.time*100,'Everything that isn’t a table')}`:''}
 <h2>Last 7 days</h2><div class="wk"><div class="lim"><span>Free limit</span></div>${W.map((x,i)=>`<button data-d="${i}" aria-pressed="${i===s}" aria-label="${x.n}, ${show(x.p)}%"><i style="height:${Math.max(x.p?2:0,Math.min(100,x.p)*1.27)}px"></i>${x.n}</button>`).join('')}</div><p id="wkt">${W[s].n}: ${show(W[s].p)}% of the free limit</p><p class="ex">${T.real?'Cloudflare’s numbers can be a few minutes behind. They count everything in your Cloudflare account.':'Counted from the rounds, on the careful side.'}</p>`},
-rooms(){if(!R)return'<p>Loading…</p>';const alone=T&&T.alone||[];return`<p class="soft">You never see anyone’s cards or private chats here.</p>${R.length?R.map((r,i)=>`<div class="row"><div><b>${r.game==='pusoy'?'Pusoy Dos':'Tong-its'} · ${r.code}</b><small>${esc([...r.people,...r.bots.map(b=>b+' (computer)')].join(', '))||'Nobody'}</small><small>${r.open?'Public':'Private'}, ${r.playing?'playing':'waiting to start'}${r.born?', open for '+ago(Date.now()-r.born):''}${r.viewers?`, ${r.viewers} watching`:''}</small></div><button class="b red" data-c="${i}">Close</button></div>`).join(''):'<div class="row"><b>No rooms open</b></div>'}<h2>Playing alone</h2><p>${alone.length?esc(alone.slice(0,12).join(', '))+(alone.length>12?` and ${alone.length-12} others`:''):'Nobody right now'}</p><p class="soft">They play on their own phone and use almost nothing.</p>`},
+rooms(){if(!R)return'<p>Loading…</p>';const alone=T&&T.alone||[];return`<p class="soft">You never see anyone’s cards or private chats here.</p>${R.length?R.map((r,i)=>`<div class="row"><div><b>${r.game==='pusoy'?'Pusoy Dos':r.game==='rows'?'Pusoy':'Tong-its'} · ${r.code}</b><small>${esc([...r.people,...r.bots.map(b=>b+' (computer)')].join(', '))||'Nobody'}</small><small>${r.open?'Public':'Private'}, ${r.playing?'playing':'waiting to start'}${r.born?', open for '+ago(Date.now()-r.born):''}${r.viewers?`, ${r.viewers} watching`:''}</small></div><button class="b red" data-c="${i}">Close</button></div>`).join(''):'<div class="row"><b>No rooms open</b></div>'}<h2>Playing alone</h2><p>${alone.length?esc(alone.slice(0,12).join(', '))+(alone.length>12?` and ${alone.length-12} others`:''):'Nobody right now'}</p><p class="soft">They play on their own phone and use almost nothing.</p>`},
 players(){return`<input class="in" id="q" type="search" placeholder="Search a name" aria-label="Search a name" value="${esc(find)}"><p class="soft">${T?`${F(T.players)} players, ${F(T.fresh)} new today. `:''}No one, not even you, can give coins here.</p><div id="pl">${plist()}</div>`},
 tools(){if(!T)return'<p>Loading…</p>';if(T.rest)return'<p>The free limit is used up. This page works again at '+hm(reset())+'.</p>';const o=T.ops;return`${swi('pause','Pause online play','Rounds that are going on finish first. Playing alone still works.')}${swi('save','Save the last 10%','At 90%, no new rooms, so open games can finish')}${swi('warn','Warn me at 80%',o.warnTo?`A notification for ${esc(o.warnTo)}${o.phones?'':'. Notifications are not on in the game yet'}`:'Type your player name below first')}
 <label class="soft" style="display:block;margin-top:12px">Your own player name, for the warning<input class="in" id="wn" maxlength="12" value="${esc(o.warnTo)}" placeholder="Your name in the game"></label><button class="b" data-a="warnto">Save name</button><p class="soft" style="margin-top:6px">Turn on notifications in the game itself: Friends, then Turn on.</p>
