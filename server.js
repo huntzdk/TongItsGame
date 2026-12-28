@@ -811,7 +811,7 @@ const RowsEngine = (() => {
   function deal(n, rnd = Math.random) { const d = [...Array(52).keys()]; for (let i = 51; i; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return Array.from({ length: n }, (_, i) => d.slice(i * 13, i * 13 + 13)); }
 
   // ---------- a match in an online room. Everybody sets the cards at the same time ----------
-  const cleanRules = (m = {}) => ({ mode: m.mode === 'all' ? 'all' : 'bang', n: [2, 3].includes(+m.n) ? +m.n : 4, bet: cleanBet(m.bet) });
+  const cleanRules = (m = {}) => ({ mode: m.mode === 'bang' ? 'bang' : 'all', n: [2, 3].includes(+m.n) ? +m.n : 4, bet: cleanBet(m.bet) });
   // To sit down: enough to be the bangka once, or for two bad rounds in a normal game. For one more round: 2 times the bet
   const minCoins = r => (r.mode === 'bang' ? need(r.bet, true, r.n) : r.bet * 4), needCoins = r => r.bet * 2, startCoins = r => Math.max(1000, r.bet * 20);
   const createMatch = ({ names, rules, bank = 0 }) => ({ game: 'rows', phase: 'over', round: 0, moves: 0, mode: rules.mode, bet: rules.bet, bank, pot: 0, result: null, log: [], players: names.map(name => ({ name, chips: 0, wins: 0, hand: [], rows: null, ready: false, luck: null })) });
@@ -1783,7 +1783,7 @@ const worker = {
       if (what === 'look') { const c = String(b.code || ''); const r = TongitsRoom.CODE.test(c) ? await (await env.TABLES.get(env.TABLES.idFromName(c)).fetch('https://table/' + c)).json() : { room: false }; if (!r.room && TongitsRoom.CODE.test(c)) await askBank(env, { what: 'list', room: c, table: null }); return Response.json(r, { headers: cors }); }
       return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off, game: b.game, pd: !!b.pd, rw: !!b.rw, st: String(b.st || ''), room: b.room, yes: b.yes === true, join: b.join === true, d: b.d, ...(what === 'retire' && KEY.test(b.to || '') ? { to: await playerId(b.to) } : {}) }), { headers: cors });
     }
-    return new Response('The Tong-its server is running (v3.9).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('The Tong-its server is running (v3.10).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
 export { TongitsTable, TongitsBank };

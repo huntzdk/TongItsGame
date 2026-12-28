@@ -846,7 +846,7 @@ const RowsEngine = (() => {
   function deal(n, rnd = Math.random) { const d = [...Array(52).keys()]; for (let i = 51; i; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return Array.from({ length: n }, (_, i) => d.slice(i * 13, i * 13 + 13)); }
 
   // ---------- a match in an online room. Everybody sets the cards at the same time ----------
-  const cleanRules = (m = {}) => ({ mode: m.mode === 'all' ? 'all' : 'bang', n: [2, 3].includes(+m.n) ? +m.n : 4, bet: cleanBet(m.bet) });
+  const cleanRules = (m = {}) => ({ mode: m.mode === 'bang' ? 'bang' : 'all', n: [2, 3].includes(+m.n) ? +m.n : 4, bet: cleanBet(m.bet) });
   // To sit down: enough to be the bangka once, or for two bad rounds in a normal game. For one more round: 2 times the bet
   const minCoins = r => (r.mode === 'bang' ? need(r.bet, true, r.n) : r.bet * 4), needCoins = r => r.bet * 2, startCoins = r => Math.max(1000, r.bet * 20);
   const createMatch = ({ names, rules, bank = 0 }) => ({ game: 'rows', phase: 'over', round: 0, moves: 0, mode: rules.mode, bet: rules.bet, bank, pot: 0, result: null, log: [], players: names.map(name => ({ name, chips: 0, wins: 0, hand: [], rows: null, ready: false, luck: null })) });
