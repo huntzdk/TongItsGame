@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tong-its</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?3.11" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?3.11">
+<link rel="icon" href="icon-192.png?3.12" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?3.12">
 <meta name="theme-color" media="(max-width:640px)" content="#04363f">
 <meta name="theme-color" content="#2a2466">
 <meta name="description" content="A three-player Tong-its card game against two computer opponents. Practice chips only.">
@@ -629,6 +629,7 @@ html.land.slim{--btn:152px;--hw:calc(var(--LW) - var(--sl) - var(--sr) - var(--b
 html.land.slim .status{width:calc(var(--hw) - 200px)}html.land.slim #pd .status{width:calc(var(--hw) - 296px)}html.land.slim .status,html.land.slim #pd .status{font-size:13px!important;bottom:calc(5px + var(--sb))}html.land.slim .act,html.land.slim #pd .act{font-size:14px!important;gap:3px!important;padding:0 2px!important}html.land.slim .act svg{width:15px!important;height:15px!important}html.land.slim #pd .pPlay{font-size:19px!important}
 html.land.slim .app .wal+.wal{display:none}html.land.slim .butas>span{font-size:0}html.land.slim .butas>span b::after{content:" pts";font-size:13px}html.land.slim .pot::before{display:none}html.land.slim .center{gap:14px}
 html.land.slim #aDiscard svg{display:none}
+html.land .tabs button.lrb:nth-child(3)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237df0a5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 21V4.500A1.500 1.500 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3 21h18M14 12h.1'/%3E%3C/svg%3E")}
 /* Pusoy with three rows (phones). The rest of the table comes from pusoy.css */
 #pd.p3 .pdt{padding-bottom:4px}#pd.p3 .rows{flex:1;min-height:0;container-type:size;display:flex;flex-direction:column;justify-content:center;gap:6px;position:relative;z-index:2}
 .prow{--h:calc((100cqh - 16px)/3);--rw:min(44px,calc(var(--h)/1.42));display:grid;grid-template-columns:104px 1fr;align-items:center;gap:8px;border-radius:12px;min-height:0;cursor:pointer;padding:0 4px}.rn b{display:block;font:800 16px/1.15 Nunito,sans-serif}.rn small{display:block;font-size:14px;line-height:1.15;color:#cfe9ea;font-weight:600}.rn em{font-style:normal;font-weight:800;font-size:18px}
@@ -718,6 +719,9 @@ html.land #pd.p3.show .pdb:has(.pda.done) .status{right:calc(var(--sr) + var(--b
 /* friends: the green sign, and who is playing */
 #home .act[data-h=pals]{display:flex;align-items:center;justify-content:center;gap:8px}#home .act.on[data-h=pals]{box-shadow:0 0 0 2px #4be37c}.fdot{display:inline-flex;align-items:center;gap:6px;background:#032f38;border-radius:99px;padding:3px 11px 3px 9px;white-space:nowrap;font-size:16px;font-weight:800;color:#b9f5cc}.fdot .live,.wh .live{margin:0;flex:none;box-shadow:0 0 0 3px #4be37c44}.wh .live{margin-right:8px}
 .ond{position:relative;flex:none}.ond::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#4be37c;border:2px solid #032f38}.away .av{opacity:.55}#sheet .acard,#sheet .okline{margin-top:14px}
+.lrb{color:#7df0a5!important;border-color:#2f9d63!important}.lrw{margin:0 0 4px!important}.lrc{letter-spacing:.18em;color:#ffd23f!important;font:900 34px/1 Nunito,sans-serif;margin:4px 0 10px!important}
+.lrp{margin:12px 0}.lrp dl{margin:0!important}.lrp dt,.lrp dd,.lrp p{text-align:center!important}.lrp p{margin:0!important}
+.lrf{display:grid;justify-items:center;gap:8px;grid-template-columns:repeat(3,14px);justify-content:center;margin:10px auto}.lrf .av{grid-column:1/-1;width:92px;height:92px;border-radius:50%;overflow:hidden;border:4px solid #ffd23f}.lrf .av svg{width:100%;height:100%;display:block}.lrf.gone .av{filter:grayscale(1);opacity:.6;border-color:#8aa}.lrf.busy .av{border-color:#ff9aa3}.lrf i{width:10px;height:10px;border-radius:50%;background:#ffd23f;animation:lrb 1.2s infinite}.lrf i:nth-of-type(2){animation-delay:.2s}.lrf i:nth-of-type(3){animation-delay:.4s}@keyframes lrb{0%,60%,100%{opacity:.25}30%{opacity:1}}@media(prefers-reduced-motion:reduce){.lrf i{animation:none}}
 </style>
 <div id="home" hidden></div>
 <div id="netbar" role="status" hidden>Reconnecting…</div>
@@ -2008,7 +2012,7 @@ function renderSide() {
   const dealerName = S.players[S.dealer].name;
   const logs = S.log.slice(-30).map(l => `<p>${esc(l)}</p>`).reverse().join('');
   $('side').dataset.open = settings.tab || ''; $('cTurn').hidden = !(myTurn() || S.phase === 'fight' && S.fight.pending.includes(ME) && !watching());
-  $('side').innerHTML = `<div class="tabs ph ${chatOn() ? 'three' : ''}">${[['info', 'Game info'], ['log', 'Activity'], ...(chatOn() ? [['chat', `Chat${chat.unread ? `<i class="un">${chat.unread}</i>` : ''}`]] : [])].map(([k, n]) => `<button data-tab="${k}" aria-expanded="${k === 'chat' ? chat.open : settings.tab === k}">${n}<svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button>`).join('')}</div><div class="box p-info"><h2><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#5b8cff"/><path d="M12 10.5v7M12 6.6v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Game info</h2>
+  $('side').innerHTML = `<div class="tabs ph ${chatOn() || LR.in ? 'three' : ''}">${[['info', 'Game info'], ['log', 'Activity'], ...(chatOn() ? [['chat', `Chat${chat.unread ? `<i class="un">${chat.unread}</i>` : ''}`]] : [])].map(([k, n]) => `<button data-tab="${k}" aria-expanded="${k === 'chat' ? chat.open : settings.tab === k}">${n}<svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button>`).join('')}${LR.in && !net.on ? LR.tab() : ''}</div><div class="box p-info"><h2><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#5b8cff"/><path d="M12 10.5v7M12 6.6v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Game info</h2>
     <div class="kv"><span>Round</span>${S.round}</div>
     <div class="kv"><span>Dealer</span>${esc(dealerName)}</div>
     <div class="kv"><span>Cards left</span>${S.stock.length}</div>
@@ -2198,10 +2202,10 @@ function schedule() {
 
 function newMatch() {
   if (net.on) return;
-  if (!pEnough(clampPot(settings.potIn), newMatch)) return;
+  if (!pEnough(pEntry(), newMatch)) return;
   pGiveUp();
   settings.stake = clampStake(settings.stake); settings.potIn = clampPot(settings.potIn);
-  S = E.createMatch({ names: ['You', 'Cardo', 'Birut'], dealer: 0, chips: startChips(settings.stake, settings.potIn), rules: { base: settings.stake, ante: settings.potIn } });
+  S = E.createMatch({ names: ['You', 'Cardo', 'Birut'], dealer: 0, chips: LR.in ? startChips(LR.rules.base, LR.rules.ante) : startChips(settings.stake, settings.potIn), rules: LR.in ? { ...LR.rules } : { base: settings.stake, ante: settings.potIn } });
   if (pOn()) pSeat();
   startRound();
 }
@@ -2237,12 +2241,12 @@ function roundStarted(broke, add) {
 
 // ---------- dialogs ----------
 function openDlg(html, kind) { $('sheet').innerHTML = html; $('dlg').classList.add('open'); dlgKind = kind; const b = $('sheet').querySelector('button'); b && b.focus({ preventScroll: true }); $('sheet').scrollTop = 0; }
-// Against the computer the summary stays 3 seconds, and then the next round starts by itself. View table stops the clock
+// Against the computer the summary stays 5 seconds, and then the next round starts by itself. View table stops the clock
 const sumSeen = new WeakSet(); let sumT = 0;
 function sumClock(r) {
   clearTimeout(sumT); if (net.on || !isPhone() || isBroke() || sumSeen.has(r)) return; sumSeen.add(r);
-  const b = [...$('sheet').querySelectorAll('.btn.gold')].pop(); $('sheet').insertAdjacentHTML('afterbegin', '<div class="cbar" style="--t:3000ms;--d:0ms"><i></i></div>');
-  sumT = setTimeout(() => { if (b && b.isConnected && $('dlg').classList.contains('open') && !document.hidden) b.click(); }, 3000);
+  const b = [...$('sheet').querySelectorAll('.btn.gold')].pop(); $('sheet').insertAdjacentHTML('afterbegin', '<div class="cbar" style="--t:5000ms;--d:0ms"><i></i></div>');
+  sumT = setTimeout(() => { if (b && b.isConnected && $('dlg').classList.contains('open') && !document.hidden) b.click(); }, 5000);
   $('sheet').addEventListener('pointerdown', () => { clearTimeout(sumT); const c = $('sheet').querySelector('.cbar'); if (c) c.remove(); }, { once: true }); // touch it to keep reading
 }
 function closeDlg() { $('dlg').classList.remove('open'); dlgKind = null; }
@@ -2315,7 +2319,7 @@ function showRules() {
 }
 
 function showStakes() {
-  if (net.on) { toast('The stakes were set when the room was made.'); return; }
+  if (net.on || LR.in) { toast('The stakes were set when the room was made.'); return; }
   const pre = [1, 5, 10, 50, 100, 500, 1000];
   openDlg(`<h2 id="dlgTitle">Stakes</h2>
   <h3><label for="kStake">Stake (1 to 1,000)</label></h3><p>What each loser pays for a normal round.</p>
@@ -2345,7 +2349,7 @@ function showSettings() {
   ${netReady() ? `<h3 class="onl">Room ${esc(net.code)}</h3><label class="onl">Normal win and Hit Pot <span class="mono">${fmt(S.rules.base)} / ${fmt(S.rules.ante)}</span></label><label class="ph">My coins <button class="tool" data-do="purse">Open</button></label><label class="ph">Leaderboard <button class="tool" data-do="top">Open</button></label><label class="onl pc">Leave this room <button class="tool" data-do="leave">Leave</button></label>` : ''}
   <h3 class="ph solo">Game</h3>
   <label class="solo">Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
-  <label class="ph solo">Stake and hits pot <button class="tool" data-do="stakes">${fmt(S.rules.base)} / ${fmt(S.rules.ante)}</button></label>
+  <label class="ph solo" ${LR.in ? 'hidden' : ''}>Stake and hits pot <button class="tool" data-do="stakes">${fmt(S.rules.base)} / ${fmt(S.rules.ante)}</button></label>
   <label class="solo">Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
   <h3 class="ph">Sound and look</h3>
   <label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label>
@@ -2353,7 +2357,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   ${turnRow()}<label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v3.11</span></label>
+  <label>Version <span class="mono">v3.12</span></label>
   </div>
   <div class="row"><button class="btn alt solo pc" data-do="reset">New match (reset chips)</button><button class="btn" data-do="close">Done</button></div>`, 'settings');
   bindSettings();
@@ -2534,7 +2538,7 @@ const keepRoom = r => { try { r ? localStorage.setItem(ROOMKEY, JSON.stringify(r
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const randomText = (n, abc) => [...crypto.getRandomValues(new Uint32Array(n))].map(x => abc[x % abc.length]).join('');
 const linkCode = () => { const m = location.hash.match(/^#room=([A-HJ-NP-Z2-9]{5})$/i); return m ? m[1].toUpperCase() : ''; };
-const roomLink = () => (window.TONGITS_LOOP ? 'https://your-game-address/' : location.origin + location.pathname) + '#room=' + net.code;
+const roomLink = () => (window.TONGITS_LOOP ? 'https://your-game-address/' : location.origin + location.pathname) + '#room=' + (myRoom() || net).code;
 
 // ---------- my coins: the server keeps them, the phone only shows them ----------
 const purse = { coins: null, gift: 500, next: 0, week: 0, won: 0, rounds: 0 };
@@ -2625,7 +2629,7 @@ const field = (id, label, value, extra) => `<label class="fl">${label}<input id=
 const nameField = () => field('hName', 'Your name', settings.name || '', 'maxlength="12" placeholder="For example: Ana" enterkeyhint="done"');
 function showHome(note) {
   if (meetGo && !net.on && goMeet()) return;
-  const r = lastRoom(), pd = PD.on();
+  LR.in = false; const r = LR.on ? LR : lastRoom(), pd = PD.on();
   home(`<div class="ht"><button class="wal" data-h="purse" aria-label="My coins"><span class="chip"></span><span data-coins></span></button><button class="getapp" data-h="install" ${CAN.app() ? 'hidden' : ''}>Get the app</button>${congButton()}</div>${P3.on() ? P3.logo() : pd ? PD.logo() : homeLogo().replace('hl0', isPhone() ? 'hl0 hl2' : 'hl0')}${PD.tiles()}${note ? `<p class="hn">${esc(note)}</p>` : ''}<div class="hb">
     <div id="newsBox" hidden></div>
     <button class="act hblue playb" data-h="solo">Play ${gname(myGame())}</button>
@@ -2638,10 +2642,12 @@ function showHome(note) {
 const gameName = x => gname(x && x.game), gameKey = g => (g === 'pusoy' || g === 'rows' ? g : 'tongits');
 function showLobby() {
   const R = net.room, full = R.seats.every(s => s.kind), key = JSON.stringify(R), people = R.seats.filter(s => s.kind === 'human').length;
+  if (R.viewer && R.knock) return LR.ask();
   if (R.viewer) { // the players haven't started yet
     const k = 'viewer' + R.free; if (net.shown === k && !$('home').hidden) return; net.shown = k;
     home(`<div class="bigcode">${R.code}</div><p class="hw">You’re watching.<br>The game hasn’t started yet.</p><div class="hb">${R.free ? '<button class="act hgold" data-h="takeseat">Sit down</button>' : ''}<button class="act hgrey" data-h="leave">Leave</button></div>`); return;
   }
+  if (R.local) return LR.wait();
   if (R.meet && !R.playing) return showMeet();
   if (R.wait) { if (net.shown === 'wait' && !$('home').hidden) return; net.shown = 'wait'; home(`<div class="bigcode">${R.code}</div><p class="hw">They’re playing a round.<br>You sit down when the next one starts.</p><div class="hb"><button class="act hgrey" data-h="leave">Leave room</button></div>`); return; }
   if (net.shown === key && !$('home').hidden) return; net.shown = key;
@@ -2674,7 +2680,7 @@ $('home').addEventListener('click', e => {
   if (checking || !readName()) return; checking = true; claimName().then(ok => { checking = false; if (ok && b.isConnected) homeTap(b, k); });
 });
 function homeTap(b, k) {
-  if (resting() && ['create', 'join', 'back', 'see', 'open', 'docreate', 'dojoin', 'sit', 'watch'].includes(k)) return showRest();
+  if (resting() && !(LR.on && k === 'back') && ['create', 'join', 'back', 'see', 'open', 'docreate', 'dojoin', 'sit', 'watch'].includes(k)) return showRest();
   if (k === 'solo' || k === 'continue') { fpOff(); beatAt = Math.min(beatAt, Date.now() + 1500); }
   coinDo(k);
   if (k === 'home') showHome();
@@ -2692,17 +2698,18 @@ function homeTap(b, k) {
   if (k === 'see' && readName()) netStart(b.dataset.code, null, null, true);
   if (k === 'takeseat') takeSeat();
   if (k === 'watch') netStart(looked.code, null, null, true);
-  if (k === 'open' && readName()) lookAt(b.dataset.code);
+  if (k === 'open' && readName()) lookAt(b.dataset.code, true);
   if (k === 'pals') showFriends(false);
   if (k === 'invite') showFriends(true);
   if (k === 'install') openInstall();
   if (k === 'table') { tableKind = b.dataset.k; ownPays = tableKind === 'Custom'; if (TABLES[tableKind]) pays = asPays(TABLES[tableKind]); const n = $('hName').value; showCreate(); $('hName').value = n; $('home').querySelector(`[data-k="${b.dataset.k}"]`).focus({ preventScroll: true }); if (ownPays) { $('p-entry').focus({ preventScroll: true }); $('p-entry').select(); } }
   if (k === 'less' || k === 'more') { const [, , , , , step] = PAYS.find(p => p[0] === b.dataset.k); setPay(b.dataset.k, pays[b.dataset.k] + (k === 'more' ? step : -step)); }
-  if (k === 'docreate' && P3.on()) { if (!readName()) return; const r = settings.p3Room = P3.rules(); saveLocal(); if (purse.coins !== null && purse.coins < P3.min()) return showJun(P3.min()); invited.clear(); netStart(randomText(5, ABC), { game: 'rows', ...r, open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); return; }
-  if (k === 'docreate' && PD.on()) { if (!readName()) return; const r = settings.pdRoom = PD.rules(); saveLocal(); if (purse.coins !== null && purse.coins < PD.min()) return showJun(PD.min()); invited.clear(); netStart(randomText(5, ABC), { game: 'pusoy', ...r, open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); return; }
-  if (k === 'docreate' && readName()) { settings.pays = { ...pays }; saveLocal(); const m = minOf(pays); if (purse.coins !== null && purse.coins < m) return showJun(m); invited.clear(); netStart(randomText(5, ABC), { ...rulesOf(pays), open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); }
+  if (k === 'docreate' && P3.on()) { if (!readName()) return; const r = settings.p3Room = P3.rules(); saveLocal(); if (localRooms()) return LR.make('rows', r); if (purse.coins !== null && purse.coins < P3.min()) return showJun(P3.min()); invited.clear(); netStart(randomText(5, ABC), { game: 'rows', ...r, open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); return; }
+  if (k === 'docreate' && PD.on()) { if (!readName()) return; const r = settings.pdRoom = PD.rules(); saveLocal(); if (localRooms()) return LR.make('pusoy', r); if (purse.coins !== null && purse.coins < PD.min()) return showJun(PD.min()); invited.clear(); netStart(randomText(5, ABC), { game: 'pusoy', ...r, open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); return; }
+  if (k === 'docreate' && readName()) { settings.pays = { ...pays }; saveLocal(); if (localRooms()) return LR.make('tongits', rulesOf(pays)); const m = minOf(pays); if (purse.coins !== null && purse.coins < m) return showJun(m); invited.clear(); netStart(randomText(5, ABC), { ...rulesOf(pays), open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); }
   if (k === 'dojoin' && readName()) { const c = $('hCode').value.trim().toUpperCase(); if (!/^[A-HJ-NP-Z2-9]{5}$/.test(c)) { $('hErr').textContent = 'The code has 5 letters or numbers, for example K7MPQ.'; $('hCode').focus(); return; } lookAt(c); }
-  if (k === 'sit') { if (purse.coins !== null && purse.coins < looked.min) return showJun(looked.min); netStart(looked.code); }
+  if (k === 'sit') { if (purse.coins !== null && purse.coins < looked.min) return showJun(looked.min); netStart(looked.code, null, null, false, { ask: !!looked.ask }); }
+  if (k === 'back' && LR.on) return LR.page();
   if (k === 'back') { const r = lastRoom(); r ? netStart(r.code, null, r.token, r.watch) : showHome(); }
   if (k === 'share') shareRoom();
   if (k === 'bot' || k === 'nobot') netSend({ t: k, seat: +b.dataset.seat });
@@ -2711,18 +2718,19 @@ function homeTap(b, k) {
 }
 $('home').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'hCode') $('home').querySelector('[data-h=dojoin]').click(); });
 async function shareRoom() {
-  const url = roomLink(), game = gameName(net.room), text = `Play ${game} with me! Room code: ${net.code}`;
+  const url = roomLink(), r = myRoom() || net, game = gameName(r), text = `Play ${game} with me! Room code: ${r.code}`;
   if (navigator.share) { try { await navigator.share({ title: game, text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(text + '\n' + url); toast('Link copied. Paste it in a message.'); } catch (e) { toast('Tell your friends the code: ' + net.code); }
+  try { await navigator.clipboard.writeText(text + '\n' + url); toast('Link copied. Paste it in a message.'); } catch (e) { toast('Tell your friends the code: ' + r.code); }
 }
 
 // ---------- the connection ----------
-function netStart(code, create = null, token, watch = false) {
+function netStart(code, create = null, token, watch = false, how = {}) {
+  if (LR.on) { if (code !== LR.code) { LR.refund(); LR.close(); } else { token = LR.token; LR.off(); } } LR.in = false;
   if (S && !net.on) solo = { S, order, secrets };
   netStop();
   const r = lastRoom();
   document.body.classList.add('online');
-  Object.assign(net, { on: true, code, create, watch: !!watch, token: token || (r && r.code === code ? r.token : randomText(24, ABC)), tries: 0, live: false, room: null, wait: 0, shown: '' });
+  Object.assign(net, { on: true, code, create, watch: !!watch, token: token || (r && r.code === code ? r.token : randomText(24, ABC)), tries: 0, live: false, room: null, wait: 0, shown: '', how });
   S = null; home('<p class="hw">Connecting…</p><div class="hb"><button class="act hgrey" data-h="leave">Cancel</button></div>');
   netConnect();
 }
@@ -2732,7 +2740,7 @@ function netConnect() {
   const old = net.ws; net.ws = null; if (old) try { old.close(1000); } catch (e) {}
   let ws; try { ws = window.TONGITS_LOOP ? window.TONGITS_LOOP(net.code) : new WebSocket(NETURL.replace(/^http/, 'ws').replace(/\/+$/, '') + '/room/' + net.code); } catch (e) { return netLost({ code: 0 }); }
   net.ws = ws; net.pong = Date.now(); net.opened = Date.now();
-  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, key: myKey(), name: settings.name, eyes: isPhone(), pd: isPhone(), rw: isPhone() ? 2 : 0, ...(net.watch ? { watch: true } : {}), ...(net.create ? { create: true, ...net.create } : {}) })); };
+  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, key: myKey(), name: settings.name, eyes: isPhone(), pd: isPhone(), rw: isPhone() ? 2 : 0, lr: localRooms(), ...net.how, ...(net.watch ? { watch: true } : {}), ...(net.create ? { create: true, ...net.create } : {}) })); };
   ws.onmessage = e => {
     if (ws !== net.ws) return; net.pong = Date.now();
     if (e.data === 'pong') return;
@@ -2741,7 +2749,7 @@ function netConnect() {
     if (m.t === 'say') gotChat(m.p, m.m, !!m.me, m.n);
     if (m.t === 'note' && tableNow()) toast(m.who === ME ? 'You waited a long time. The computer plays this turn.' : `The computer plays this turn for ${tableNow().players[m.who].name}`);
     if (m.t === 'jun') setTimeout(() => junCut(m), 1600);
-    if (m.t === 'sync') { net.tries = 0; net.create = null; $('netbar').hidden = true; if (!m.room.viewer) net.watch = false; keepRoom({ code: net.code, token: net.token, at: Date.now(), watch: net.watch }); netSync(m); }
+    if (m.t === 'sync') { net.tries = 0; net.create = null; if (!m.room.knock) net.how = {}; $('netbar').hidden = true; if (!m.room.viewer) net.watch = false; keepRoom({ code: net.code, token: net.token, at: Date.now(), watch: net.watch }); netSync(m); }
   };
   ws.onclose = e => { if (ws === net.ws) netLost(e); };
 }
@@ -2749,6 +2757,7 @@ function netLost(e) {
   net.ws = null; if (!net.on) return;
   if (e.code === 4009) { net.code = randomText(5, ABC); return netConnect(); } // that code was in use: take another
   if (e.code === 4004 || e.code === 4010) if (/^Online play is resting/.test(e.reason)) { gotRest({}); netEnd('', true); keepRoom(null); return showRest(); }
+  if ((e.code === 4004 || e.code === 4010) && /^(away|busy|told)\|/.test(e.reason)) { const c = net.code; netEnd(''); LR.reason(e.reason, c); return; }
   if (e.code === 4004) return netEnd(e.reason);
   if (e.code === 4010 && net.watch) return netEnd(e.reason);
   if (e.code === 4010) { const again = net.code, r = lastRoom(); netEnd(e.reason, true); if (r && r.code === again) keepRoom(r); return; }
@@ -2794,6 +2803,7 @@ addEventListener('pointerdown', () => { if (net.on && net.room && net.room.idle)
 
 function netSync(m) {
   const before = net.room, R = net.room = m.room, ev = m.ev; net.wait = 0; if (!before) beatAt = Math.min(beatAt, Date.now() + 1200); slowAt = R.slow ? Date.now() + R.slow.left : 0; if (R.slow) slowWho = R.slow.who; net.clock = R.clock ? { total: R.clock.total, end: Date.now() + R.clock.left } : null;
+  if (R.local && !R.viewer && R.host === 0 && localRooms()) return LR.back(R, before);
   if (before) R.seats.forEach((s, i) => { // tell people who came and went
     const o = before.seats.find(x => x.seat === s.seat) || {}; if (!i && !(R.wait && before.wait && m.s)) return;
     if (s.kind === 'human' && o.name !== s.name) { if (o.next !== s.name) toast(`${s.name} joined`); }
@@ -2802,7 +2812,7 @@ function netSync(m) {
     else if (o.kind === 'human' && !o.left && s.kind !== 'human') toast(`${o.name} left the table`);
     else if (s.kind === 'human' && o.kind === 'human' && s.on && !o.on && R.playing) toast(`${s.name} is back`);
   });
-  if (before && before.wait !== R.wait || before && before.viewer !== R.viewer) { sel.clear(); secrets = []; chat.said = {}; if (before.viewer && !R.viewer) toast('You have the seat! You play from the next round.'); }
+  if (before && before.wait !== R.wait || before && before.viewer !== R.viewer) { sel.clear(); secrets = []; chat.said = {}; if (before.viewer && !R.viewer && !R.local) toast('You have the seat! You play from the next round.'); }
   if (isPhone() && settings.game !== gameKey(R.game)) { settings.game = gameKey(R.game); saveLocal(); }
   if (R.game === 'pusoy' && m.s) { S = null; P3.hide(); PD.sync(m); showSlow(); return; }
   if (R.game === 'rows' && m.s) { S = null; PD.off(); P3.sync(m); showSlow(); return; }
@@ -2843,7 +2853,7 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('online', () => { if (net.on && !net.ws) { net.tries = 0; netConnect(); } });
 addEventListener('pointerup', () => { if (net.on) stayAwake(); if (wake && !net.on) { wake.release().catch(() => {}); wake = null; } }, { passive: true });
-function openLink() { const c = linkCode(); if (!c) return false; const invite = /[?&]invite/.test(location.search); try { history.replaceState(null, '', location.pathname); } catch (e) {} const r = lastRoom(); if (r && r.code === c) netStart(c, null, r.token, r.watch); else if (invite) openInvite(c); else { if (net.on) netEnd('', true); else if (S) { solo = { S, order, secrets }; S = null; } showJoin(c); } return true; }
+function openLink() { const c = linkCode(); if (!c) return false; const invite = /[?&]invite/.test(location.search); try { history.replaceState(null, '', location.pathname); } catch (e) {} const r = lastRoom(); if (LR.on && LR.code === c) { if (!LR.in) LR.page(); } else if (r && r.code === c) netStart(c, null, r.token, r.watch); else if (invite) openInvite(c); else { if (net.on) netEnd('', true); else if (S) { solo = { S, order, secrets }; S = null; } showJoin(c); } return true; }
 addEventListener('hashchange', () => { if (netReady()) openLink(); });
 
 // Phones start on the splash page. PC starts at the table as before, but room links work there too
@@ -2851,7 +2861,7 @@ function boot(data) {
   loadLocal();
   if (!netReady() || !(isPhone() || linkCode())) return start(data);
   solo = data && data.S && data.S.players ? data : null; PD.load(data && data.pusoy); P3.load(data && data.rows); pLoad(solo && solo.S.players[ME].chips, PD.chips()); document.body.classList.add('coins');
-  if (!openLink()) showHome();
+  LR.restore(); if (!openLink()) showHome();
 }
 // ---------- Pusoy Dos: the table on phones, against computer players and online ----------
 // Rules and computer players are in pusoy.js. Everything here lives in its own layer (#pd) on top of the Tong-its table.
@@ -2863,7 +2873,8 @@ const PD = (() => {
   let auto = [], autoNo = 0; // auto sort: groups with a color, not locked yet
   let live = false, parked = null; // live: G comes from the server. parked: the game against the computer, meanwhile
   const W = () => live && watching(); // only watching: no hand
-  const opt = () => { const o = settings.pusoy || {}; return { n: o.n === 3 ? 3 : 4, pay: Q.cleanPay(o.pay) }; };
+  const opt0 = () => { const o = settings.pusoy || {}; return { n: o.n === 3 ? 3 : 4, pay: Q.cleanPay(o.pay) }; };
+  const opt = () => (LR.in && !live ? { ...opt0(), ...LR.opt } : opt0());
   const setOpt = o => { settings.pusoy = { ...opt(), ...o }; saveLocal(); };
   const on = () => settings.game === 'pusoy' && isPhone();
   const logo = '<svg class="lg" viewBox="0 0 150 44" role="img" aria-label="Pusoy Dos"><text x="75" y="28" text-anchor="middle" textLength="142" lengthAdjust="spacingAndGlyphs" transform="rotate(-3 75 22)" font-family="\'Baloo 2\',Nunito,sans-serif" font-weight="800" font-size="30" font-style="italic" fill="#fff">Pusoy Dos</text><path d="M28 38C62 31 104 31 138 34 106 34 70 36 32 42c-5 1-8-3-4-4z" fill="#ff8a3d"/></svg>';
@@ -2978,7 +2989,7 @@ const PD = (() => {
     <div class="phw"><div class="ptray" role="group" aria-label="Your groups"></div><div class="hand" role="group" aria-label="Your hand"></div></div></section>
     <div class="bar pdb"><div class="slow pslow"></div><div class="wbar">${EYE}<div><b>You’re watching</b><span class="wt"></span></div><button class="btn gold wsit" data-p="sit">Sit down</button><button class="btn alt" data-p="wleave">Leave</button></div><div class="status" aria-live="polite"></div><nav class="actions pda" aria-label="Actions"><button class="act pPass" data-p="pass"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l7 6-7 6zM12 6l7 6-7 6zM21 5.500v13"/></svg><span>Pass</span></button><button class="act pGroup" data-p="group"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg><span>Group</span></button><button class="act pPlay" data-p="play"><svg viewBox="0 0 26 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="11" height="16" rx="2" transform="rotate(-12 8 12)"/><rect x="11" y="4" width="11" height="16" rx="2" transform="rotate(12 17 12)" fill="#239f3f"/></svg><span>Play</span></button></nav>
     <div class="tools"><button class="tool pau" data-p="auto">Auto sort</button><button class="tool pso" data-p="sort"></button><button class="tool pfi" data-p="find">Hint</button><button class="tool pcl" data-p="clear">Clear</button></div></div>
-    <div class="pdside"><div class="pdbox"></div><div class="tabs pdtabs ${live ? 'three' : ''}"><button data-p="info">Game info</button><button data-p="log">Activity</button>${live ? '<button data-p="chat" class="pchat"></button>' : ''}</div></div>`;
+    <div class="pdside"><div class="pdbox"></div><div class="tabs pdtabs ${live || LR.in ? 'three' : ''}"><button data-p="info">Game info</button><button data-p="log">Activity</button>${live ? '<button data-p="chat" class="pchat"></button>' : LR.in ? LR.tab() : ''}</div></div>`;
   }
   function status() {
     if (live && net.room.idle) return '<b>You’re away.</b> Tap anywhere to play';
@@ -3020,12 +3031,12 @@ const PD = (() => {
   function menu() {
     const o = opt(), b = o.pay.way === 'butasan', seg = (k, L, cur) => `<div class="seg" role="group">${L.map(([v, t]) => `<button data-p="${k}" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
     openDlg(`<h2 id="dlgTitle">Settings</h2><button class="btn leave" data-p="leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Leave table</button><div class="set">
-    ${live ? `<h3>Room ${esc(net.code)}</h3><label>Losers pay <span class="mono">${payText(G.pay).join(', ')}</span></label><label>My coins <button class="tool" data-do="purse">Open</button></label>` : `<h3>Table</h3>${seg('n', [[3, '3 players'], [4, '4 players']], o.n)}${seg('way', [['fixed', 'Fixed'], ['butasan', 'Butasan']], o.pay.way)}
+    ${live || LR.in ? `<h3>Room ${esc(live ? net.code : LR.code)}</h3><label>Losers pay <span class="mono">${payText(G.pay).join(', ')}</span></label><label>My coins <button class="tool" data-do="purse">Open</button></label>` : `<h3>Table</h3>${seg('n', [[3, '3 players'], [4, '4 players']], o.n)}${seg('way', [['fixed', 'Fixed'], ['butasan', 'Butasan']], o.pay.way)}
     <div class="pay1"><label>${b ? 'Coins per point' : 'Each loser pays'}<small>${b ? `A, 3 and K left: 14 points, ${fmt(14 * o.pay.point)} coins` : 'No matter how many cards are left'}</small></label><button data-p="less" aria-label="Less">−</button><output>${b ? o.pay.point : o.pay.fixed}</output><button data-p="more" aria-label="More">+</button></div>
     ${G && (G.players.length !== o.n || JSON.stringify(G.pay) !== JSON.stringify(o.pay)) ? '<p class="small">This starts with the next round.</p>' : ''}`}
     <label ${live ? 'hidden' : ''}>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
     <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
-    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-p="rules">Open</button></label><label>Version <span class="mono">v3.11</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-p="rules">Open</button></label><label>Version <span class="mono">v3.12</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
   }
   function rules() {
     openDlg(`<h2 id="dlgTitle">How to play Pusoy Dos</h2><p>Be the first to play all your cards. Every player gets 13 cards. With 3 players, the other 13 cards are not used.</p>
@@ -3102,7 +3113,8 @@ const P3 = (() => {
   const later = (f, ms) => T.push(setTimeout(() => on && f(), ms / (live ? 1 : settings.speed))), stop = () => { T.forEach(clearTimeout); T = []; };
   const el = q => $('pd').querySelector(q), put = (q, h) => { const e = el(q); if (e.innerHTML !== h) e.innerHTML = h; };
   const logo = '<svg class="lg" viewBox="0 0 150 44" role="img" aria-label="Pusoy"><text x="75" y="28" text-anchor="middle" textLength="96" lengthAdjust="spacingAndGlyphs" transform="rotate(-3 75 22)" font-family="\'Baloo 2\',Nunito,sans-serif" font-weight="800" font-size="30" font-style="italic" fill="#fff">Pusoy</text><path d="M34 38C62 32 96 32 124 34 100 34 68 36 38 42c-5 1-8-3-4-4z" fill="#5fd38a"/></svg>';
-  const opt = () => { const o = settings.rows || {}; return { n: [2, 3].includes(o.n) ? o.n : 4, mode: o.mode === 'bang' ? 'bang' : 'all', bet: R.cleanBet(o.bet) }; };
+  const opt0 = () => { const o = settings.rows || {}; return { n: [2, 3].includes(o.n) ? o.n : 4, mode: o.mode === 'bang' ? 'bang' : 'all', bet: R.cleanBet(o.bet) }; };
+  const opt = () => (LR.in && !live ? { ...opt0(), ...LR.opt } : opt0());
   const setOpt = o => { settings.rows = { ...opt(), ...o }; saveLocal(); };
   const active = () => settings.game === 'rows' && isPhone();
   const NM = i => (live ? G.names[i] : NAMES[G.n][i]), bang = () => G.mode === 'bang', isB = i => bang() && i === G.bank, rivals = () => (bang() ? 1 : G.n - 1), need = i => R.need(G.bet, isB(i), G.n);
@@ -3122,7 +3134,7 @@ const P3 = (() => {
     if (!pEnough(c.bet, () => round({ ...o, bank }))) return;
     if (c.mode === 'bang' && bank === 0 && me < R.need(c.bet, true, c.n) && pOn()) return poor(c, me);
     const hands = R.deal(c.n), start = Math.max(1000, c.bet * 20), poorer = [];
-    G = { game: 'rows', ...c, bank, phase: 'play', round: was ? was.round + 1 : 1, wins: was ? was.wins : 0, hands, split: [...R.MIDDLE], lucky: false, L: hands.map(h => (c.mode === 'bang' ? R.luck(h) : null)), rows: [[], [], []], all: Array(c.n).fill(null), ready: Array(c.n).fill(false), coins: was && was.coins.length === c.n ? was.coins : Array(c.n).fill(start), pot: k.pots[c.bet] || (was && was.bet === c.bet && !pOn() ? was.pot : 0), sc: null, seen: false, step: -1, log: was ? was.log : [] };
+    G = { game: 'rows', ...c, bank, phase: 'play', round: was ? was.round + 1 : 1, wins: was ? was.wins : 0, hands, split: LR.in ? R.cleanSplit(LR.rules.split) : [...R.MIDDLE], lucky: LR.in && c.mode === 'all' && !!LR.rules.luck, L: hands.map(h => (c.mode === 'bang' || LR.in && LR.rules.luck ? R.luck(h) : null)), rows: [[], [], []], all: Array(c.n).fill(null), ready: Array(c.n).fill(false), coins: was && was.coins.length === c.n ? was.coins : Array(c.n).fill(start), pot: k.pots[c.bet] || (was && was.bet === c.bet && !pOn() ? was.pot : 0), sc: null, seen: false, step: -1, log: was ? was.log : [] };
     G.coins[0] = pOn() ? PW.coins : Math.max(me, need(0)); G.coins.forEach((x, i) => { if (i && x < need(i)) { G.coins[i] += start; poorer.push(NM(i)); } });
     G.log.push(bang() ? `Round ${G.round}: ${NM(bank)} ${bank ? 'is' : 'are'} the bangka` : `Round ${G.round}`); k.bank = bank; if (pOn()) pKeep();
     pick.clear(); auto = []; last = []; show(); SFX.shuffle(); if (settings.anim) { el('.hand').classList.add('deal'); setTimeout(() => on && el('.hand').classList.remove('deal'), 1600); }
@@ -3191,7 +3203,7 @@ const P3 = (() => {
   function nope() { if (live && G && G.phase === 'play' && G.ready[0] && !G.L[0]) { G.ready[0] = false; draw(); } } // the server said no
   setInterval(() => { if (live && on && G.phase === 'play' && !G.ready[0] && !W3() && net.clock && net.clock.end - Date.now() < 1500 && full() && R.ok(G.rows)) ready(); }, 300); // my rows are done: don't let the time run out
 
-  const fair = () => settings.level !== 'easy' && G.bet === 50;
+  const fair = () => settings.level !== 'easy' && G.bet === 50 && !G.lucky && (bang() || G.split[1] === 100);
   const cost = () => Math.min(G ? G.coins[0] : Infinity, G && on ? G.bet * (isB(0) ? G.n - 1 : 1) : opt().bet); // leaving in the middle: the bet, and for the bangka the bet to everybody
 
   // ---------- opening, leaving, saving ----------
@@ -3206,7 +3218,7 @@ const P3 = (() => {
     try {
       const g = d && d.G; if (!g || g.game !== 'rows' || g.phase !== 'play' || ![2, 3, 4].includes(g.n) || g.bet !== R.cleanBet(g.bet) || g.hands.length !== g.n || g.coins.length !== g.n || !g.coins.every(Number.isFinite)) return;
       const c = g.hands.flat(); if (c.length !== g.n * 13 || new Set(c).size !== c.length || c.some(x => !(x >= 0 && x < 52))) return; const m = g.rows.flat(); if (m.some(x => !g.hands[0].includes(x)) || new Set(m).size !== m.length || g.rows.some((r, i) => r.length > CAP[i])) return;
-      G = { ...g, mode: g.mode === 'all' ? 'all' : 'bang', split: [...R.MIDDLE], lucky: false, bank: g.bank % g.n || 0, L: g.hands.map(h => (g.mode === 'all' ? null : R.luck(h))), all: Array(g.n).fill(null) }; last = Array.isArray(d.last) ? d.last : []; sort = d.sort === 'suit' ? 'suit' : 'number';
+      G = { ...g, mode: g.mode === 'all' ? 'all' : 'bang', split: R.cleanSplit(g.split), lucky: !!g.lucky, bank: g.bank % g.n || 0, L: g.hands.map(h => (g.mode === 'all' && !g.lucky ? null : R.luck(h))), all: Array(g.n).fill(null) }; last = Array.isArray(d.last) ? d.last : []; sort = d.sort === 'suit' ? 'suit' : 'number';
     } catch (e) { G = null; }
   }
 
@@ -3217,7 +3229,7 @@ const P3 = (() => {
     <section class="pdt" aria-label="Card table"><div class="opp n${G.n}"></div><div class="rows"></div><div class="meb"></div><div class="phw"><div class="hand" role="group" aria-label="Your hand"></div></div></section>
     <div class="bar pdb"><div class="slow pslow"></div><div class="wbar">${EYE}<div><b>You’re watching</b><span class="wt"></span></div><button class="btn gold wsit" data-x="sit">Sit down</button><button class="btn alt" data-x="wleave">Leave</button></div><div class="status" aria-live="polite"></div><nav class="actions pda" aria-label="Actions"><button class="act pPass" data-x="undo">${svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>')}<span>Take back</span></button><button class="act pGroup" data-x="group">${svg('<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/>')}<span>Group</span></button><button class="act pPlay" data-x="ready">${svg('<path d="M4 12.500 9.500 18 20 6.500"/>')}<span>Ready</span></button></nav>
     <div class="tools"><button class="tool pau" data-x="auto">Auto sort</button><button class="tool pso" data-x="sort"></button><button class="tool pfi" data-x="hint">Hint</button><button class="tool pcl" data-x="clear">Clear</button></div></div>
-    <div class="pdside"><div class="pdbox"></div><div class="tabs pdtabs ${live ? 'three' : ''}"><button data-x="info">Game info</button><button data-x="log">Activity</button>${live ? '<button data-x="chat" class="pchat"></button>' : ''}</div></div>`;
+    <div class="pdside"><div class="pdbox"></div><div class="tabs pdtabs ${live || LR.in ? 'three' : ''}"><button data-x="info">Game info</button><button data-x="log">Activity</button>${live ? '<button data-x="chat" class="pchat"></button>' : LR.in ? LR.tab() : ''}</div></div>`;
   }
   const seen = i => G.seen && G.L[i], full = () => G.rows.every((r, i) => r.length === CAP[i]), shown = () => G.step >= 0, inHand = () => [...pick].filter(c => !G.rows.flat().includes(c));
   // Pusoy: not one winning row. In a normal game only when someone else has all three
@@ -3294,13 +3306,13 @@ const P3 = (() => {
   function choose() { openDlg(`<h2 id="dlgTitle">Which Pusoy?</h2><div class="vs">${vers}</div><div class="row"><button class="btn alt" data-do="close">Back</button></div>`, 'rows'); }
   function menu() {
     const o = opt(), seg = (k, L, cur) => `<div class="seg s${L.length}" role="group">${L.map(([v, t]) => `<button data-x="${k}" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
-    openDlg(`<h2 id="dlgTitle">Settings</h2><button class="btn leave" data-x="leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Leave table</button><div class="set">${live ? `<h3>Room ${esc(net.code)}</h3><label>Version <span class="mono">${bang() ? 'Bangkaan' : 'Normal'}</span></label><label>Bet <span class="mono">${fmt(G.bet)}</span></label><label>My coins <button class="tool" data-do="purse">Open</button></label>` : `<h3>Table</h3>
+    openDlg(`<h2 id="dlgTitle">Settings</h2><button class="btn leave" data-x="leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Leave table</button><div class="set">${live || LR.in ? `<h3>Room ${esc(live ? net.code : LR.code)}</h3><label>Version <span class="mono">${bang() ? 'Bangkaan' : 'Normal'}</span></label><label>Bet <span class="mono">${fmt(G.bet)}</span></label><label>My coins <button class="tool" data-do="purse">Open</button></label>` : `<h3>Table</h3>
     ${seg('mode', [['all', 'Normal'], ['bang', 'Bangkaan']], o.mode)}${seg('n', [[2, '2 players'], [3, '3 players'], [4, '4 players']], o.n)}
     <div class="pay1"><label>Bet<small>${o.mode === 'bang' ? `All 3 rows, or luck: ${fmt(o.bet * 2)}` : `Pot ${fmt(o.bet * o.n)}, the best middle row wins`}. You need ${fmt(R.need(o.bet, false, o.n))} coins${o.mode === 'bang' ? `, the bangka ${fmt(R.need(o.bet, true, o.n))}` : ''}</small></label><button data-x="less" aria-label="Less">−</button><output>${fmt(o.bet)}</output><button data-x="more" aria-label="More">+</button></div>
     ${G && (G.n !== o.n || G.mode !== o.mode || G.bet !== o.bet) ? '<p class="small">This starts with the next round.</p>' : ''}`}
     <label ${live ? 'hidden' : ''}>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
     <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
-    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-x="rules">Open</button></label><label>Version <span class="mono">v3.11</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-x="rules">Open</button></label><label>Version <span class="mono">v3.12</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
   }
 
   // ---------- events ----------
@@ -3350,7 +3362,7 @@ const P3 = (() => {
   $('home').addEventListener('input', e => { if (/^sp\d$/.test(e.target.id)) { C.split[+e.target.id[2]] = Math.min(100, Math.max(0, Math.round(+e.target.value) || 0)); cuts(); } if (e.target.id === 'p3Amt') { own = false; amount(e.target.value, true); } }); $('home').addEventListener('change', e => { if (/^sp\d$/.test(e.target.id)) e.target.value = C.split[+e.target.id[2]]; if (e.target.id === 'p3Amt') amount(e.target.value); });
   const payText = r => `${r.mode === 'all' ? 'Normal' : 'Bangkaan'}, bet ${fmt(r.bet)}${r.mode === 'all' ? `, ${partText(R.cleanSplit(r.split)).toLowerCase()}${r.luck ? ', luck' : ''}` : ''}`;
   const partRows = r => { const p = R.cleanSplit(r.split), P = R.parts(r.bet * r.n, p); return p.map((x, i) => (x ? `<div><dt>Best ${RN[i].toLowerCase()}</dt><dd>${fmt(P[i])}</dd></div>` : '')).join(''); };
-  return { sync, off, nope, live: () => live, create, room, partRows, rules: () => ({ ...C, split: [...C.split] }), min: () => R.minCoins(C), payText, table: () => (live && G ? { phase: G.phase, players: G.names.map((name, i) => ({ name, chips: (G.after || G.coins)[i] })) } : null), on: active, isOpen: () => on, over: () => !!G && G.phase === 'over', cutOff: () => !!G && G.phase === 'play', draw, choose, back, hide, save, load, fair, entry: cost, logo: () => `<div class="hl0 hl2">${logo}</div>`, drop: () => { hide(); G = null; auto = []; last = []; }, coins: n => { if (G && on) { G.coins[0] = n; draw(); } } };
+  return { fresh, sync, off, nope, live: () => live, create, room, partRows, rules: () => ({ ...C, split: [...C.split] }), min: () => R.minCoins(C), payText, table: () => (live && G ? { phase: G.phase, players: G.names.map((name, i) => ({ name, chips: (G.after || G.coins)[i] })) } : null), on: active, isOpen: () => on, over: () => !!G && G.phase === 'over', cutOff: () => !!G && G.phase === 'play', draw, choose, back, hide, save, load, fair, entry: cost, logo: () => `<div class="hl0 hl2">${logo}</div>`, drop: () => { hide(); G = null; auto = []; last = []; }, coins: n => { if (G && on) { G.coins[0] = n; draw(); } } };
 })();
 // The table against computers that is open now: Pusoy, or else Pusoy Dos
 const openTable = () => (P3.isOpen() ? P3 : PD);
@@ -3513,15 +3525,16 @@ const payTable = r => {
   const A = E.amounts(r); return `<div class="ptab"><dl>${PAYS.map(([k, t]) => `<div><dt>${t}</dt><dd>${fmt(A[k])}</dd></div>`).join('')}</dl><p><b>${fmt(E.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`; };
 let looked = null; // the table I am looking at
 const haveLine = () => { const m = looked.min, h = purse.coins; return h === null ? '' : h < m ? `You have <b>${fmt(h)}</b>, short by <b>${fmt(m - h)}</b>. Mang Jun can help.` : `You have <b>${fmt(h)}</b> coins.`; };
-async function lookAt(code) { // first the table's amounts, then sit down
-  const r = lastRoom(); if (r && r.code === code) return netStart(code, null, r.token, r.watch);
+async function lookAt(code, ask) { // ask: found in a list, so the creator of a local room decides
+  // first the table's amounts, then sit down
+  if (LR.on && LR.code === code) return LR.page(); const r = lastRoom(); if (r && r.code === code) return netStart(code, null, r.token, r.watch);
   const err = t => { const e = $('hErr'); e ? e.textContent = t : toast(t); }, page = $('home').firstElementChild; if ($('hErr')) err('Looking for the room…');
   let L; try { L = await api('look', { code }); if (purse.coins === null) await loadPurse(); } catch (e) { return netStart(code); }
   if (page !== $('home').firstElementChild) return; // gone to another page meanwhile
   if (!L.room) return err('There is no room with that code.');
   if (L.game && L.game !== 'tongits' && !isPhone()) return err(gameName(L) + ' is only for phones for now. Open the link on your phone.');
   if (L.full && !(L.watch && isPhone())) return err('This room is full.');
-  looked = { ...L, code };
+  looked = { ...L, code, ask: ask && !!L.local }; if (L.away && settings.name) return netStart(code);
   if (L.full) { home(`<p class="hs">Room</p><div class="bigcode">${esc(code)}</div><h2>${esc(L.host || 'Player')}’s table</h2><p class="hs"><b>${gameName(L)}</b>${L.n ? `, ${L.n} players` : ''}</p><p class="hs">This table is full. You can watch, and sit down when a seat is free.</p>${payTable(L.rules)}<p id="tCoins"></p><p class="hn" id="hErr"></p>
     <div class="hb"><button class="act hteal" data-h="watch">Watch</button><button class="act hgrey" data-h="home">Back</button></div>`); return; }
   home(`<p class="hs">Room</p><div class="bigcode">${esc(code)}</div><h2>${esc(L.host || 'Player')}’s table</h2><p class="hs"><b>${gameName(L)}</b>${L.n ? `, ${L.n} players` : ''}</p><p class="hs">This is what you pay when you lose, and get when you win.</p>${payTable(L.rules)}<p id="tCoins">${haveLine()}</p>
@@ -3572,7 +3585,7 @@ async function showFriends(invite) {
 const canAsk = ref => (nearby || []).some(x => x.ref === ref && (x.how === 'solo' || x.how === 'home')); // they have the game open: ask them right there
 function drawFriends() {
   if (dlgKind === 'friends' && isPhone()) return drawPals();
-  const invite = dlgKind === 'invite', L = pals.filter(p => !invite || !p.off && !(net.room && net.room.seats.some((s, i) => i && s.name === p.name && s.kind === 'human')));
+  const invite = dlgKind === 'invite', L = pals.filter(p => !invite || !p.off && !(myRoom() && myRoom().room && myRoom().room.seats.some((s, i) => i && s.name === p.name && s.kind === 'human')));
   const act = p => (p.off ? `<button class="more" data-do="pal-back" data-n="${p.id}">Add back</button>` : !invite ? `<button class="more" data-do="pal-off" data-n="${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button>` : invited.has(p.id) || seenSent(p.id) ? '<span class="sent">Invited</span>' : canAsk(p.id) ? `<button class="go" data-meet="ask" data-n="${p.id}">Invite</button>` : p.alerts ? `<button class="go" data-do="pal-invite" data-n="${p.id}">Invite</button>` : '<button class="more" data-do="sendlink">Send link</button>');
   openDlg(`<h2 id="dlgTitle">${invite ? 'Invite friends' : 'Friends'}</h2>${invite ? '' : alertCard()}
     ${L.length ? `<ul class="pals">${L.map(p => `<li class="${p.off ? 'off' : ''}">${palFace(p)}<div><b>${esc(p.name)}</b><small>${p.off ? 'Removed' : invite && canAsk(p.id) ? 'Playing now' : invite && !p.alerts ? 'Notifications are off' : lastTime(p.ago)}</small></div>${act(p)}</li>`).join('')}</ul>` : `<p>${pals.length ? 'Everyone is here already.' : 'Nobody yet. Finish a round with someone and they appear here.'}</p>`}
@@ -3581,7 +3594,7 @@ function drawFriends() {
 }
 async function invitePal(id) {
   const p = pals.find(x => x.id === id); if (!p || invited.has(id)) return; invited.add(id); drawFriends();
-  let r = {}; try { r = await api('invite', { ref: id, code: net.code, game: net.room && net.room.game }); } catch (e) {}
+  let r = {}; try { r = await api('invite', { ref: id, code: (myRoom() || {}).code, game: (myRoom() || {}).game }); } catch (e) {}
   if (!r.sent) { invited.delete(id); p.alerts = false; if (dlgKind === 'invite') drawFriends(); }
   toast(r.sent ? `${p.name} gets a message now` : `Couldn’t reach ${p.name}. Send the link instead.`);
 }
@@ -3711,7 +3724,7 @@ async function whyNot() {
 }
 
 // ---------- telling the server ----------
-const whereAmI = () => ({ st: net.on ? (net.room ? 'room' : 'home') : soloNow() ? 'solo' : 'home', game: net.on && net.room ? net.room.game : myGame(), code: net.on ? net.code : '' });
+const whereAmI = () => ({ st: net.on ? (net.room ? 'room' : 'home') : LR.on && LR.ok ? 'room' : soloNow() ? 'solo' : 'home', game: net.on && net.room ? net.room.game : LR.on ? LR.game : myGame(), code: net.on ? net.code : LR.on ? LR.code : '' });
 function gotHere(r) {
   nearby = r.near || []; gotRest(r.rest); purse.msg = r.msg || '';
   drawStrip(); if (dlgKind === 'friends' && palsIn) drawPals(true); if (dlgKind === 'invite') drawFriends();
@@ -3724,7 +3737,7 @@ function openLine() {
   try { w = new WebSocket(NETURL.replace(/^http/, 'ws').replace(/\/+$/, '') + '/line'); } catch (e) { line.next = Date.now() + 60e3; return; }
   Object.assign(line, { ws: w, ok: false, at: Date.now(), pong: Date.now(), said: '' });
   w.onopen = () => { if (w === line.ws) lineSay(true); };
-  w.onmessage = e => { if (w !== line.ws) return; line.pong = Date.now(); if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.t !== 'here') return; if (!line.ok) { line.ok = true; beatAt = Date.now() + 240e3; } gotHere(m); };
+  w.onmessage = e => { if (w !== line.ws) return; line.pong = Date.now(); if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.t === 'bell') return LR.bell(m); if (m.t !== 'here') return; if (!line.ok) { line.ok = true; beatAt = Date.now() + 240e3; } gotHere(m); };
   w.onclose = () => { if (w !== line.ws) return; closeLine(); line.next = Date.now() + 15e3 + Math.random() * 15e3; beatAt = Math.min(beatAt, Date.now() + 2000); };
 }
 function closeLine() { const w = line.ws; line.ws = null; line.ok = false; if (w) try { w.close(1000); } catch (e) {} }
@@ -3777,7 +3790,7 @@ function fpOff() { clearTimeout(fpT); fpKind = ''; $('fp').classList.remove('in'
 const fbtn = (cls, k, n, t) => `<button class="${cls}" data-meet="${k}" data-n="${esc(n)}">${t}</button>`;
 function tellFriend() { // "your friend Maria is playing", only at the table against computers, and not too often
   if (!soloNow() || fpKind || meetGo || resting() || !settings.name || dlgKind) return;
-  const x = nearby.find(y => y.friend && (y.how === 'solo' || y.how === 'free') && !(toldOf.get(y.ref) > Date.now())); if (!x) return;
+  if (LR.until) return; const x = nearby.find(y => y.friend && (y.how === 'solo' || y.how === 'free' && !LR.on) && !(toldOf.get(y.ref) > Date.now())); if (!x) return;
   toldOf.set(x.ref, Date.now() + 1800e3); SFX.pick();
   fp('friend', x.ref, `Your friend ${esc(x.name)} is playing`, `${gname(x.game)}, ${HOW[x.how]}`, (x.how === 'free' ? fbtn('go', 'join', x.code, 'Join') : fbtn('go', 'ask', x.ref, 'Invite')) + fbtn('more', 'later', x.ref, 'Not now'), 15e3);
 }
@@ -3796,18 +3809,18 @@ async function comeIn(x) { // let in. A full room can still be watched
   if (L.full) { if ($('home').hidden) showHome(); return lookAt(x.code); } netStart(x.code);
 }
 async function askThem(ref) {
-  const x = (nearby || []).find(y => y.ref === ref) || pals.find(p => p.id === ref), n = x ? x.name : 'Your friend', room = net.on && net.room ? net.code : '', g = room ? net.room.game : myGame();
+  const x = (nearby || []).find(y => y.ref === ref) || pals.find(p => p.id === ref), n = x ? x.name : 'Your friend', mr = myRoom(), room = mr ? mr.code : '', g = room ? gameKey(mr.game) : myGame();
   if (!settings.name) return askMyName(); if (!room && purse.coins !== null && purse.coins < minNormal(g)) return showJun(minNormal(g));
   let r; try { r = await api('ask', { ref, game: g, room }); } catch (e) { return resting() && !net.on ? showRest() : toast(noLine()); }
   if (r.rest) { gotRest(r.rest); return net.on ? toast(noLine()) : showRest(); }
   if (r.yes) return gotAnswer({ ...r, ref, n: Date.now() }); // they had just invited me
   if (!r.sent) return toast(r.gone ? `${n} can’t be invited right now.` : r.busy ? `${n} can’t play right now. Try again later.` : r.noname ? 'Type your name first.' : 'Wait until someone answers.');
   sentTo.set(ref, Date.now()); askedAt = Date.now(); if (!line.ok) beatAt = Date.now() + 4e3;
-  if (net.on) return toast(`${n} gets your invitation now`);
+  if (room) { fpOff(); return toast(`${n} gets your invitation now`); }
   if (dlgKind === 'friends') closeDlg(); fp('sent', ref, `Invitation sent to ${esc(n)}`, `You hear it when ${esc(n)} answers.`, '', 6000);
 }
 function gotAsk(x) {
-  if (!!x.join !== !!net.on || seenAsk.has(x.n + x.ref) || meetGo) return; seenAsk.add(x.n + x.ref); SFX.win();
+  if (!!x.join !== !!(net.on || LR.on) || seenAsk.has(x.n + x.ref) || meetGo) return; seenAsk.add(x.n + x.ref); SFX.win();
   if (x.join) return fp('ask', x.ref, `${esc(x.name)} wants to join your room`, 'Your friend. This room is private.', fbtn('go', 'letin', x.ref, 'Let in') + fbtn('more', 'no', x.ref, 'Not now'), 120e3);
   fp('ask', x.ref, `${esc(x.name)} invites you!`, `${gname(x.game)} online, for real coins`, fbtn('go', 'yes', x.ref + '|' + x.game, 'Join') + fbtn('more', 'no', x.ref, 'Not now'), 120e3);
 }
@@ -3820,7 +3833,7 @@ async function sayYes(n) {
 function gotAnswer(x) {
   if (seenAns.has(x.n + x.ref) || meetGo) return; seenAns.add(x.n + x.ref); askedAt = 0; if (!sentTo.has(x.ref)) return; sentTo.delete(x.ref);
   if (!x.yes) return fp('no', x.ref, x.join ? `${esc(x.name)} can’t let you in right now` : `${esc(x.name)} can’t play right now`, 'Maybe later.', '', 5000);
-  SFX.win(); goSoon(x, true);
+  if (LR.on && x.code === LR.code) return toast(`${x.name} is coming!`); SFX.win(); goSoon(x, true);
 }
 // Both finish their round first. On the splash page there is nothing to wait for
 function goSoon(x, they) {
@@ -3848,7 +3861,7 @@ document.addEventListener('click', e => {
   if (k === 'ask') askThem(n); if (k === 'askin') askIn(n); if (k === 'letin') letIn(n); if (k === 'yes') sayYes(n); if (k === 'now') goMeet(); if (k === 'name') saveMyName(); if (k === 'whoami') askMyName();
   if (k === 'later') { toldOf.set(n, Date.now() + 3600e3); fpOff(); }
   if (k === 'no') { fpOff(); api('answer', { ref: n, yes: false }).catch(() => {}); }
-  if (k === 'join' || k === 'watch') { fpOff(); closeDlg(); if (!settings.name) return askMyName(); if (S && !net.on) { solo = { S, order, secrets }; } if (k === 'watch') return netStart(n, null, null, true); if ($('home').hidden) showHome(); lookAt(n); }
+  if (k === 'join' || k === 'watch') { fpOff(); closeDlg(); if (!settings.name) return askMyName(); if (S && !net.on) { solo = { S, order, secrets }; } if (k === 'watch') return netStart(n, null, null, true); if ($('home').hidden) showHome(); lookAt(n, true); }
   if (k === 'real' || k === 'practice') { boardKind = k; if (k === 'practice' && boardTab === 'utang') boardTab = 'week'; drawBoard(); }
 });
 
@@ -3873,11 +3886,12 @@ function pLoad(...old) { // old: the coins of a game from before v3.5
 function pKeep() { try { localStorage.setItem(PWKEY, JSON.stringify(PW)); } catch (e) {} }
 // What one game needs: twice the entry, so 100 with the Normal amounts. entry: what you lose when you leave
 const pNeed = entry => Math.max(PLOW, entry * 2);
-const pEntry = () => (P3.on() ? P3.entry() : PD.on() ? PD.entry() : clampPot(settings.potIn));
+const pEntry = () => (P3.on() ? P3.entry() : PD.on() ? PD.entry() : LR.in ? LR.rules.ante : clampPot(settings.potIn));
 // false when Mang Jun has to help first. then: what happens after the loan
 function pEnough(entry, then) { if (!pOn() || PW.coins >= pNeed(entry)) return true; pJun(then, pNeed(entry)); return false; }
 
 function playSolo() {
+  LR.in = false;
   if (P3.on()) { if (P3.cutOff()) return P3.back(); return P3.choose(); }
   if (PD.on()) { if (PD.cutOff()) return PD.back(); if (pEnough(PD.entry(), playSolo)) PD.fresh(); return; }
   const O = solo && solo.S; if (O && O.players && O.phase !== 'over' && O.players[ME].hand.length) { // the round that was cut off
@@ -3886,9 +3900,9 @@ function playSolo() {
   if (!pEnough(pEntry(), playSolo)) return;
   $('home').hidden = true; solo = null; start({});
 }
-function pSeat() { S.rules.noDebt = true; S.players[ME].chips = PW.coins; S.pot = PW.pot || 0; if (PW.streak) S.streak = { ...PW.streak }; S.dealer = PW.dealer || 0; }
+function pSeat() { LR.pot = PW.pot || 0; S.rules.noDebt = true; S.players[ME].chips = PW.coins; S.pot = PW.pot || 0; if (PW.streak) S.streak = { ...PW.streak }; S.dealer = PW.dealer || 0; }
 function pPot() { PW.pot = S.pot; PW.streak = { ...S.streak }; }
-function pStarted() { S.got = PW.coins = S.players[ME].chips; pPot(); pKeep(); } // the entry is paid
+function pStarted() { LR.pot = Math.max(0, S.pot - 3 * S.rules.ante); S.got = PW.coins = S.players[ME].chips; pPot(); pKeep(); } // the entry is paid
 // A round is over. gain: what came in after the entry. Mang Jun takes 20% of a win until the utang is paid
 function pEnd(me, gain) {
   if (PW.debt > 0 && gain > 0) {
@@ -3909,8 +3923,8 @@ function pGiveUp() { // the round is lost
   if (!pMid()) return; const d = pCost(), pd = openTable().isOpen(); if (pd) PW.coins -= d; else { PW.coins = Math.max(0, S.players[ME].chips); pPot(); if (PW.streak.p === ME) PW.streak = { p: null, n: 0 }; }
   pKeep(); if (d && (pd ? openTable().fair() : soloFair())) countPractice(-d);
 }
-const soloFair = () => settings.level !== 'easy' && S.rules.base === 10 && S.rules.ante === 50;
-function pGone() { if (openTable().isOpen()) openTable().drop(); else { S = null; solo = null; order = []; secrets = []; sel.clear(); } closeDlg(); if (typeof saveMatch === 'function') saveMatch(); showHome(); }
+const soloFair = () => settings.level !== 'easy' && S.rules.base === 10 && S.rules.ante === 50 && JSON.stringify(E.amounts(S.rules)) === JSON.stringify(E.amounts({ base: 10, ante: 50 }));
+function pGone() { const mine = LR.in; LR.in = LR.mid = false; if (openTable().isOpen()) openTable().drop(); else { S = null; solo = null; order = []; secrets = []; sel.clear(); } closeDlg(); if (typeof saveMatch === 'function') saveMatch(); mine && LR.on ? LR.page() : showHome(); }
 
 // ---------- practice utang ----------
 function pJun(then = null, need = PLOW) {
@@ -3931,6 +3945,121 @@ document.addEventListener('click', e => {
   if (k === 'loan') { const go = pThen; pThen = null; PW.coins += LOAN.get * n; PW.debt += LOAN.back * n; pKeep(); closeDlg(); pShow(); SFX.win(); if (go) go(); junPop(`O, ayan! <b>+${fmt(LOAN.get * n)}</b> practice coins. Nakalista na, suki!`); }
   if (k === 'pay') { const x = Math.min(n, PW.debt, PW.coins); PW.coins -= x; PW.debt -= x; pKeep(); closeDlg(); pShow(); SFX.cash(); junPop(PW.debt ? `Salamat! <b>${fmt(PW.debt)}</b> na lang.` : PAID); }
 });
+// ---------- a room of my own that stays on this phone until someone joins (v3.12) ----------
+// Create room makes the room on the server, but nothing is dealt there. I play the computer on the phone with my own rules and practice coins.
+// Anyone with the link or code joins right away. Someone from Open tables asks first. Then the room goes online, and when I'm alone again it comes back here.
+// on: I have such a room. in: I'm at its table on this phone. mid: a round of it may have been cut off
+const localRooms = () => isPhone() && !window.TONGITS_LOBBY; // a PC keeps the waiting room, and so do the tests that need four phones in it
+const LRKEY = 'tongits-local', LWAIT = 60e3;
+const LR = {
+  on: false, in: false, mid: false, game: 'tongits', rules: {}, opt: {}, code: '', token: '', open: false, timer: true, ws: null, ok: false, room: null, next: 0, tries: 0, here: [], until: 0, soon: 0, asked: new Set(),
+  tab: () => '<button data-lr="room" class="lrb">Room</button>',
+  set(x) { Object.assign(LR, x); const r = LR.rules; LR.opt = LR.game === 'rows' ? { mode: r.mode, n: r.n, bet: r.bet } : LR.game === 'pusoy' ? { n: r.n, pay: PusoyEngine.cleanPay(r) } : {}; LR.keep(); },
+  keep() { try { LR.on ? localStorage.setItem(LRKEY, JSON.stringify({ code: LR.code, token: LR.token, game: LR.game, rules: LR.rules, open: LR.open, timer: LR.timer, mid: LR.mid, at: Date.now() })) : localStorage.removeItem(LRKEY); } catch (e) {} },
+  restore() { let x; try { x = JSON.parse(localStorage.getItem(LRKEY)); } catch (e) {} if (!x || !(Date.now() - x.at < 864e5) || !/^[A-HJ-NP-Z2-9]{5}$/.test(x.code)) return; delete x.at; LR.set({ ...x, on: true, in: false }); LR.connect(); },
+  make(game, rules) { LR.close(); LR.set({ on: true, in: false, mid: false, game, rules, code: randomText(5, ABC), token: randomText(24, ABC), open: roomKind === 'public', timer: roomKind === 'public' || turnTimer, room: null, here: [], until: 0 }); invited.clear(); LR.connect(); LR.page(); },
+  min: () => (LR.game === 'rows' ? RowsEngine : LR.game === 'pusoy' ? PusoyEngine : E).minCoins(LR.rules),
+  // ---------- the line to the room ----------
+  connect() {
+    LR.cut(); if (!LR.on) return; LR.next = Date.now() + 9000; let w;
+    try { w = window.TONGITS_LOOP ? window.TONGITS_LOOP(LR.code) : new WebSocket(NETURL.replace(/^http/, 'ws').replace(/\/+$/, '') + '/room/' + LR.code); } catch (e) { return; }
+    LR.ws = w; LR.pong = Date.now();
+    w.onopen = () => w.send(JSON.stringify({ t: 'join', token: LR.token, key: myKey(), name: settings.name, eyes: true, pd: true, rw: 2, lr: true, create: true, local: true, game: LR.game, ...LR.rules, open: LR.open, timer: LR.timer }));
+    w.onmessage = e => { if (w !== LR.ws) return; LR.pong = Date.now(); if (e.data === 'pong') return; const m = JSON.parse(e.data); if (m.t === 'sync') { LR.tries = 0; LR.sync(m.room); } };
+    w.onclose = e => {
+      if (w !== LR.ws) return; LR.ws = null; LR.ok = false; LR.next = Date.now() + Math.min(30e3, 1000 * 2 ** LR.tries++);
+      if (e.code === 4009) { LR.code = randomText(5, ABC); LR.tries = 0; LR.next = 0; LR.keep(); }
+      if (e.code === 4001) LR.off(); if (e.code === 4010) { LR.off(); toast(e.reason || 'Your room was closed.'); if (!$('home').hidden) showHome(); }
+      if (e.code === 4004) { LR.next = Date.now() + 60e3; if (/^Online play is resting/.test(e.reason)) gotRest({}); } LR.draw();
+    };
+  },
+  cut() { const w = LR.ws; LR.ws = null; LR.ok = false; if (w) try { w.close(1000); } catch (e) {} },
+  say(m) { if (LR.ws && LR.ws.readyState === 1) { LR.ws.send(JSON.stringify(m)); return true; } return false; },
+  off() { LR.cut(); clearTimeout(LR.soon); Object.assign(LR, { on: false, room: null, here: [], until: 0, soon: 0, mid: false }); if (/^lr/.test(fpKind)) fpOff(); LR.keep(); }, // the room is no longer mine alone
+  close() { if (LR.on) { LR.say({ t: 'leave' }); LR.off(); } LR.in = false; },
+  // ---------- news from the room ----------
+  sync(R) {
+    const was = LR.here; LR.ok = true; LR.room = R; if (!R.local) return LR.enter(); // it is already going
+    LR.here = R.seats.filter((s, i) => i && s.kind === 'human' && s.on).map(s => s.name); const news = LR.here.filter(n => !was.includes(n));
+    if (news.length) { SFX.win(); if (!LR.until) LR.until = Date.now() + LWAIT; LR.told(); } else if (was.length && !LR.here.length) { LR.until = 0; clearTimeout(LR.soon); LR.soon = 0; if (fpKind === 'lrgo') fpOff(); toast(`${was[0]} left again`); }
+    const k = (R.knocks || []).find(x => !LR.asked.has(x.id)); if (fpKind === 'lrask' && !(R.knocks || []).some(x => x.id === LR.asking)) fpOff();
+    if (k && !LR.until) { LR.asked.add(k.id); LR.asking = k.id; SFX.win(); fp('lrask', k.name, `${esc(k.name)} wants to join your room`, 'Found your room in Open tables', `<button class="go" data-lr="yes" data-n="${k.id}">Accept</button><button class="more" data-lr="no" data-n="${k.id}">Not now</button>`, 120e3); }
+    const x = (R.missed || []).slice(-1)[0]; if (x && !fpKind && !LR.here.includes(x.name)) { fp('lrmiss', x.name, `${esc(x.name)} wanted to join your room`, LR.ago(x.ago), `<button class="go" data-lr="call" data-n="${x.at}">Invite</button><button class="more" data-lr="seen">Not now</button>`); }
+    LR.draw();
+  },
+  ago: ms => { const m = Math.round(ms / 6e4); return m < 1 ? 'Just now' : m < 60 ? `${m} minute${m === 1 ? '' : 's'} ago` : `${Math.round(m / 60)} hour${m < 90 ? '' : 's'} ago`; },
+  busy: () => $('home').hidden && !(openTable().isOpen() ? openTable().over() : S && S.phase === 'over'), // in the middle of a round
+  told() { const n = LR.here.map(esc).join(' and '); if (dlgKind === 'lr' || dlgKind === 'invite') closeDlg(); fp('lrgo', LR.here[0], `${n} joined your room!`, LR.busy() ? 'Finish this round first. Then your room goes online, and real coins count.' : 'Your room goes online now. Real coins count.', '<button class="go" data-lr="go">Go now</button>'); },
+  // Every half second: go online when my round is over, or after a minute, so nobody waits long
+  tick() {
+    if (!LR.on || net.on) return; const now = Date.now();
+    if (!LR.ws && now > LR.next && !document.hidden) LR.connect();
+    else if (LR.ws && !document.hidden && now - (LR.ping || 0) > 10e3) { LR.ping = now; if (LR.ws.readyState === 1) try { LR.ws.send('ping'); } catch (e) {} if (now - LR.pong > 25e3) { LR.cut(); LR.next = now; } }
+    if (LR.until && !LR.soon && LR.here.length && !document.hidden && dlgKind !== 'jun' && (now > LR.until || !LR.busy())) LR.soon = setTimeout(() => LR.enter(true), now > LR.until ? 0 : $('home').hidden ? 3000 : 1800);
+  },
+  // Into the online room. auto: by itself, so without enough coins Mang Jun comes only once
+  enter(auto) {
+    clearTimeout(LR.soon); if (!LR.on || net.on) return; const m = LR.min();
+    if (purse.coins !== null && purse.coins < m && LR.room && LR.room.local) { LR.until = Infinity; LR.soon = 0; if (!auto || !LR.poor) { LR.poor = true; showJun(m); } return; }
+    const { code, token } = LR; LR.refund(); LR.off(); LR.in = LR.poor = false; if ($('home').hidden) closeDlg(); netStart(code, null, token, false, { go: true });
+  },
+  refund() { // the practice round that stops here costs nothing
+    if (!LR.in) return; if (openTable().isOpen()) openTable().drop();
+    else if (S) { if (S.phase !== 'over' && pOn() && Number.isFinite(S.was)) { PW.coins = S.was; PW.pot = LR.pot || 0; pKeep(); } S = null; }
+    solo = null; order = []; secrets = []; sel.clear(); if (typeof saveMatch === 'function') saveMatch();
+  },
+  // The others have left: the same room goes on here
+  back(R, before) {
+    const gone = before ? before.seats.filter((s, i) => i && s.kind === 'human').map(s => s.name) : [], played = before && before.playing && !before.wait, token = net.token, { timer, ...rules } = R.rules;
+    netStop(); PD.off(); P3.off(); document.body.classList.remove('online', 'watch'); Object.assign(net, { on: false, room: null, live: false }); keepRoom(null); S = null; sel.clear(); secrets = []; closeDlg(); loadPurse();
+    LR.set({ on: true, in: false, mid: false, game: gameKey(R.game), rules: { ...rules, ...(R.game === 'pusoy' || R.game === 'rows' ? { n: R.n } : {}) }, code: R.code, token, open: R.open, timer: timer !== false, room: null, here: [], until: 0 }); settings.game = LR.game; saveLocal(); LR.connect();
+    if (!played) return LR.page(); LR.play(); fp('lrleft', gone[0] || 'x', `${gone.length ? esc(gone.join(' and ')) : 'Everyone'} left the room`, 'You go on against the computer, with practice coins. Your room stays open.', '', 9000);
+  },
+  // ---------- my table on this phone ----------
+  play() {
+    const again = LR.mid; LR.in = LR.mid = true; LR.keep(); fpKind === 'lrgo' || fpOff();
+    if (LR.game !== 'tongits') { const T = LR.game === 'rows' ? P3 : PD; if (again && T.cutOff()) return T.back(); T.drop(); return T.fresh(); }
+    const O = again && solo && solo.S; if (O && O.players && O.phase !== 'over' && O.players[ME].hand.length) { O.rules.noDebt = true; O.players[ME].chips = PW.coins; O.got = PW.coins; O.was = PW.coins + O.rules.ante; $('home').hidden = true; return start(solo); }
+    if (!pEnough(LR.rules.ante, LR.play)) return; $('home').hidden = true; solo = null; start({});
+  },
+  // ---------- pages ----------
+  line: () => (resting() ? noLine() : LR.ok ? (LR.open ? 'Public, in Open tables' : 'Private, only with your link') : 'Connecting… Friends can join when you’re online'),
+  page() {
+    LR.in = LR.mid = false; LR.keep();
+    home(`<p class="hs">${gname(LR.game)} · <span id="lrLine">${LR.line()}</span></p><div class="bigcode" aria-label="Room code ${LR.code.split('').join(' ')}">${LR.code}</div><p class="hw lrw">Your room is ready.<br>Play against the computer until a friend joins.</p>
+      <button class="act hblue playb" data-h="lrplay">Play now</button><div class="h2"><button class="act hgreen" data-h="invite">Invite friends</button><button class="act hgreen" data-h="share">Send link</button></div>${payTable({ ...LR.rules, timer: LR.timer })}<p class="hs">Until a friend joins, you play with your rules and practice coins.</p><div class="hb"><button class="act hgrey" data-h="lrclose">Close room</button></div>`);
+  },
+  draw() { const e = $('lrLine'); if (e) e.textContent = LR.line(); const c = document.querySelector('#home .bigcode'); if (e && c) c.textContent = LR.code; },
+  info() { openDlg(`<h2 id="dlgTitle">Your room</h2><p class="lrc">${LR.code}</p><p>You play with your own rules and practice coins. ${LR.open ? 'Anyone can find your room in Open tables and ask to join. People with your link or code join right away.' : 'Anyone with your link or code joins right away.'} Then the room goes online.</p><div class="row wide"><button class="btn" data-do="sendlink">Send link</button><button class="btn" data-lr="inv">Invite friends</button></div><div class="lrp">${payTable({ ...LR.rules, timer: LR.timer })}</div><div class="row wide"><button class="btn alt" data-lr="close">Close room</button><button class="btn gold" data-do="close">Keep playing</button></div>`, 'lr'); },
+  shut() { const mid = LR.in; if (mid) LR.refund(); LR.close(); closeDlg(); showHome('Your room is closed.'); },
+  // ---------- what a friend sees who comes to a local room ----------
+  wait() { // I sit in it: the creator finishes a round, or has just left the screen
+    const R = net.room, h = R.seats[R.host] || {}, n = esc(h.name || 'Your friend'), left = h.on ? 0 : 120e3 - (R.hostOff || 0), key = 'lrw' + h.on + R.seats.filter(s => s.kind === 'human').length; clearTimeout(LR.wt);
+    if (!h.on) { if (left <= 0) return LR.lost('gone', net.code, h.name, true); LR.wt = setTimeout(() => { if (net.on && net.room === R) LR.lost('gone', R.code, h.name, true); }, left); }
+    if (net.shown === key && !$('home').hidden) return; net.shown = key; const others = R.seats.filter((s, i) => i && i !== R.host && s.kind === 'human').map(s => esc(s.name));
+    LR.face('wait', R.code, `You’re in ${n}’s room`, h.on ? `${n} is finishing a round.<br>You start together in a moment.` : `${n} stepped away for a moment.<br>We sent a message.`, `${others.length ? `<p class="hs">Also here: ${others.join(', ')}</p>` : ''}<button class="act hgrey" data-h="leave">Leave room</button>`);
+  },
+  ask() { const n = esc((net.room.seats[net.room.host] || {}).name || 'the player'); if (net.shown === 'lrask' && !$('home').hidden) return; net.shown = 'lrask'; LR.face('ask', net.room.code, `You asked ${n}`, `${n} gets your question now.`, '<button class="act hgrey" data-h="leave">Cancel</button>'); },
+  lost(k, code, name, leave) {
+    if (leave) { netSend({ t: 'leave' }, true); netEnd(''); } LR.friend = { code, k }; const n = esc(name || 'Your friend'), alone = `<button class="act hblue" data-h="solo">Play alone</button><button class="act hgrey" data-h="home">Back</button>`;
+    k === 'gone' ? LR.face(k, code, `${n} is no longer online`, 'The room is still there.', `<button class="act hgold" data-h="lrtell">Tell me when ${n} is back</button>${alone}`) : LR.face(k, code, `${n} is busy right now`, 'Try again a little later.', `<button class="act hgold" data-h="lrask">Ask again</button>${alone}`);
+  },
+  face(k, code, title, text, buttons) { home(`<p class="hs">Room</p><div class="bigcode">${esc(code)}</div><div class="lrf ${k}" aria-hidden="true"><div class="av">${avatarPhone(0)}</div>${k === 'ask' || k === 'wait' ? '<i></i><i></i><i></i>' : ''}</div><h2>${title}</h2><p class="hw">${text}</p><div class="hb">${buttons}</div>`); },
+  // The server closed the line with a reason like "away|Ana". True when that was one of ours
+  reason(t, code) { const [k, n] = String(t).split('|'); if (!n) return false; if (k === 'away') LR.lost('gone', code, n); else if (k === 'busy') LR.lost('busy', code, n); else if (k === 'told') toast(`You get a message when ${n} is back`); else return false; return true; },
+  bell(m) { if (m.kind !== 'back' || net.on || LR.until || !/^[A-HJ-NP-Z2-9]{5}$/.test(m.code)) return; SFX.win(); fp('lrbell', m.from, `${esc(m.from)} is back`, `${gname(m.game)}, the room is open`, `<button class="go" data-lr="come" data-n="${m.code}">Join</button><button class="more" data-lr="nope">Not now</button>`, 120e3); },
+  tap(k, n) {
+    if (k === 'lrplay') LR.play(); if (k === 'lrclose' || k === 'close') LR.shut(); if (k === 'room') LR.info(); if (k === 'inv') showFriends(true); if (k === 'go') LR.enter();
+    if (k === 'yes' || k === 'no') { fpOff(); LR.say({ t: 'in', id: n, yes: k === 'yes' }); } if (k === 'nope') fpOff();
+    if (k === 'seen' || k === 'call') { fpOff(); if (k === 'call') { LR.say({ t: 'call', at: +n }); toast('Your friend gets a message now'); } LR.say({ t: 'seen' }); }
+    if (k === 'come') { fpOff(); comeIn({ code: n }); } if (k === 'lrtell' && LR.friend) netStart(LR.friend.code, null, null, false, { tell: true }); if (k === 'lrask' && LR.friend) netStart(LR.friend.code, null, null, false, { ask: true });
+  }
+};
+const myRoom = () => (net.on && net.room ? { code: net.code, game: net.room.game, room: net.room } : LR.on ? { code: LR.code, game: LR.game, room: LR.room } : null); // the room I'm in, online or on this phone
+setInterval(() => LR.tick(), 500);
+$('home').addEventListener('click', e => { const b = e.target.closest('[data-h^=lr]'); if (b) LR.tap(b.dataset.h); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-lr]'); if (b) { SFX.click(); LR.tap(b.dataset.lr, b.dataset.n); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && LR.on) { LR.tries = 0; if (!LR.ws || LR.ws.readyState !== 1 || Date.now() - LR.pong > 20e3) { LR.cut(); LR.next = 0; } } });
 
 
 // ---------- boot ----------
