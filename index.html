@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tong-its</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?3.10" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?3.10">
+<link rel="icon" href="icon-192.png?3.11" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?3.11">
 <meta name="theme-color" media="(max-width:640px)" content="#04363f">
 <meta name="theme-color" content="#2a2466">
 <meta name="description" content="A three-player Tong-its card game against two computer opponents. Practice chips only.">
@@ -663,7 +663,7 @@ html.land.slim #aDiscard svg{display:none}
 html.land #pd.p3 .rows{position:absolute;left:50%;top:92px;bottom:calc(150px*var(--k) + var(--sb));width:300px;margin-left:-150px;gap:4px}html.land.short #pd.p3 .rows{top:84px;bottom:calc(46px*var(--k) + var(--sb) + 94px)}
 html.land .n2 .ps.s1{left:50%;right:auto;transform:translateX(-50%);top:44px}
 html.land #pd.p3 .ps .tag{top:auto;bottom:-24px}html.land #pd.p3 .n4 .s2 .tag,html.land #pd.p3 .n2 .s1 .tag{bottom:auto;top:6px;left:calc(100% + 8px);transform:none}html.land #pd.p3 .n4 .s2 .bk{grid-column:1;grid-row:3;margin-top:-10px}
-html.land #pd.p3.show .pda,html.land #pd.p3.show .tools{display:none!important}
+html.land #pd.p3.show .pda:not(.done),html.land #pd.p3.show .tools{display:none!important}html.land #pd.p3.show .pda.done{height:38px!important;width:270px;grid-template-columns:1fr 1.5fr!important;grid-template-rows:1fr!important;right:calc(var(--sr) + var(--btn) + 10px);bottom:calc(8px + var(--sb))!important}html.land #pd.p3.show .pda.done .act{min-height:0;padding:0 6px;white-space:nowrap;font-size:17px!important;grid-column:auto!important}
 html.land #pd.p3.show{--col:calc((var(--LW) - var(--sl) - var(--sr))/4);--rwl:min(calc((var(--col) - 14px)/3.4),calc((var(--LH) - 164px)/3/1.42))}
 html.land #pd.p3.show .opp{position:absolute!important;display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr;left:calc(var(--sl) + var(--col));right:var(--sr);top:44px;padding:0!important}
 html.land #pd.p3.show .opp .ps{position:relative!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;display:grid!important;grid-template-columns:auto auto auto!important;column-gap:8px!important;justify-content:center;align-items:center;justify-items:center!important;align-content:start}
@@ -678,6 +678,13 @@ html.land.short #pd.p3:not(.show) .ps .bk{grid-column:1;grid-row:3;margin-top:-1
 html.land #pd.p3 .pPass{white-space:nowrap;font-size:14px!important;gap:4px!important}html.land.slim #pd.p3 .pPass svg{display:none}
 html.land .sheet .ptbl{margin-top:0}html.land .sheet .ptbl td,html.land .sheet .ptbl th{padding:4px 2px}html.land .sheet:has(.ptbl) .small{margin:5px 0 0;font-size:14px;line-height:1.25}html.land .sheet:has(.ptbl) .tie{margin:5px 0 0!important}html.land .sheet:has(.ptbl)>.row{margin-top:8px!important}
 @media(max-width:350px){:where(html:not(.land):not(.turned)) #pd .tools{gap:4px}:where(html:not(.land):not(.turned)) #pd .tool{padding:0 7px;gap:3px;font-size:13px}:where(html:not(.land):not(.turned)) #pd .tool::before{width:15px;height:15px}:where(html:not(.land):not(.turned)) #pd.p3 .act{font-size:15px;white-space:nowrap}}
+
+/* who wins the pot (Create room) */
+.spl{display:grid;gap:6px;margin-top:8px}.spl h3{margin:0;font:800 18px/1.3 Nunito,sans-serif;color:#fff;text-align:left}.spl h3 b{color:#7df0a5}.sph{margin:0 0 6px;color:#cfe9ea;font-size:16px}.sph b{color:#7df0a5}.pct{position:relative;display:block}.pct input{width:100%;box-sizing:border-box;padding-right:22px!important}.pct i{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:800 16px/1 Nunito,sans-serif;color:#ffd23f;pointer-events:none}
+.sum{margin:0;text-align:center;font:800 16px/1.3 Nunito,sans-serif}.sum.ok{color:#7df0a5}.sum.bad{color:#ff9aa3}.spall{width:100%;min-height:46px;border-radius:14px;border:2px solid #1d7a84;background:#0d5f69;color:#fff;font:800 16px/1 Nunito,sans-serif}.spall[aria-pressed=true]{border-color:#ffd23f;color:#ffd23f}
+.ptbl .foul{color:#ff9aa3!important}
+.pda.done .pPass{display:none}#pd .actions.pda.done{grid-template-columns:1fr 1.5fr!important}.pda.done svg{display:none}
+html.land #pd.p3.show .pdb:has(.pda.done) .status{right:calc(var(--sr) + var(--btn) + 290px)}
 /* the splash page always fits, nothing scrolls */
 #home:has(.hl2){overflow:hidden;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #home .hp:has(.hl2){height:100%;min-height:0;gap:clamp(6px,1.35vh,13px);justify-content:flex-end}
@@ -1485,17 +1492,17 @@ const RowsEngine = (() => {
   const chance = (r, x) => { const a = SEEN[r]; let lo = 0, hi = a.length; while (lo < hi) { const m = lo + hi >> 1; if (a[m] < x.s) lo = m + 1; else hi = m; } return lo / a.length; };
   function pickN(a, n) { const o = []; const go = (i, p) => { if (p.length === n) { o.push(p); return; } for (let j = i; j <= a.length - (n - p.length); j++) go(j + 1, [...p, a[j]]); }; go(0, []); return o; }
   // The best ways to set 13 cards, each a different kind of row. rivals: 1 in Bangkaan, everybody else in a normal game
-  function ways(hand, rivals = 1, max = 4) {
+  function ways(hand, rivals = 1, max = 4, split = null) {
     const at = new Map(hand.map((c, i) => [c, 1 << i])), bit = L => L.reduce((s, c) => s | at.get(c), 0), best = (r, x) => chance(r, x) ** rivals, full = (1 << 13) - 1, top = new Array(full + 1), all = [];
     const five = pickN(hand, 5).map(c => { const x = rate(c); return { c, b: bit(c), x, m: best(1, x), k: best(2, x) }; }); pickN(hand, 3).forEach(c => { const x = rate(c); top[bit(c)] = { c, x, f: best(0, x) }; });
-    const worth = (a, b, c) => { const p3 = a * b * c, p0 = (1 - a) * (1 - b) * (1 - c), p2 = a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c, p1 = 1 - p3 - p2 - p0; return 2 * p3 + p2 + (rivals > 1 ? 0.4 * p1 : -p1 - 2 * p0) + 0.01 * (a + b + c); };
+    const worth = (a, b, c) => { if (split) return (split[0] * a + split[1] * b + split[2] * c) / 100 + 0.01 * (a + b + c); const p3 = a * b * c, p0 = (1 - a) * (1 - b) * (1 - c), p2 = a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c, p1 = 1 - p3 - p2 - p0; return 2 * p3 + p2 + (rivals > 1 ? 0.4 * p1 : -p1 - 2 * p0) + 0.01 * (a + b + c); };
     for (const B of five) for (const M of five) { if (B.b & M.b || M.x.s > B.x.s) continue; const F = top[full ^ B.b ^ M.b]; if (F.x.s <= M.x.s) all.push({ F, M, B, e: worth(F.f, M.m, B.k) }); }
     all.sort((a, b) => b.e - a.e); const out = [], seen = new Set();
     for (const w of all) { const key = [w.F, w.M, w.B].map(z => z.x.t + ':' + (z.x.t ? z.x.v[0] : '')).join(); if (seen.has(key)) continue; seen.add(key); out.push({ rows: [w.F.c, w.M.c, w.B.c], e: w.e }); if (out.length === max) break; }
     return out;
   }
   // A computer player sets its cards. Easy often takes a worse way, Normal now and then
-  function choose(hand, rivals = 1, level = 'normal', rnd = Math.random) { const L = ways(hand, rivals, level === 'easy' ? 8 : 3), x = rnd(); return L[level === 'hard' ? 0 : level === 'easy' ? Math.floor(x * L.length) : x < 0.8 ? 0 : Math.min(1, L.length - 1)].rows; }
+  function choose(hand, rivals = 1, level = 'normal', rnd = Math.random, split = null) { const L = ways(hand, rivals, level === 'easy' ? 8 : 3, split), x = rnd(); return L[level === 'hard' ? 0 : level === 'easy' ? Math.floor(x * L.length) : x < 0.8 ? 0 : Math.min(1, L.length - 1)].rows; }
   const ok = R => rate(R[2]).s >= rate(R[1]).s && rate(R[1]).s >= rate(R[0]).s;
   // Luck: wins at once. From high to low
   const LUCK = ['', '3 straights', 'No people', 'Six pairs', '3 colors', 'Four of a kind', 'Straight flush', 'Royal flush'];
@@ -1508,23 +1515,29 @@ const RowsEngine = (() => {
   }
   // bank: who is the bangka, or -1 when everybody plays against each other. mark: 1 is a point, -1 is not
   // have: everybody's coins, when nobody may go below zero. The bangka first gets what the losers pay, and then pays the winners, starting on his left
-  function settle(H, L, bank, bet, pot = 0, have = null) {
-    const n = H.length, X = H.map(R => R.map(rate)), mark = H.map(() => [0, 0, 0]), got = Array(n).fill(0), dbl = Array(n).fill(0), pay = (from, to, x) => { got[from] -= x; got[to] += x; }; let win = -1, take = 0;
+  // split: how much of the pot the best top, middle and back row win, in percent. A foul (rows in the wrong order) wins nothing
+  const MIDDLE = [0, 100, 0], cleanSplit = p => (Array.isArray(p) && p.length === 3 && p.every(x => Number.isInteger(x) && x >= 0 && x <= 100) && p[0] + p[1] + p[2] === 100 ? [...p] : [...MIDDLE]);
+  function parts(total, split) { const o = split.map(x => Math.floor(total * x / 100)); o[split.indexOf(Math.max(...split))] += total - o[0] - o[1] - o[2]; return o; }
+  function settle(H, L, bank, bet, pot = 0, have = null, split = MIDDLE) {
+    const n = H.length, X = H.map(R => R.map(rate)), mark = H.map(() => [0, 0, 0]), got = Array(n).fill(0), dbl = Array(n).fill(0), pay = (from, to, x) => { got[from] -= x; got[to] += x; }; const foul = H.map((R, i) => !L[i] && !ok(R)), part = H.map(() => [0, 0, 0]); let win = -1, take = 0;
     if (bank >= 0) H.forEach((_, i) => {
-      if (i === bank) return; mark[i] = [0, 1, 2].map(r => (X[i][r].s > X[bank][r].s ? 1 : -1)); const p = mark[i].filter(x => x > 0).length;
+      if (i === bank) return; if (foul[i] && foul[bank]) { mark[i] = [-1, -1, -1]; return; } mark[i] = [0, 1, 2].map(r => (!foul[i] && (foul[bank] || X[i][r].s > X[bank][r].s) ? 1 : -1)); const p = mark[i].filter(x => x > 0).length;
       if (L[bank]) { dbl[i] = -1; return pay(i, bank, 2 * bet); } if (L[i]) { dbl[i] = 1; return pay(bank, i, 2 * bet); }
+      if (foul[i] !== foul[bank]) { dbl[i] = 0; return foul[i] ? pay(i, bank, bet) : pay(bank, i, bet); } // a foul costs the bet, never double (owner)
       if (p > 1) { dbl[i] = p === 3 ? 1 : 0; pay(bank, i, bet * (p === 3 ? 2 : 1)); } else { dbl[i] = p ? 0 : -1; pay(i, bank, bet * (p ? 1 : 2)); }
     });
     else {
-      [0, 1, 2].forEach(r => { const top = Math.max(...X.map(x => x[r].s)), w = X.map((x, i) => i).filter(i => X[i][r].s === top); H.forEach((_, i) => { mark[i][r] = w.length === 1 && w[0] === i ? 1 : -1; }); });
-      const v = L.some(Boolean) ? L.map(l => (l ? l.k : 0)) : mark.map(m => m.filter(x => x > 0).length), top = Math.max(...v), w = v.map((x, i) => i).filter(i => v[i] === top);
-      if (w.length === 1) { win = w[0]; const two = L.some(Boolean) || top === 3; dbl[win] = two ? 1 : 0; H.forEach((_, i) => i !== win && pay(i, win, bet * (two ? 2 : 1))); got[win] += pot; take = pot; pot = 0; } else { H.forEach((_, i) => { got[i] = -bet; }); pot += bet * n; }
+      const K = L.map(l => (l ? l.k : 0)), best = Math.max(...K), share = (sum, w, r) => w.forEach((i, k) => { const x = Math.floor(sum / w.length) + (k < sum % w.length ? 1 : 0); got[i] += x; part[i][r] = x; mark[i][r] = 1; }); mark.forEach(m => m.fill(-1));
+      if (best) { const w = K.map((k, i) => i).filter(i => K[i] === best); H.forEach((_, i) => { got[i] = -2 * bet; dbl[i] = w.includes(i) ? 1 : 0; }); share(2 * bet * n + pot, w, 1); mark.forEach(m => m.fill(-1)); }
+      else if (foul.every(Boolean)) return { X, mark, foul, part, pts: Array(n).fill(0), got, dbl, win, pot, take }; // everybody gets the bet back
+      else { got.fill(-bet); const P = parts(bet * n + pot, split); [0, 1, 2].forEach(r => { if (!P[r]) return; const v = X.map((x, i) => (foul[i] ? -1 : x[r].s)), top = Math.max(...v); share(P[r], v.map((x, i) => i).filter(i => v[i] === top), r); }); }
+      win = got.indexOf(Math.max(...got)); take = pot; pot = 0;
     }
     if (have && bank >= 0) {
       got.forEach((g, i) => { if (i !== bank && g < 0) got[i] = -Math.min(-g, have[i]); }); let left = have[bank] - got.reduce((s, g, i) => s + (i !== bank && g < 0 ? g : 0), 0);
       for (let k = 1; k < n; k++) { const i = (bank + k) % n; if (got[i] > 0) { got[i] = Math.min(got[i], left); left -= got[i]; } } got[bank] = left - have[bank];
     }
-    return { X, mark, pts: mark.map(m => m.filter(x => x > 0).length), got, dbl, win, pot, take };
+    return { X, mark, foul, part, pts: mark.map(m => m.filter(x => x > 0).length), got, dbl, win, pot, take };
   }
   const LIMITS = [10, 5000], cleanBet = b => Math.min(LIMITS[1], Math.max(LIMITS[0], Math.round(+b) || 50));
   // Enough for the worst round: 2 times the bet, and for the bangka that from everybody
@@ -1532,13 +1545,13 @@ const RowsEngine = (() => {
   function deal(n, rnd = Math.random) { const d = [...Array(52).keys()]; for (let i = 51; i; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return Array.from({ length: n }, (_, i) => d.slice(i * 13, i * 13 + 13)); }
 
   // ---------- a match in an online room. Everybody sets the cards at the same time ----------
-  const cleanRules = (m = {}) => ({ mode: m.mode === 'bang' ? 'bang' : 'all', n: [2, 3].includes(+m.n) ? +m.n : 4, bet: cleanBet(m.bet) });
-  // To sit down: enough to be the bangka once, or for two bad rounds in a normal game. For one more round: 2 times the bet
-  const minCoins = r => (r.mode === 'bang' ? need(r.bet, true, r.n) : r.bet * 4), needCoins = r => r.bet * 2, startCoins = r => Math.max(1000, r.bet * 20);
-  const createMatch = ({ names, rules, bank = 0 }) => ({ game: 'rows', phase: 'over', round: 0, moves: 0, mode: rules.mode, bet: rules.bet, bank, pot: 0, result: null, log: [], players: names.map(name => ({ name, chips: 0, wins: 0, hand: [], rows: null, ready: false, luck: null })) });
+  const cleanRules = (m = {}) => ({ mode: m.mode === 'bang' ? 'bang' : 'all', n: [2, 3].includes(+m.n) ? +m.n : 4, bet: cleanBet(m.bet), split: cleanSplit(m.split), luck: m.luck === true }); // split and luck are for a normal game. In Bangkaan luck is always on
+  // The most one round can cost: 2 times the bet, or only the bet in a normal game without luck. To sit down: enough to be the bangka once, or for two such rounds
+  const needCoins = r => r.bet * (r.mode === 'bang' || r.luck ? 2 : 1), minCoins = r => (r.mode === 'bang' ? need(r.bet, true, r.n) : needCoins(r) * 2), startCoins = r => Math.max(1000, r.bet * 20);
+  const createMatch = ({ names, rules, bank = 0 }) => ({ game: 'rows', phase: 'over', round: 0, moves: 0, mode: rules.mode, bet: rules.bet, split: cleanSplit(rules.split), luck: !!rules.luck, bank, pot: 0, result: null, log: [], players: names.map(name => ({ name, chips: 0, wins: 0, hand: [], rows: null, ready: false, luck: null })) });
   const noteOf = (st, t) => { st.log.push(t); if (st.log.length > 60) st.log.shift(); };
   function startRound(st, rnd = Math.random) {
-    const P = st.players, n = P.length, H = deal(n, rnd); Object.assign(st, { phase: 'play', round: st.round + 1, moves: 0, result: null }); P.forEach((p, i) => Object.assign(p, { hand: H[i], rows: null, ready: false, luck: null, lucky: !!luck(H[i]) })); // lucky: a secret until it shows itself
+    const P = st.players, n = P.length, H = deal(n, rnd); Object.assign(st, { phase: 'play', round: st.round + 1, moves: 0, result: null }); P.forEach((p, i) => Object.assign(p, { hand: H[i], rows: null, ready: false, luck: null, lucky: (st.mode === 'bang' || !!st.luck) && !!luck(H[i]) })); // lucky: a secret until it shows itself
     if (st.mode === 'bang') { // the next player who can pay everybody double. Nobody can: whoever has the most
       const from = st.round === 1 ? st.bank : st.bank + 1, order = P.map((_, k) => (from + k) % n); st.bank = order.find(i => P[i].chips >= need(st.bet, true, n)) ?? order.reduce((a, i) => (P[i].chips > P[a].chips ? i : a)); noteOf(st, `Round ${st.round}: ${P[st.bank].name} is the bangka`);
     } else noteOf(st, `Round ${st.round}`);
@@ -1547,20 +1560,20 @@ const RowsEngine = (() => {
   function check(st, i, a) {
     const p = st.players[i]; if (st.phase !== 'play') return 'The round is over.'; if (!p || p.ready) return 'Your cards are set already.'; if (a.type === 'luck') return forced(st, i) ? '' : 'You have no luck.';
     if (a.type !== 'set' || !Array.isArray(a.rows) || a.rows.map(r => r.length).join() !== '3,5,5') return 'Make three rows first.'; const c = a.rows.flat(); if (new Set(c).size !== 13 || c.some(x => !p.hand.includes(x))) return 'Those are not your cards.';
-    if (forced(st, i)) return 'You have luck!'; return ok(a.rows) ? '' : 'The back row must be the strongest and the top row the weakest.';
+    if (forced(st, i)) return 'You have luck!'; return ''; // the wrong order is allowed: that is a foul
   }
   function apply(st, i, a) { // the last one who is ready, or luck that ends the round, opens all the cards
     const P = st.players, p = P[i], bank = st.mode === 'bang' ? st.bank : -1; st.moves++; p.ready = true;
     if (a.type === 'luck') { const l = luck(p.hand); p.luck = { k: l.k, name: l.name }; p.rows = l.rows; noteOf(st, `LUCK! ${p.name}: ${l.name}`); } else p.rows = a.rows.map(r => r.slice());
     const now = a.type === 'luck' && (bank < 0 || i === bank); if (!now && P.some(q => !q.ready)) return {};
-    P.forEach(q => { if (q.ready) return; const l = luck(q.hand); if (l) { q.luck = { k: l.k, name: l.name }; q.rows = l.rows; } else q.rows = choose(q.hand, bank < 0 ? P.length - 1 : 1, 'hard'); });
-    const L = P.map(q => q.luck), { X, ...r } = settle(P.map(q => q.rows), L, bank, st.bet, st.pot, P.map(q => q.chips)); if (bank < 0) st.pot = r.pot;
+    P.forEach(q => { if (q.ready) return; const l = q.lucky && luck(q.hand); if (l) { q.luck = { k: l.k, name: l.name }; q.rows = l.rows; } else q.rows = choose(q.hand, bank < 0 ? P.length - 1 : 1, 'hard', Math.random, bank < 0 ? cleanSplit(st.split) : null); });
+    const L = P.map(q => q.luck), { X, ...r } = settle(P.map(q => q.rows), L, bank, st.bet, st.pot, P.map(q => q.chips), cleanSplit(st.split)); if (bank < 0) st.pot = r.pot;
     r.got.forEach((g, k) => { P[k].chips += g; if (g > 0) P[k].wins++; }); st.result = { ...r, fast: bank < 0 ? L.some(Boolean) : !!L[bank] }; st.phase = 'over';
-    noteOf(st, bank < 0 ? (r.win < 0 ? 'Tabla! The bets go in the pot' : `${P[r.win].name} wins ${r.got[r.win]}`) : P.map((q, k) => (r.got[k] ? `${q.name} ${r.got[k] > 0 ? '+' : '−'}${Math.abs(r.got[k])}` : '')).filter(Boolean).join(', ')); return { over: true };
+    noteOf(st, bank < 0 ? (r.win < 0 ? 'Everybody foul: the bets go back' : P.map((q, k) => (r.got[k] > 0 ? `${q.name} +${r.got[k]}` : '')).filter(Boolean).join(', ')) : P.map((q, k) => (r.got[k] ? `${q.name} ${r.got[k] > 0 ? '+' : '−'}${Math.abs(r.got[k])}` : '')).filter(Boolean).join(', ')); return { over: true };
   }
-  function chooseAction(st, i, level = 'normal', rnd = Math.random) { const p = st.players[i]; return luck(p.hand) ? { type: 'luck' } : { type: 'set', rows: choose(p.hand, st.mode === 'bang' ? 1 : st.players.length - 1, level, rnd) }; }
+  function chooseAction(st, i, level = 'normal', rnd = Math.random) { const p = st.players[i]; return p.lucky ? { type: 'luck' } : { type: 'set', rows: choose(p.hand, st.mode === 'bang' ? 1 : st.players.length - 1, level, rnd, st.mode === 'bang' ? null : cleanSplit(st.split)) }; }
   const timeUp = (st, i) => chooseAction(st, i, 'hard'); // the time is up: the game sets the cards as well as it can
-  return { cleanRules, minCoins, needCoins, startCoins, createMatch, startRound, actors, forced, check, apply, chooseAction, timeUp, val, suit, rate, chance, ways, choose, ok, luck, settle, pickN, LUCK, LIMITS, cleanBet, need, deal };
+  return { cleanRules, minCoins, needCoins, startCoins, createMatch, startRound, actors, forced, check, apply, chooseAction, timeUp, val, suit, rate, chance, ways, choose, ok, luck, settle, parts, cleanSplit, MIDDLE, pickN, LUCK, LIMITS, cleanBet, need, deal };
 })();
 if (typeof module !== 'undefined') module.exports = RowsEngine;
 
@@ -2224,6 +2237,14 @@ function roundStarted(broke, add) {
 
 // ---------- dialogs ----------
 function openDlg(html, kind) { $('sheet').innerHTML = html; $('dlg').classList.add('open'); dlgKind = kind; const b = $('sheet').querySelector('button'); b && b.focus({ preventScroll: true }); $('sheet').scrollTop = 0; }
+// Against the computer the summary stays 3 seconds, and then the next round starts by itself. View table stops the clock
+const sumSeen = new WeakSet(); let sumT = 0;
+function sumClock(r) {
+  clearTimeout(sumT); if (net.on || !isPhone() || isBroke() || sumSeen.has(r)) return; sumSeen.add(r);
+  const b = [...$('sheet').querySelectorAll('.btn.gold')].pop(); $('sheet').insertAdjacentHTML('afterbegin', '<div class="cbar" style="--t:3000ms;--d:0ms"><i></i></div>');
+  sumT = setTimeout(() => { if (b && b.isConnected && $('dlg').classList.contains('open') && !document.hidden) b.click(); }, 3000);
+  $('sheet').addEventListener('pointerdown', () => { clearTimeout(sumT); const c = $('sheet').querySelector('.cbar'); if (c) c.remove(); }, { once: true }); // touch it to keep reading
+}
 function closeDlg() { $('dlg').classList.remove('open'); dlgKind = null; }
 
 function showFightAsk() {
@@ -2269,7 +2290,7 @@ function showResult() {
     return `<div class="rp ${i === R.winner ? 'win' : ''}"><div class="av">${avatar(i)}</div><div>${hitter(i)}<b>${esc(P.name)}</b> · ${R.deadwood[i]} pts ${notes.filter(Boolean).length ? '<small>(' + notes.filter(Boolean).join(', ') + ')</small>' : ''}${why}<div class="cards">${R.hands[i].length ? handGroups(R.hands[i]) : '<small>No cards left</small>'}</div></div>${amt}</div>`;
   }).join('');
   openDlg(`${net.on ? countBar() : ''}<h2 id="dlgTitle">${esc(title)}</h2>${isBroke() ? '<p class="brk">You have no coins left for the next round.</p><div class="row wide"><button class="btn gold" data-do="jun">Utang kay Mang Jun</button></div>' : ''}${tieText ? `<p class="tie">${tieText}</p>` : ''}<p>${watching() ? '' : R.winner === ME ? 'Nice round!' : 'Better luck next round.'} Next dealer: ${esc(w.name)}.</p>${R.hit ? `<p class="hits">Hits! ${esc(w.name)} won 2 in a row: +${R.hit.toLocaleString()} from the pot</p>` : `<p>Hits pot: <b>${S.pot.toLocaleString()}</b>. ${w.name === 'You' ? 'Win the next round to take it.' : esc(w.name) + ' takes it by winning the next round.'}</p>`}${bonusHTML(R)}<div class="res">${rows}</div>
-    <div class="row"><button class="btn alt" data-do="close">View table</button>${watching() ? '' : `<button class="btn gold" data-do="next" ${net.on && net.room.ready.includes(0) ? 'disabled' : ''}>${net.on ? `${net.room.ready.includes(0) ? 'Starting' : 'Ready'} · <span data-count>${secs()}</span>` : 'Next round'}</button>`}</div>`, 'result');
+    <div class="row"><button class="btn alt" data-do="close">View table</button>${watching() ? '' : `<button class="btn gold" data-do="next" ${net.on && net.room.ready.includes(0) ? 'disabled' : ''}>${net.on ? `${net.room.ready.includes(0) ? 'Starting' : 'Ready'} · <span data-count>${secs()}</span>` : 'Next round'}</button>`}</div>`, 'result'); sumClock(R);
 }
 
 function showRules() {
@@ -2332,7 +2353,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   ${turnRow()}<label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v3.10</span></label>
+  <label>Version <span class="mono">v3.11</span></label>
   </div>
   <div class="row"><button class="btn alt solo pc" data-do="reset">New match (reset chips)</button><button class="btn" data-do="close">Done</button></div>`, 'settings');
   bindSettings();
@@ -2711,7 +2732,7 @@ function netConnect() {
   const old = net.ws; net.ws = null; if (old) try { old.close(1000); } catch (e) {}
   let ws; try { ws = window.TONGITS_LOOP ? window.TONGITS_LOOP(net.code) : new WebSocket(NETURL.replace(/^http/, 'ws').replace(/\/+$/, '') + '/room/' + net.code); } catch (e) { return netLost({ code: 0 }); }
   net.ws = ws; net.pong = Date.now(); net.opened = Date.now();
-  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, key: myKey(), name: settings.name, eyes: isPhone(), pd: isPhone(), rw: isPhone(), ...(net.watch ? { watch: true } : {}), ...(net.create ? { create: true, ...net.create } : {}) })); };
+  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, key: myKey(), name: settings.name, eyes: isPhone(), pd: isPhone(), rw: isPhone() ? 2 : 0, ...(net.watch ? { watch: true } : {}), ...(net.create ? { create: true, ...net.create } : {}) })); };
   ws.onmessage = e => {
     if (ws !== net.ws) return; net.pong = Date.now();
     if (e.data === 'pong') return;
@@ -2994,7 +3015,7 @@ const PD = (() => {
   function result() {
     if (!open || !G || G.phase !== 'over') return; const R = G.result, w = W(), win = !w && R.winner === 0; (win || w ? SFX.win : SFX.lose)();
     const row = i => { const p = G.players[i], y = R.pays[i], cards = y ? [...p.hand].sort(Q.byPower) : G.last.cards; return `<div class="rp ${y ? '' : 'win'}"><div class="av">${face(i)}</div><div><b>${esc(p.name)}</b> · ${y ? `${p.hand.length} card${p.hand.length === 1 ? '' : 's'} left` : 'no cards left'}${y ? `<div class="why">${G.pay.way === 'fixed' ? `Fixed ${fmt(G.pay.fixed)}` : `${y.points} point${y.points === 1 ? '' : 's'} × ${G.pay.point}`}${R.double ? ' × 2' : ''}${y.amount < (G.pay.way === 'fixed' ? G.pay.fixed : y.points * G.pay.point) * (R.double ? 2 : 1) ? ' (all they had)' : ''}</div>` : ''}<div class="cards pdc" style="--k:${Math.max(1, cards.length - 1)}">${cards.map(c => cardHTML(c, { mini: true })).join('')}</div></div><span class="amt ${y ? 'minus' : 'plus'}">${y ? '−' + fmt(y.amount) : '+' + fmt(R.total)}</span></div>`; };
-    openDlg(`${live ? countBar() : ''}<h2 id="dlgTitle">${win ? 'You win!' : esc(G.players[R.winner].name) + ' wins'}</h2>${isBroke() ? '<p class="brk">You have no coins left for the next round.</p><div class="row wide"><button class="btn gold" data-do="jun">Utang kay Mang Jun</button></div>' : ''}${R.double ? '<p class="tie"><b>Pusoy Dos!</b> Losers pay double.</p>' : ''}<div class="res">${[R.winner, ...G.players.map((_, i) => i).filter(i => i !== R.winner).sort((a, b) => R.pays[a].amount - R.pays[b].amount)].map(row).join('')}</div><div class="row"><button class="btn alt" data-do="close">View table</button>${w ? '' : live ? `<button class="btn gold" data-p="ready" ${net.room.ready.includes(0) ? 'disabled' : ''}><span>${net.room.ready.includes(0) ? 'Starting' : 'Ready'}</span> · <span data-count>${secs()}</span></button>` : '<button class="btn gold" data-p="next">Next round</button>'}</div>`, 'pusoy');
+    openDlg(`${live ? countBar() : ''}<h2 id="dlgTitle">${win ? 'You win!' : esc(G.players[R.winner].name) + ' wins'}</h2>${isBroke() ? '<p class="brk">You have no coins left for the next round.</p><div class="row wide"><button class="btn gold" data-do="jun">Utang kay Mang Jun</button></div>' : ''}${R.double ? '<p class="tie"><b>Pusoy Dos!</b> Losers pay double.</p>' : ''}<div class="res">${[R.winner, ...G.players.map((_, i) => i).filter(i => i !== R.winner).sort((a, b) => R.pays[a].amount - R.pays[b].amount)].map(row).join('')}</div><div class="row"><button class="btn alt" data-do="close">View table</button>${w ? '' : live ? `<button class="btn gold" data-p="ready" ${net.room.ready.includes(0) ? 'disabled' : ''}><span>${net.room.ready.includes(0) ? 'Starting' : 'Ready'}</span> · <span data-count>${secs()}</span></button>` : '<button class="btn gold" data-p="next">Next round</button>'}</div>`, 'pusoy'); sumClock(R);
   }
   function menu() {
     const o = opt(), b = o.pay.way === 'butasan', seg = (k, L, cur) => `<div class="seg" role="group">${L.map(([v, t]) => `<button data-p="${k}" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
@@ -3004,7 +3025,7 @@ const PD = (() => {
     ${G && (G.players.length !== o.n || JSON.stringify(G.pay) !== JSON.stringify(o.pay)) ? '<p class="small">This starts with the next round.</p>' : ''}`}
     <label ${live ? 'hidden' : ''}>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
     <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
-    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-p="rules">Open</button></label><label>Version <span class="mono">v3.10</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-p="rules">Open</button></label><label>Version <span class="mono">v3.11</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
   }
   function rules() {
     openDlg(`<h2 id="dlgTitle">How to play Pusoy Dos</h2><p>Be the first to play all your cards. Every player gets 13 cards. With 3 players, the other 13 cards are not used.</p>
@@ -3085,6 +3106,8 @@ const P3 = (() => {
   const setOpt = o => { settings.rows = { ...opt(), ...o }; saveLocal(); };
   const active = () => settings.game === 'rows' && isPhone();
   const NM = i => (live ? G.names[i] : NAMES[G.n][i]), bang = () => G.mode === 'bang', isB = i => bang() && i === G.bank, rivals = () => (bang() ? 1 : G.n - 1), need = i => R.need(G.bet, isB(i), G.n);
+  const cut = () => (bang() ? null : G.split || R.MIDDLE), whole = () => G.bet * G.n + (G.pot || 0), one = p => p.findIndex(x => x === 100), partText = p => (one(p) >= 0 ? `${RN[one(p)]} wins all` : p.map((x, i) => `${RN[i]} ${x}%`).join(', '));
+  const wrong = () => (R.rate(G.rows[1]).s < R.rate(G.rows[0]).s ? 'The middle must beat the top' : 'The back must beat the middle');
   const face = i => PD.face(G.n === 4 ? [0, 1, 3, 2][i] : i), everyone = () => NAMES[G.n].map((_, i) => i);
   const by = (a, b) => (sort === 'suit' ? R.suit(a) - R.suit(b) : 0) || R.val(a) - R.val(b) || R.suit(a) - R.suit(b);
   const nice = a => { const n = c => a.filter(x => R.val(x) === R.val(c)).length; return [...a].sort((x, y) => n(y) - n(x) || R.val(y) - R.val(x)); };
@@ -3099,7 +3122,7 @@ const P3 = (() => {
     if (!pEnough(c.bet, () => round({ ...o, bank }))) return;
     if (c.mode === 'bang' && bank === 0 && me < R.need(c.bet, true, c.n) && pOn()) return poor(c, me);
     const hands = R.deal(c.n), start = Math.max(1000, c.bet * 20), poorer = [];
-    G = { game: 'rows', ...c, bank, phase: 'play', round: was ? was.round + 1 : 1, wins: was ? was.wins : 0, hands, L: hands.map(R.luck), rows: [[], [], []], all: Array(c.n).fill(null), ready: Array(c.n).fill(false), coins: was && was.coins.length === c.n ? was.coins : Array(c.n).fill(start), pot: k.pots[c.bet] || (was && was.bet === c.bet && !pOn() ? was.pot : 0), sc: null, seen: false, step: -1, log: was ? was.log : [] };
+    G = { game: 'rows', ...c, bank, phase: 'play', round: was ? was.round + 1 : 1, wins: was ? was.wins : 0, hands, split: [...R.MIDDLE], lucky: false, L: hands.map(h => (c.mode === 'bang' ? R.luck(h) : null)), rows: [[], [], []], all: Array(c.n).fill(null), ready: Array(c.n).fill(false), coins: was && was.coins.length === c.n ? was.coins : Array(c.n).fill(start), pot: k.pots[c.bet] || (was && was.bet === c.bet && !pOn() ? was.pot : 0), sc: null, seen: false, step: -1, log: was ? was.log : [] };
     G.coins[0] = pOn() ? PW.coins : Math.max(me, need(0)); G.coins.forEach((x, i) => { if (i && x < need(i)) { G.coins[i] += start; poorer.push(NM(i)); } });
     G.log.push(bang() ? `Round ${G.round}: ${NM(bank)} ${bank ? 'is' : 'are'} the bangka` : `Round ${G.round}`); k.bank = bank; if (pOn()) pKeep();
     pick.clear(); auto = []; last = []; show(); SFX.shuffle(); if (settings.anim) { el('.hand').classList.add('deal'); setTimeout(() => on && el('.hand').classList.remove('deal'), 1600); }
@@ -3111,7 +3134,7 @@ const P3 = (() => {
     openDlg(`<h2 id="dlgTitle">You’re next as bangka</h2><p>The bangka needs <b>${fmt(x)} coins</b>, enough to pay everybody double. You have ${fmt(me)}.</p><p class="small">Utang: you get ${fmt(LOAN.get * k)} practice coins now and pay back ${fmt(LOAN.back * k)}.</p><div class="row wide"><button class="btn alt" data-x="skip">Skip my turn</button><button class="btn gold" data-prac="loan" data-n="${k}">Utang kay Mang Jun</button></div>`, 'bangka');
   }
   // Luck shows itself after a moment. A lucky bangka, or any luck in a normal game, ends the round at once. The others get ready one by one
-  const ends = () => (live && G.sc ? G.sc.fast : bang() ? !!G.L[G.bank] : G.L.some(Boolean)), rowsOf = i => (G.all[i] ||= G.L[i] ? G.L[i].rows : R.choose(G.hands[i], rivals(), settings.level));
+  const ends = () => (live && G.sc ? G.sc.fast : bang() ? !!G.L[G.bank] : G.L.some(Boolean)), rowsOf = i => (G.all[i] ||= G.L[i] ? G.L[i].rows : R.choose(G.hands[i], rivals(), settings.level, Math.random, cut()));
   function wait() {
     if (G.L.some(Boolean)) later(() => {
       G.seen = true; G.L.forEach((l, i) => l && G.log.push(`LUCK! ${NM(i)}: ${l.name}`)); if (G.L[0]) { G.rows = G.L[0].rows.map(r => [...r]); pick.clear(); auto = []; } SFX.win(); draw();
@@ -3122,16 +3145,16 @@ const P3 = (() => {
   function ready(fast) { // everything is decided here. The rows only open one by one
     if (G.phase !== 'play') return;
     if (live) { if (G.ready[0] || !full() || !netAct({ type: 'set', rows: G.rows })) return; G.ready[0] = true; pick.clear(); auto = []; SFX.click(); return draw(); } G.ready[0] = true; pick.clear(); auto = []; stop(); G.seen = G.L.some(Boolean); if (!fast) SFX.click();
-    if (!full()) G.rows = G.L[0] ? G.L[0].rows.map(r => [...r]) : R.ways(G.hands[0], rivals(), 1)[0].rows; G.all[0] = G.rows; draw();
+    if (!full()) G.rows = G.L[0] ? G.L[0].rows.map(r => [...r]) : R.ways(G.hands[0], rivals(), 1, cut())[0].rows; G.all[0] = G.rows; draw();
     later(() => {
-      everyone().forEach(rowsOf); G.ready.fill(true); G.sc = R.settle(G.all, G.L, bang() ? G.bank : -1, G.bet, bang() ? 0 : G.pot); draw(); if (fast) return end();
+      everyone().forEach(rowsOf); G.ready.fill(true); G.sc = R.settle(G.all, G.L, bang() ? G.bank : -1, G.bet, bang() ? 0 : G.pot, null, G.split); draw(); if (fast) return end();
       busy = true; later(() => { G.step = -0.5; draw(); }, 800); [0, 1, 2].forEach(k => later(() => { G.step = k; SFX.discard(); draw(); }, 1600 + k * 2200)); later(end, 8200);
     }, 60);
   }
   function end() {
     busy = false; G.step = 2; G.phase = 'over'; const d = G.sc.got[0], me = { chips: G.coins[0] + d }, k = kept(); G.coins = G.coins.map((c, i) => c + G.sc.got[i]);
     if (!bang()) { G.pot = G.sc.pot; k.pots[G.bet] = G.pot; } k.bank = bang() ? (G.bank + 1) % G.n : k.bank; if (d > 0) G.wins++; G.log.push(d ? `You ${d > 0 ? 'win' : 'lose'} ${fmt(Math.abs(d))}` : 'You win and lose nothing');
-    (d >= 0 ? SFX.win : SFX.lose)(); soloOver('rows', d, fair(), me, d); G.coins[0] = me.chips; draw();
+    (d >= 0 ? SFX.win : SFX.lose)(); soloOver('rows', d, fair(), me, d); G.coins[0] = me.chips; draw(); later(result, 900 * settings.speed);
   }
   // ---------- online ----------
   // What the server sends: my own cards, who is ready, luck that has shown itself, and everything when the round is over
@@ -3140,8 +3163,8 @@ const P3 = (() => {
     if (!live) { parked = { G, last }; live = true; G = null; }
     const coins = P.map(p => p.chips), log = s.log.map(esc), luckOf = p => p.luck && { ...p.luck };
     if (!same) {
-      const mine = W3() ? null : R.luck(P[0].hand); stop(); pick.clear(); auto = []; last = []; busy = false;
-      G = { game: 'rows', mode: s.mode, bet: s.bet, bank: s.bank, n: P.length, phase: s.phase, round: s.round, moves: s.moves, names: P.map(p => p.name), wins: P[0].wins, hands: P.map(p => p.hand), L: P.map(luckOf), rows: P[0].rows || [[], [], []], all: P.map(p => p.rows), ready: P.map(p => p.ready), coins, after: null, pot: s.pot, sc: null, seen: P.some(p => p.luck), step: -1, log };
+      const mine = W3() || !(s.mode === 'bang' || s.luck) ? null : R.luck(P[0].hand); stop(); pick.clear(); auto = []; last = []; busy = false;
+      G = { game: 'rows', mode: s.mode, bet: s.bet, split: R.cleanSplit(s.split), lucky: !!s.luck, bank: s.bank, n: P.length, phase: s.phase, round: s.round, moves: s.moves, names: P.map(p => p.name), wins: P[0].wins, hands: P.map(p => p.hand), L: P.map(luckOf), rows: P[0].rows || [[], [], []], all: P.map(p => p.rows), ready: P.map(p => p.ready), coins, after: null, pot: s.pot, sc: null, seen: P.some(p => p.luck), step: -1, log };
       if (over) { G.sc = scOf(s); G.step = 2; } net.live = true; show();
       if (ev && ev.start) {
         SFX.shuffle(); if (settings.anim && !W3()) { el('.hand').classList.add('deal'); setTimeout(() => on && el('.hand').classList.remove('deal'), 1600); }
@@ -3159,7 +3182,7 @@ const P3 = (() => {
   }
   const scOf = s => ({ ...s.result, X: s.players.map(p => p.rows.map(R.rate)) });
   function finish() {
-    busy = false; G.step = 2; G.coins = G.after || G.coins; G.after = null; G.pot = G.sc.pot; if (!W3()) (G.sc.got[0] >= 0 ? SFX.win : SFX.lose)(); draw(); if (short() || isBroke()) result();
+    busy = false; G.step = 2; G.coins = G.after || G.coins; G.after = null; G.pot = G.sc.pot; if (!W3()) (G.sc.got[0] >= 0 ? SFX.win : SFX.lose)(); draw(); later(result, 500);
   }
   // Online: am I the next bangka, but without enough coins to pay everybody?
   const nextB = () => { const n = G.n, x = R.need(G.bet, true, n); for (let k = 1; k <= n; k++) if (G.coins[(G.bank + k) % n] >= x) return (G.bank + k) % n; return (G.bank + 1) % n; };
@@ -3183,7 +3206,7 @@ const P3 = (() => {
     try {
       const g = d && d.G; if (!g || g.game !== 'rows' || g.phase !== 'play' || ![2, 3, 4].includes(g.n) || g.bet !== R.cleanBet(g.bet) || g.hands.length !== g.n || g.coins.length !== g.n || !g.coins.every(Number.isFinite)) return;
       const c = g.hands.flat(); if (c.length !== g.n * 13 || new Set(c).size !== c.length || c.some(x => !(x >= 0 && x < 52))) return; const m = g.rows.flat(); if (m.some(x => !g.hands[0].includes(x)) || new Set(m).size !== m.length || g.rows.some((r, i) => r.length > CAP[i])) return;
-      G = { ...g, mode: g.mode === 'all' ? 'all' : 'bang', bank: g.bank % g.n || 0, L: g.hands.map(R.luck), all: Array(g.n).fill(null) }; last = Array.isArray(d.last) ? d.last : []; sort = d.sort === 'suit' ? 'suit' : 'number';
+      G = { ...g, mode: g.mode === 'all' ? 'all' : 'bang', split: [...R.MIDDLE], lucky: false, bank: g.bank % g.n || 0, L: g.hands.map(h => (g.mode === 'all' ? null : R.luck(h))), all: Array(g.n).fill(null) }; last = Array.isArray(d.last) ? d.last : []; sort = d.sort === 'suit' ? 'suit' : 'number';
     } catch (e) { G = null; }
   }
 
@@ -3201,34 +3224,35 @@ const P3 = (() => {
   const pusoy = i => !G.L.some((l, k) => l && (k === i || !bang() || k === G.bank)) && !isB(i) && G.sc.pts[i] === 0 && (bang() || G.sc.pts.includes(3));
   function status() {
     if (live && net.room.idle) return '<b>You’re away.</b> Tap anywhere to play';
-    if (live && shown() && !busy) { const t = G.sc.got[0], w = W3(); return `${w ? 'Next round' : `<b>${!bang() && G.sc.win < 0 ? 'Tabla!' : t > 0 ? 'You win ' + fmt(t) + '!' : t < 0 ? 'You lose ' + fmt(-t) : 'No win, no loss'}</b> Next`} in <b data-count>${secs()}</b>${w || net.room.ready.includes(0) ? '' : '<button class="tool" data-x="next">Ready</button>'}<button class="tool" data-x="result">Results</button>`; }
+    if (live && shown() && !busy) { const t = G.sc.got[0], w = W3(); return `${w ? 'Next round' : `<b>${!bang() && G.sc.win < 0 ? 'Everybody foul!' : t > 0 ? 'You win ' + fmt(t) + '!' : t < 0 ? 'You lose ' + fmt(-t) : 'No win, no loss'}</b> Next`} in <b data-count>${secs()}</b>${w ? '<button class="tool" data-x="result">Results</button>' : ''}`; }
     if (shown()) {
-      if (busy) { const k = Math.max(0, Math.min(G.step, 2)), i = G.sc.mark.findIndex(m => m[k] > 0); return bang() ? `<b>${RN[k]}:</b> ${NM(G.bank)} · ${G.sc.X[G.bank][k].name}` : i < 0 ? `<b>${RN[k]}:</b> the same, no point` : `<b>${RN[k]}:</b> ${NM(i)} ${i ? 'wins' : 'win'} with ${G.sc.X[i][k].name}`; }
-      const t = G.sc.got[0]; return `<b>${!bang() && G.sc.win < 0 ? `Tabla! Bets go in the pot` : t > 0 ? 'You win ' + fmt(t) + '!' : t < 0 ? 'You lose ' + fmt(-t) : 'You win and lose nothing'}</b><button class="tool" data-x="result">Results</button><button class="tool" data-x="next">Next round</button>`;
+      if (busy) { const k = Math.max(0, Math.min(G.step, 2)), i = G.sc.mark.findIndex(m => m[k] > 0); return bang() ? `<b>${RN[k]}:</b> ${NM(G.bank)} · ${G.sc.X[G.bank][k].name}` : i < 0 ? `<b>${RN[k]}</b>` : G.sc.mark.filter(m => m[k] > 0).length > 1 ? `<b>${RN[k]}:</b> the same, they share` : `<b>${RN[k]}:</b> ${NM(i)} ${i ? 'wins' : 'win'} ${fmt(G.sc.part[i][k])} · ${G.sc.X[i][k].name}`; }
+      const t = G.sc.got[0]; return `<b>${!bang() && G.sc.win < 0 ? `Everybody foul: bets go back` : t > 0 ? 'You win ' + fmt(t) + '!' : t < 0 ? 'You lose ' + fmt(-t) : 'You win and lose nothing'}</b>`;
     }
     const k = isB(0) || !seen(G.bank) || !bang() ? everyone().find(i => seen(i) && (!bang() || isB(i) || i === 0)) : G.bank; if (k !== undefined) return `<b>LUCK! ${G.L[k].name}</b> · ${ends() ? (k ? `everybody pays ${NM(k)}` : 'everybody pays you') : 'the bangka pays you'} ${fmt(G.bet * 2)}`;
     if (W3()) return `<b>${G.ready.filter(Boolean).length} of ${G.n}</b> are ready`;
     if (G.ready[0] && !G.L[0]) return live ? `Waiting for ${G.ready.filter(x => !x).length === 1 ? `<b>${esc(NM(G.ready.indexOf(false)))}</b>` : 'the others'}…` : 'Waiting for the others…';
     const p = inHand(); if (p.length) { const x = p.length === 5 || p.length === 3 ? R.rate(p) : null; return `<b>${x && (p.length === 5 || x.t) ? x.name : p.length + ' card' + (p.length > 1 ? 's' : '')}</b>: ${x ? 'tap Group or a row' : 'tap a row'}`; }
     if (pick.size) return 'Take back, or tap a card to swap';
-    if (full()) return R.ok(G.rows) ? '<b>All set.</b> Tap Ready' : '<span class="nope">The middle row must beat the top row</span>';
-    return auto.length ? `<b>Way ${autoNo + 1}.</b> Tap a color, then Group` : bang() ? (G.bank ? `<b>Beat ${NM(G.bank)}</b> on 2 of the 3 rows` : '<b>You’re the bangka:</b> beat them all') : '<b>Make 3 rows.</b> The strongest at the back';
+    if (full()) return R.ok(G.rows) ? '<b>All set.</b> Tap Ready' : `<span class="nope"><b>Foul!</b> ${wrong()}</span>`;
+    return auto.length ? `<b>Way ${autoNo + 1}.</b> Tap a color, then Group` : bang() ? (G.bank ? `<b>Beat ${NM(G.bank)}</b> on 2 of the 3 rows` : '<b>You’re the bangka:</b> beat them all') : `<b>${one(G.split) >= 0 ? RN[one(G.split)] + ' wins all.' : 'Make 3 rows.'}</b> Strongest at the back`;
   }
   const mc = c => cardHTML(c, { mini: true }), backs = n => Array(n).fill(backHTML(true)).join('');
   function draw() {
     if (!on) return; const s = shown(), watch = W3(), N = live ? net.room.seats : [], H = loose().sort(by), a = auto.flat(), L = [...auto.flatMap(nice), ...H.filter(c => !a.includes(c))]; $('pd').classList.toggle('show', s);
-    const end = s && !busy, B = i => (isB(i) ? '<span class="bk">Bangka</span>' : ''), stick = i => (seen(i) ? '<span class="walis">LUCK!</span>' : end && pusoy(i) ? '<span class="walis r">Pusoy!</span>' : ''), net3 = i => { const g = end ? G.sc.got[i] : 0; return `<span class="net ${g > 0 ? 'p' : g < 0 ? 'm' : ''}">${end ? coin(g) || '0' : '&nbsp;'}</span>`; };
+    const end = s && !busy, B = i => (isB(i) ? '<span class="bk">Bangka</span>' : ''), stick = i => (end && G.sc.foul && G.sc.foul[i] ? '<span class="walis r">Foul!</span>' : seen(i) ? '<span class="walis">LUCK!</span>' : end && pusoy(i) ? '<span class="walis r">Pusoy!</span>' : ''), net3 = i => { const g = end ? G.sc.got[i] : 0; return `<span class="net ${g > 0 ? 'p' : g < 0 ? 'm' : ''}">${end ? coin(g) || '0' : '&nbsp;'}</span>`; };
     document.body.classList.toggle('watch', watch); const gone = i => live && N[i] && N[i].kind === 'human' && !N[i].on, owes = i => (live && N[i] && N[i].owes ? noteTag : '');
-    put('.mc', watch ? (purse.coins !== null ? fmt(purse.coins) : '…') : fmt(G.coins[0])); put('.pdpay', `<h2>${bang() ? 'Bangkaan' : 'Normal'}</h2><strong>Bet ${fmt(G.bet)}</strong>${G.pot && !bang() ? `<span class="pptbl">+ Pot ${fmt(G.pot)}</span>` : ''}`);
+    put('.mc', watch ? (purse.coins !== null ? fmt(purse.coins) : '…') : fmt(G.coins[0])); put('.pdpay', `<h2>${bang() ? 'Bangkaan' : 'Normal'}</h2><strong>Bet ${fmt(G.bet)}</strong>${!bang() ? `<span class="pptbl">Pot ${fmt(s && !busy && G.sc.take ? G.bet * G.n + G.sc.take : whole())}</span>` : ''}`);
     put('.opp', everyone().slice(1).reverse().map(i => `<div class="ps s${i} ${G.ready[i] && !s ? 'rdy' : ''} ${isB(i) ? 'isb' : ''}">${live ? sayHTML(i) : ''}<div class="av">${face(i)}</div>${B(i)}<b>${esc(NM(i))}</b><small><span class="chip"></span>${fmt(G.coins[i])}${owes(i)}</small>${s ? `${net3(i)}<div class="bd">${G.all[i].map((x, k) => { const o = G.step >= k, d = o && !isB(i) && !G.L[i] && !ends() ? G.sc.mark[i][k] : 0; return `<div class="br ${d > 0 ? 'win' : d < 0 ? 'lose' : ''} ${G.step === k ? 'cur' : ''}">${o ? nice(x).map(mc).join('') : backs(CAP[k])}</div>`; }).join('')}</div>` : seen(i) ? '' : gone(i) && !G.ready[i] ? `<span class="tag off">${N[i].left ? 'Left' : 'Away'}</span>` : `<span class="tag">${G.ready[i] && !G.L[i] ? 'Ready ✓' : 'Thinking…'}</span>`}${stick(i)}</div>`).join(''));
     put('.rows', G.rows.map((x0, i) => { const x = x0.length === CAP[i] ? R.rate(x0) : null, o = s && G.step >= i, w = o && !isB(0) && !ends() && !G.L[0] ? G.sc.mark[0][i] : 0, t = inHand().length && x0.length + inHand().length <= CAP[i] && !G.ready[0]; return `<div class="prow ${t ? 'target' : ''} ${w > 0 ? 'win' : w < 0 ? 'lose' : ''}" data-x="row" data-i="${i}"><span class="rc">${nice(x0).map(c => `<button class="pcard ${pick.has(c) ? 'up' : ''}" data-x="rcard" data-c="${c}" data-i="${i}" aria-label="${E.longName(c)} in the ${RN[i]}">${mc(c)}</button>`).join('')}${Array(CAP[i] - x0.length).fill('<i class="slot"></i>').join('')}</span></div>`; }).join('') + (s ? `<div class="tot"><div class="av">${face(0)}</div>${B(0)}<b>${watch ? esc(NM(0)) : 'You'}</b>${net3(0).replace('class="net', 'class="net big')}${stick(0)}</div>` : ''));
     const V = live ? net.room.viewers || [] : [], eyes = watch ? '' : [...N.filter(x => x.next).map(x => `<b>${esc(x.next)}</b> plays next`), ...(V.length ? [`${V.length === 1 ? `<b>${esc(V[0])}</b>` : `<b>${V.length}</b>`} watching`] : [])].map(x => `<small class="pw">${EYE}${x}</small>`).join('');
     put('.meb', `<div class="who ${!s && !G.ready[0] && !watch ? 'on' : ''}">${watch ? sayHTML(0) : ''}<div class="av">${face(0)}${live && !s && !G.ready[0] && !seen(0) ? ring() : ''}</div><div><b>${watch ? esc(NM(0)) : 'You'}</b><small class="bal"><span class="chip"></span>${fmt(G.coins[0])}</small></div><span class="count">${watch ? 13 : H.length}</span></div>${B(0)}${watch ? owes(0) : ''}${seen(0) ? '<span class="luck0">LUCK!</span>' : G.ready[0] && !G.L[0] ? '<span class="ptag mep">Ready ✓</span>' : !live && pOn() && PW.debt ? noteTag : ''}${live ? `<span class="butas">${eyes}${sayHTML('w')}</span>` : ''}`);
     put('.hand', s ? '' : watch ? G.hands[0].map(() => backHTML(false)).join('') : L.map((c, i) => cardHTML(c, { button: true, pressed: pick.has(c), i, cls: (pick.has(c) ? 'sel ' : '') + (a.includes(c) ? 'g' + (auto.findIndex(g => g.includes(c)) + 1) : '') })).join('')); el('.hand').style.setProperty('--nn', Math.max(2, watch ? 13 : L.length)); if (watch) { const v = net.room.viewer, free = v && net.room.free; put('.wt', !v ? 'You sit down when this round ends' : free ? 'A seat is free!' : 'The table is full'); el('.wsit').hidden = !free; } if (live) { put('.pchat', `Chat${chat.unread ? `<i class="un">${chat.unread}</i>` : ''}`); el('.pchat').setAttribute('aria-expanded', chat.open); $('cTurn').hidden = watch || s || G.ready[0]; } el('.phw').hidden = s;
     put('.status', status()); const p = inHand(), lock = watch || s || G.phase !== 'play' || G.ready[0] || G.seen && ends();
-    el('.pPass').disabled = lock || !G.rows.flat().length; el('.pGroup').disabled = lock || !p.length; el('.pGroup').classList.toggle('lit', !lock && auto.some(g => g.length === p.length && g.every(c => pick.has(c)))); el('.pPlay').disabled = lock || !full() || !R.ok(G.rows); el('.pPlay').classList.toggle('lit', !lock && full() && R.ok(G.rows));
+    el('.pPass').disabled = lock || !G.rows.flat().length; el('.pGroup').disabled = lock || !p.length; el('.pGroup').classList.toggle('lit', !lock && auto.some(g => g.length === p.length && g.every(c => pick.has(c)))); el('.pPlay').disabled = lock || !full(); el('.pPlay').classList.toggle('lit', !lock && full() && R.ok(G.rows));
+    const done = s && !busy && !watch, lab = (q, t) => { const e = el(q + ' span'); if (e.textContent !== t) e.textContent = t; }; el('.pda').classList.toggle('done', done); lab('.pGroup', done ? 'Results' : 'Group'); lab('.pPlay', done && !live ? 'Next round' : 'Ready'); if (done) { const wait = live && net.room.ready.includes(0); el('.pGroup').disabled = false; el('.pPlay').disabled = wait; el('.pPlay').classList.toggle('lit', !wait); }
     el('.pau').disabled = lock || !H.length; el('.pau').setAttribute('aria-pressed', !!auto.length); el('.pfi').disabled = lock || H.length < 5; el('.pso').textContent = sort === 'suit' ? 'Suit' : 'Number';
-    el('.pdside').dataset.open = tab; put('.pdbox', tab === 'info' ? [...(live ? [['Room', net.code]] : []), ['Round', G.round], ['Players', G.n], ['Version', bang() ? 'Bangkaan' : 'Normal'], ...(bang() ? [['Bangka', esc(NM(G.bank))], ['Next bangka', esc(NM(live ? nextB() : (G.bank + 1) % G.n))]] : [['Pot', fmt(G.pot)]]), ['Bet', fmt(G.bet)], ['All 3 rows, or luck', fmt(G.bet * 2)], ['Your wins', G.wins]].filter(x => !(watch && x[0] === 'Your wins')).map(([a, b]) => `<div class="kv"><span>${a}</span>${b}</div>`).join('') : tab === 'log' ? G.log.slice(-10).reverse().map(x => `<p>${x}</p>`).join('') : '');
+    el('.pdside').dataset.open = tab; put('.pdbox', tab === 'info' ? [...(live ? [['Room', net.code]] : []), ['Round', G.round], ['Players', G.n], ['Version', bang() ? 'Bangkaan' : 'Normal'], ...(bang() ? [['Bangka', esc(NM(G.bank))], ['Next bangka', esc(NM(live ? nextB() : (G.bank + 1) % G.n))]] : [['Pot', fmt(whole())], ['Who wins', partText(G.split)], ['Luck', G.lucky ? 'On' : 'Off']]), ['Bet', fmt(G.bet)], ...(bang() ? [['All 3 rows, or luck', fmt(G.bet * 2)]] : []), ['Your wins', G.wins]].filter(x => !(watch && x[0] === 'Your wins')).map(([a, b]) => `<div class="kv"><span>${a}</span>${b}</div>`).join('') : tab === 'log' ? G.log.slice(-10).reverse().map(x => `<p>${x}</p>`).join('') : '');
   }
 
   // ---------- my cards ----------
@@ -3243,10 +3267,10 @@ const P3 = (() => {
     const left = loose(), gap = CAP.map((n, k) => n - G.rows[k].length), one = gap.filter(Boolean).length === 1; if (left.length && one && left.length <= 5 && G.rows[i].length === CAP[i]) { const k = gap.findIndex(Boolean); G.rows[k].push(...left); last.push(left); auto = []; }
     fix(); draw();
   }
-  function fix() { if (G.rows[1].length === 5 && G.rows[2].length === 5 && R.rate(G.rows[1]).s > R.rate(G.rows[2]).s) { G.rows = [G.rows[0], G.rows[2], G.rows[1]]; toast('The stronger row goes to the back'); } }
+  function fix() {} // the player keeps the order himself: a wrong order is a foul (owner)
   function group() { const p = inHand(), n = p.length, e = i => !G.rows[i].length; if (n === 5) { const i = e(2) ? 2 : e(1) ? 1 : -1; if (i >= 0) return place(p, i); } if (n === 3 && e(0)) return place(p, 0); toast(n === 3 || n === 5 ? 'That row already has cards' : 'Choose 5 cards, or 3 for the top row'); SFX.bad(); }
   function ways() {
-    G.rows = [[], [], []]; last = []; const W = R.ways(G.hands[0], rivals()); autoNo = auto.length ? (autoNo + 1) % W.length : 0; auto = [...W[autoNo].rows].reverse(); pick.clear(); SFX.group(); draw();
+    G.rows = [[], [], []]; last = []; const W = R.ways(G.hands[0], rivals(), 4, cut()); autoNo = auto.length ? (autoNo + 1) % W.length : 0; auto = [...W[autoNo].rows].reverse(); pick.clear(); SFX.group(); draw();
   }
   function hint() { const o = [], seen = new Set(); R.pickN(loose(), 5).map(c => ({ c, x: R.rate(c) })).filter(z => z.x.t > 1).sort((a, b) => b.x.s - a.x.s).forEach(z => { const k = z.x.t + ':' + z.x.v[0]; if (!seen.has(k)) { seen.add(k); o.push(z.c); } }); if (!o.length) return toast('No straight, flush or two pair left'); const i = o.findIndex(only); pick.clear(); o[(i + 1) % o.length].forEach(c => pick.add(c)); SFX.pick(); draw(); }
   function undo() { const p = [...pick].filter(c => G.rows.flat().includes(c)), L = p.length ? p : last.pop() || G.rows.find(r => r.length) || []; G.rows = G.rows.map(r => r.filter(c => !L.includes(c))); last = last.map(g => g.filter(c => !L.includes(c))).filter(g => g.length); pick.clear(); SFX.click(); draw(); }
@@ -3259,24 +3283,24 @@ const P3 = (() => {
 
   // ---------- windows ----------
   function result() {
-    if (!on || !G || G.phase !== 'over' || busy) return; const w = W3(), got = G.sc.got, BET = fmt(G.bet), bank = G.bank, o = everyone().sort((a, b) => got[b] - got[a]), t = got[0], b = bang(), won = G.sc.win, y = m => (m > 0 ? '<td class="p">✓</td>' : '<td class="dim">–</td>'), row = i => { const c = got[i], n = G.L[i] ? `<td colspan="3" class="plk">LUCK! ${G.L[i].name}</td>` : isB(i) ? '<td colspan="3" class="pmid">Bangka</td>' : ends() ? '<td colspan="3" class="dim pmid">–</td>' : G.sc.mark[i].map(y).join(''); return `<tr class="${i ? '' : 'me'}"><th>${esc(NM(i))}</th>${n}<td class="${c > 0 ? 'p' : c < 0 ? 'm' : ''}">${coin(c) || '0'}</td></tr>`; };
-    const why = b ? (G.L[bank] ? `${esc(NM(bank))} ${bank || w ? 'has' : 'have'} luck: everybody pays 2 × ${BET}.` : `✓ is a row that beats the bangka. 2 rows win ${BET}. All 3 rows, or luck, pays double.`) : won < 0 ? `Nobody has the most points. Everybody puts ${BET} in the pot, and the next winner gets it all.` : `✓ is the best row at the table. The most points wins ${BET} from everybody. All 3 rows, or luck, pays double.${G.sc.take ? ` The pot of ${fmt(G.sc.take)} is in it too.` : ''}`;
-    openDlg(`${live ? countBar() : ''}<h2 id="dlgTitle">${!b && won < 0 ? 'Tabla!' : w ? 'Results' : t > 0 ? 'You win ' + fmt(t) + '!' : t < 0 ? 'You lose ' + fmt(-t) : 'You win and lose nothing'}</h2>${isBroke() ? '<p class="brk">You have no coins left for the next round.</p><div class="row wide"><button class="btn gold" data-do="jun">Utang kay Mang Jun</button></div>' : short() ? `<p class="brk">You’re next as bangka, but that needs ${fmt(R.need(G.bet, true, G.n))} coins. Without them your turn is skipped.</p><div class="row wide"><button class="btn gold" data-x="jun">Utang kay Mang Jun</button></div>` : ''}<table class="ptbl"><thead><tr><th></th><th>Top</th><th>Middle</th><th>Back</th><th>Coins</th></tr></thead><tbody>${o.map(row).join('')}</tbody></table>${!b && G.pot ? `<p class="tie"><b>Pot: ${fmt(G.pot)}</b> for the next winner</p>` : ''}<p class="small">${why}</p>${b ? `<p class="small">Next bangka: <b>${esc(NM(live ? nextB() : (bank + 1) % G.n))}</b></p>` : ''}<div class="row"><button class="btn alt" data-do="close">View table</button>${w ? '' : live ? `<button class="btn gold" data-x="next" ${net.room.ready.includes(0) ? 'disabled' : ''}><span>${net.room.ready.includes(0) ? 'Starting' : 'Ready'}</span> · <span data-count>${secs()}</span></button>` : '<button class="btn gold" data-x="next">Next round</button>'}</div>`, 'rows');
+    if (!on || !G || G.phase !== 'over' || busy) return; const w = W3(), got = G.sc.got, BET = fmt(G.bet), bank = G.bank, o = everyone().sort((a, b) => got[b] - got[a]), t = got[0], b = bang(), won = G.sc.win, y = m => (m > 0 ? '<td class="p">✓</td>' : '<td class="dim">–</td>'), row = i => { const c = got[i], n = G.L[i] ? `<td colspan="3" class="plk">LUCK! ${G.L[i].name}</td>` : isB(i) ? '<td colspan="3" class="pmid">Bangka</td>' : ends() ? '<td colspan="3" class="dim pmid">–</td>' : G.sc.foul[i] ? '<td colspan="3" class="pmid foul">Foul</td>' : b ? G.sc.mark[i].map(y).join('') : G.sc.part[i].map(x => (x ? `<td class="p">${fmt(x)}</td>` : '<td class="dim">–</td>')).join(''); return `<tr class="${i ? '' : 'me'}"><th>${esc(NM(i))}</th>${n}<td class="${c > 0 ? 'p' : c < 0 ? 'm' : ''}">${coin(c) || '0'}</td></tr>`; };
+    const why = b ? (G.L[bank] ? `${esc(NM(bank))} ${bank || w ? 'has' : 'have'} luck: everybody pays 2 × ${BET}.` : `✓ is a row that beats the bangka. 2 rows win ${BET}. All 3 rows, or luck, pays double. A foul costs the bet.`) : won < 0 ? 'Everybody had a foul, so everybody gets the bet back.' : G.L.some(Boolean) ? `Luck wins the whole pot, and everybody pays 2 × ${BET}.` : `Everybody puts ${BET} in the pot. ${one(G.split) >= 0 ? `The best ${RN[one(G.split)].toLowerCase()} row wins it all.` : `The best rows win: ${partText(G.split).toLowerCase()}.`}`;
+    openDlg(`${live ? countBar() : ''}<h2 id="dlgTitle">${!b && won < 0 ? 'Everybody foul' : w ? 'Results' : t > 0 ? 'You win ' + fmt(t) + '!' : t < 0 ? 'You lose ' + fmt(-t) : 'You win and lose nothing'}</h2>${isBroke() ? '<p class="brk">You have no coins left for the next round.</p><div class="row wide"><button class="btn gold" data-do="jun">Utang kay Mang Jun</button></div>' : short() ? `<p class="brk">You’re next as bangka, but that needs ${fmt(R.need(G.bet, true, G.n))} coins. Without them your turn is skipped.</p><div class="row wide"><button class="btn gold" data-x="jun">Utang kay Mang Jun</button></div>` : ''}<table class="ptbl"><thead><tr><th></th><th>Top</th><th>Middle</th><th>Back</th><th>Coins</th></tr></thead><tbody>${o.map(row).join('')}</tbody></table>${0 ? `<p class="tie"><b>Pot: ${fmt(G.pot)}</b> for the next winner</p>` : ''}<p class="small">${why}</p>${b ? `<p class="small">Next bangka: <b>${esc(NM(live ? nextB() : (bank + 1) % G.n))}</b></p>` : ''}<div class="row"><button class="btn alt" data-do="close">View table</button>${w ? '' : live ? `<button class="btn gold" data-x="next" ${net.room.ready.includes(0) ? 'disabled' : ''}><span>${net.room.ready.includes(0) ? 'Starting' : 'Ready'}</span> · <span data-count>${secs()}</span></button>` : '<button class="btn gold" data-x="next">Next round</button>'}</div>`, 'rows'); sumClock(G.sc);
   }
   function rules() {
-    openDlg(`<h2 id="dlgTitle">How to play Pusoy</h2><p>Everyone gets 13 cards and makes three rows. Then the rows are compared.</p><h3>Your three rows</h3><ul><li><b>Top:</b> 3 cards, the weakest row. Only a pair or three of a kind counts here.</li><li><b>Middle:</b> 5 cards.</li><li><b>Back:</b> 5 cards, the strongest row.</li></ul><h3>From low to high</h3><ul><li>High card, pair, two pair, three of a kind, straight, flush, full house, four of a kind, straight flush, royal flush.</li><li>The ace is the highest card and <b>the 2 is the lowest</b>. Suits don’t count.</li></ul><h3>Bangkaan</h3><ul><li>One player is the bangka. You only play against the bangka, and every row you win is 1 point.</li><li>With 2 points or more you get the bet. With less you pay it. An equal row goes to the bangka.</li><li>Every round the next player is the bangka.</li></ul><h3>Normal</h3><ul><li>Everybody plays against each other. The best top, middle and back row get 1 point each.</li><li>Whoever has the most points gets the bet from everybody. Nobody has the most? All bets go in the pot for the next winner.</li></ul><h3>Double: 2 × the bet</h3><ul><li><b>Pusoy:</b> you win no row at all, and pay double. Win all three rows and you get double.</li><li><b>Luck</b> wins at once: ${[...R.LUCK.slice(1)].reverse().map(x => x.toLowerCase()).join(', ')}.</li><li>3 colors is a flush in every row, and 3 straights a straight in every row. No people is a hand without J, Q and K.</li><li>If a player and the bangka both have luck, the bangka wins. In a normal game the higher luck wins.</li></ul><h3>Coins</h3><ul><li>With friends you play with the coins in your wallet, the same ones as in the other games. Everybody has 60 seconds to set the cards. Against the computer you play with practice coins. Rounds with a bet of 50, against Normal or Hard computers, count for the practice leaderboard.</li></ul><div class="row"><button class="btn" data-do="close">Got it</button></div>`, 'rules');
+    openDlg(`<h2 id="dlgTitle">How to play Pusoy</h2><p>Everyone gets 13 cards and makes three rows. Then the rows are compared.</p><h3>Your three rows</h3><ul><li><b>Top:</b> 3 cards, the weakest row. Only a pair or three of a kind counts here.</li><li><b>Middle:</b> 5 cards.</li><li><b>Back:</b> 5 cards, the strongest row.</li><li><b>Foul:</b> are the rows in the wrong order? Then you lose your bet, whatever you have.</li></ul><h3>From low to high</h3><ul><li>High card, pair, two pair, three of a kind, straight, flush, full house, four of a kind, straight flush, royal flush.</li><li>The ace is the highest card and <b>the 2 is the lowest</b>. Suits don’t count.</li></ul><h3>Bangkaan</h3><ul><li>One player is the bangka. You only play against the bangka, and every row you win is 1 point.</li><li>With 2 points or more you get the bet. With less you pay it. An equal row goes to the bangka.</li><li>Every round the next player is the bangka.</li></ul><h3>Normal</h3><ul><li>Everybody puts the bet in the pot. Against the computer the best middle row wins it all.</li><li>In a room the creator decides how much of the pot the best top, middle and back row win. The same row? They share that part.</li><li>Luck is off, but the creator can turn it on. Then luck wins the whole pot, and everybody pays 2 × the bet.</li></ul><h3>Double in Bangkaan: 2 × the bet</h3><ul><li><b>Pusoy:</b> you win no row at all, and pay double. Win all three rows and you get double.</li><li><b>Luck</b> wins at once: ${[...R.LUCK.slice(1)].reverse().map(x => x.toLowerCase()).join(', ')}.</li><li>3 colors is a flush in every row, and 3 straights a straight in every row. No people is a hand without J, Q and K.</li><li>If a player and the bangka both have luck, the bangka wins.</li></ul><h3>Coins</h3><ul><li>With friends you play with the coins in your wallet, the same ones as in the other games. Everybody has 60 seconds to set the cards. Against the computer you play with practice coins. Rounds with a bet of 50, against Normal or Hard computers, count for the practice leaderboard.</li></ul><div class="row"><button class="btn" data-do="close">Got it</button></div>`, 'rules');
   }
-  const vers = `<button class="pver" data-x="v" data-v="all"><b>Normal</b><small>Everybody against each other. The most points wins</small></button><button class="pver" data-x="v" data-v="bang"><b>Bangkaan</b><small>One bangka against everybody. The bangka moves every round</small></button>`;
+  const vers = `<button class="pver" data-x="v" data-v="all"><b>Normal</b><small>Everybody against each other. The best middle row wins the pot</small></button><button class="pver" data-x="v" data-v="bang"><b>Bangkaan</b><small>One bangka against everybody. The bangka moves every round</small></button>`;
   function choose() { openDlg(`<h2 id="dlgTitle">Which Pusoy?</h2><div class="vs">${vers}</div><div class="row"><button class="btn alt" data-do="close">Back</button></div>`, 'rows'); }
   function menu() {
     const o = opt(), seg = (k, L, cur) => `<div class="seg s${L.length}" role="group">${L.map(([v, t]) => `<button data-x="${k}" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
     openDlg(`<h2 id="dlgTitle">Settings</h2><button class="btn leave" data-x="leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Leave table</button><div class="set">${live ? `<h3>Room ${esc(net.code)}</h3><label>Version <span class="mono">${bang() ? 'Bangkaan' : 'Normal'}</span></label><label>Bet <span class="mono">${fmt(G.bet)}</span></label><label>My coins <button class="tool" data-do="purse">Open</button></label>` : `<h3>Table</h3>
     ${seg('mode', [['all', 'Normal'], ['bang', 'Bangkaan']], o.mode)}${seg('n', [[2, '2 players'], [3, '3 players'], [4, '4 players']], o.n)}
-    <div class="pay1"><label>Bet<small>All 3 rows, or luck: ${fmt(o.bet * 2)}. You need ${fmt(R.need(o.bet, false, o.n))} coins${o.mode === 'bang' ? `, the bangka ${fmt(R.need(o.bet, true, o.n))}` : ''}</small></label><button data-x="less" aria-label="Less">−</button><output>${fmt(o.bet)}</output><button data-x="more" aria-label="More">+</button></div>
+    <div class="pay1"><label>Bet<small>${o.mode === 'bang' ? `All 3 rows, or luck: ${fmt(o.bet * 2)}` : `Pot ${fmt(o.bet * o.n)}, the best middle row wins`}. You need ${fmt(R.need(o.bet, false, o.n))} coins${o.mode === 'bang' ? `, the bangka ${fmt(R.need(o.bet, true, o.n))}` : ''}</small></label><button data-x="less" aria-label="Less">−</button><output>${fmt(o.bet)}</output><button data-x="more" aria-label="More">+</button></div>
     ${G && (G.n !== o.n || G.mode !== o.mode || G.bet !== o.bet) ? '<p class="small">This starts with the next round.</p>' : ''}`}
     <label ${live ? 'hidden' : ''}>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
     <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
-    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-x="rules">Open</button></label><label>Version <span class="mono">v3.10</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-x="rules">Open</button></label><label>Version <span class="mono">v3.11</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
   }
 
   // ---------- events ----------
@@ -3290,7 +3314,7 @@ const P3 = (() => {
     if (k === 'v') { SFX.click(); setOpt({ mode: b.dataset.v }); closeDlg(); return fresh(); } if (k === 'skip') { SFX.click(); pThen = null; closeDlg(); return round({ skip: true }); }
     if (!on) return;
     if (k === 'rcard') return shown() ? undefined : rcard(+b.dataset.c, +b.dataset.i); if (k === 'row') { const p = inHand(); if (p.length && !shown() && !G.ready[0]) place(p, +b.dataset.i); return; }
-    if (k === 'group') return group(); if (k === 'auto') return ways(); if (k === 'hint') return hint(); if (k === 'undo') return undo(); if (k === 'ready') return ready();
+    if (shown() && !busy && !W3() && (k === 'group' || k === 'ready')) { SFX.click(); return k === 'group' ? result() : live ? netNext() : round(); } if (k === 'group') return group(); if (k === 'auto') return ways(); if (k === 'hint') return hint(); if (k === 'undo') return undo(); if (k === 'ready') return ready();
     SFX.click(); if (k === 'clear') { pick.clear(); auto = []; draw(); } if (k === 'sort') { if (auto.length) auto = []; else sort = sort === 'suit' ? 'number' : 'suit'; draw(); } if (k === 'info' || k === 'log') { if (chat.open) openChat(false); tab = tab === k ? '' : k; draw(); }
     if (k === 'next') { if (!live) return round(); netNext(); if (b.classList.contains('btn')) { b.disabled = true; b.firstChild.textContent = 'Starting'; } return; }
     if (k === 'chat') openChat(!chat.open); if (k === 'sit') takeSeat(); if (k === 'wleave') askLeave(); if (k === 'jun') showJun(R.need(G.bet, true, G.n)); if (k === 'result') result(); if (k === 'rules') rules(); if (k === 'menu') menu(); if (k === 'leave') live ? askLeave() : pOn() ? pLeave() : showHome(); if (k === 'gift') coinDo('gift'); if (k === 'coins') live ? showMyCoins() : pJun();
@@ -3298,28 +3322,35 @@ const P3 = (() => {
   }
   $('pd').addEventListener('click', click); $('sheet').addEventListener('click', e => { if (e.target.closest('[data-x]')) click(e); });
   // ---------- create a room ----------
-  const TBL = { Small: 20, Normal: 50, Big: 100 }; let C = { mode: 'all', n: 4, bet: 50 }, own = false; const kind = () => (own ? 'Custom' : Object.keys(TBL).find(t => TBL[t] === C.bet) || 'Custom');
+  const TBL = { Small: 20, Normal: 50, Big: 100 }; let C = { mode: 'all', n: 4, bet: 50, split: [...R.MIDDLE], luck: false }, own = false; const kind = () => (own ? 'Custom' : Object.keys(TBL).find(t => TBL[t] === C.bet) || 'Custom');
   function create() { // opens with Normal, whatever the last room was (owner)
-    if (settings.p3Room && !create.used) C = { ...R.cleanRules(settings.p3Room), mode: 'all' }; create.used = 1; const name = $('hName') ? $('hName').value : null;
+    if (settings.p3Room && !create.used) C = { ...C, ...R.cleanRules(settings.p3Room), mode: 'all' }; create.used = 1; const name = $('hName') ? $('hName').value : null;
     const seg = (cls, k, L, cur) => `<div class="seg ${cls}" role="group">${L.map(([v, t]) => `<button data-h="${k}" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
     home(`<h2>Create a room</h2>${nameField()}${kindSeg()}${timerRow()}${seg('two', 'p3mode', [['all', 'Normal<small>Everybody for himself</small>'], ['bang', 'Bangkaan<small>One against everybody</small>']], C.mode)}${seg('three', 'p3n', [[2, '2 players'], [3, '3 players'], [4, '4 players']], C.n)}
       ${seg('four', 'p3table', [...Object.keys(TBL), 'Custom'].map(t => [t, t]), kind())}
-      <div class="pays"><div class="pay1"><label for="p3Amt">Bet<small id="p3Ex"></small></label><button data-h="p3less" aria-label="Less">−</button><input id="p3Amt" inputmode="numeric" value="${C.bet}"><button data-h="p3more" aria-label="More">+</button></div></div><p class="hs tip">Tap the number to type your own bet.</p>
+      <div class="pays"><div class="pay1"><label for="p3Amt">Bet<small id="p3Ex"></small></label><button data-h="p3less" aria-label="Less">−</button><input id="p3Amt" inputmode="numeric" value="${C.bet}"><button data-h="p3more" aria-label="More">+</button></div></div>${C.mode === 'all' ? `<div class="spl"><h3>Who wins the pot of <b id="spPot"></b>?</h3>${RN.map((t, i) => `<div class="pay1"><label for="sp${i}">Best ${t.toLowerCase()}<small id="spc${i}"></small></label><button data-h="p3cut" data-i="${i}" data-d="-5" aria-label="Less for ${t}">−</button><span class="pct"><input id="sp${i}" inputmode="numeric" maxlength="3" value="${C.split[i]}"><i>%</i></span><button data-h="p3cut" data-i="${i}" data-d="5" aria-label="More for ${t}">+</button></div>`).join('')}<p class="sum" id="spSum" role="status"></p><button class="spall" data-h="p3all">Middle wins all</button></div><div class="pay1 trow"><label id="lkL">Luck<small id="lkT"></small></label><button class="sw" role="switch" aria-checked="${C.luck}" aria-labelledby="lkL" data-h="p3luck"><i></i></button></div>` : ''}
       <div id="hMin"></div><p class="hn" id="hErr"></p><div class="h2 stick"><button class="act hgrey" data-h="home">Back</button><button class="act hviolet" data-h="docreate">Create room</button></div>`);
     if (name !== null) $('hName').value = name; amount(C.bet, true);
   }
   function amount(v, typing) {
-    C.bet = Math.min(R.LIMITS[1], Math.max(R.LIMITS[0], Math.round(+v) || 0)); if (!typing) { own = false; $('p3Amt').value = C.bet; } $('p3Ex').textContent = `All 3 rows, or luck: ${fmt(C.bet * 2)}`;
+    C.bet = Math.min(R.LIMITS[1], Math.max(R.LIMITS[0], Math.round(+v) || 0)); if (!typing) { own = false; $('p3Amt').value = C.bet; } $('p3Ex').textContent = C.mode === 'all' ? 'Everybody puts this in the pot' : `All 3 rows, or luck: ${fmt(C.bet * 2)}`; cuts();
     $('home').querySelectorAll('[data-h=p3table]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === kind())); drawMin();
   }
-  function room(k, b) { // taps on the Create room page
+  function cuts() { // the parts of the pot, together 100%
+    if (!$('sp0')) return; const t = C.bet * C.n, sum = C.split.reduce((a, x) => a + x, 0), good = sum === 100, P = good ? R.parts(t, C.split) : null; $('spPot').textContent = fmt(t);
+    C.split.forEach((x, i) => { $('spc' + i).textContent = P ? `wins ${fmt(P[i])}` : `wins ${fmt(Math.floor(t * x / 100))}`; if (document.activeElement !== $('sp' + i)) $('sp' + i).value = x; });
+    $('spSum').className = 'sum ' + (good ? 'ok' : 'bad'); $('spSum').textContent = good ? 'Together 100% ✓' : sum < 100 ? `Together ${sum}%. Add ${100 - sum}%` : `Together ${sum}%. Take off ${sum - 100}%`; $('lkT').textContent = C.luck ? `On: luck wins ${fmt(t * 2)}, everybody pays ${fmt(C.bet * 2)}` : 'Off'; $('home').querySelector('[data-h=docreate]').disabled = !good; $('home').querySelector('.spall').setAttribute('aria-pressed', C.split[1] === 100);
+  }
+  function room(k, b) {
+    if (k === 'p3cut') { const i = +b.dataset.i; C.split[i] = Math.min(100, Math.max(0, C.split[i] + +b.dataset.d)); return cuts(); } if (k === 'p3luck') { C.luck = !C.luck; b.setAttribute('aria-checked', C.luck); cuts(); return drawMin(); } if (k === 'p3all') { C.split = [...R.MIDDLE]; return cuts(); } // taps on the Create room page
     const v = b.dataset.v; if (k === 'p3less' || k === 'p3more') { own = false; return amount(k === 'p3more' ? Math.floor(C.bet / 10) * 10 + 10 : Math.ceil(C.bet / 10) * 10 - 10); }
     if (k === 'p3n') C.n = +v; if (k === 'p3mode') C.mode = v; if (k === 'p3table') { own = v === 'Custom'; if (TBL[v]) C.bet = TBL[v]; }
     create(); if (k === 'p3table' && own) { $('p3Amt').focus(); $('p3Amt').select(); } else $('home').querySelector(`[data-h=${k}][data-v="${v}"]`).focus({ preventScroll: true });
   }
-  $('home').addEventListener('input', e => { if (e.target.id === 'p3Amt') { own = false; amount(e.target.value, true); } }); $('home').addEventListener('change', e => { if (e.target.id === 'p3Amt') amount(e.target.value); });
-  const payText = r => `${r.mode === 'all' ? 'Normal' : 'Bangkaan'}, bet ${fmt(r.bet)}`;
-  return { sync, off, nope, live: () => live, create, room, rules: () => ({ ...C }), min: () => R.minCoins(C), payText, table: () => (live && G ? { phase: G.phase, players: G.names.map((name, i) => ({ name, chips: (G.after || G.coins)[i] })) } : null), on: active, isOpen: () => on, over: () => !!G && G.phase === 'over', cutOff: () => !!G && G.phase === 'play', draw, choose, back, hide, save, load, fair, entry: cost, logo: () => `<div class="hl0 hl2">${logo}</div>`, drop: () => { hide(); G = null; auto = []; last = []; }, coins: n => { if (G && on) { G.coins[0] = n; draw(); } } };
+  $('home').addEventListener('input', e => { if (/^sp\d$/.test(e.target.id)) { C.split[+e.target.id[2]] = Math.min(100, Math.max(0, Math.round(+e.target.value) || 0)); cuts(); } if (e.target.id === 'p3Amt') { own = false; amount(e.target.value, true); } }); $('home').addEventListener('change', e => { if (/^sp\d$/.test(e.target.id)) e.target.value = C.split[+e.target.id[2]]; if (e.target.id === 'p3Amt') amount(e.target.value); });
+  const payText = r => `${r.mode === 'all' ? 'Normal' : 'Bangkaan'}, bet ${fmt(r.bet)}${r.mode === 'all' ? `, ${partText(R.cleanSplit(r.split)).toLowerCase()}${r.luck ? ', luck' : ''}` : ''}`;
+  const partRows = r => { const p = R.cleanSplit(r.split), P = R.parts(r.bet * r.n, p); return p.map((x, i) => (x ? `<div><dt>Best ${RN[i].toLowerCase()}</dt><dd>${fmt(P[i])}</dd></div>` : '')).join(''); };
+  return { sync, off, nope, live: () => live, create, room, partRows, rules: () => ({ ...C, split: [...C.split] }), min: () => R.minCoins(C), payText, table: () => (live && G ? { phase: G.phase, players: G.names.map((name, i) => ({ name, chips: (G.after || G.coins)[i] })) } : null), on: active, isOpen: () => on, over: () => !!G && G.phase === 'over', cutOff: () => !!G && G.phase === 'play', draw, choose, back, hide, save, load, fair, entry: cost, logo: () => `<div class="hl0 hl2">${logo}</div>`, drop: () => { hide(); G = null; auto = []; last = []; }, coins: n => { if (G && on) { G.coins[0] = n; draw(); } } };
 })();
 // The table against computers that is open now: Pusoy, or else Pusoy Dos
 const openTable = () => (P3.isOpen() ? P3 : PD);
@@ -3477,7 +3508,7 @@ $('home').addEventListener('change', e => { if (e.target.id.startsWith('p-')) se
 // ---------- the table's amounts, seen before sitting down and in the waiting room ----------
 const noteTag = '<span class="ntag" role="img" aria-label="Has utang" title="Has utang"><svg viewBox="0 0 20 20"><rect x="3" y="2" width="14" height="16" rx="2.500" fill="#fff6dd" stroke="#e23b3b" stroke-width="2"/><path d="M7 7h7M7 10h7M7 13h4" stroke="#6b7280" stroke-width="1.600" stroke-linecap="round"/></svg></span>';
 const payTable = r => {
-  if (r.mode) return `<div class="ptab"><dl class="pdl"><div><dt>Version</dt><dd>${r.mode === 'all' ? 'Normal' : 'Bangkaan'}</dd></div><div><dt>Bet</dt><dd>${fmt(r.bet)}</dd></div><div><dt>Double</dt><dd>${fmt(r.bet * 2)}</dd></div></dl><p><b>${fmt(RowsEngine.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`;
+  if (r.mode) return `<div class="ptab"><dl class="pdl"><div><dt>Version</dt><dd>${r.mode === 'all' ? 'Normal' : 'Bangkaan'}</dd></div><div><dt>Bet</dt><dd>${fmt(r.bet)}</dd></div>${r.mode === 'all' ? `${P3.partRows(r)}<div><dt>Luck</dt><dd>${r.luck ? 'On' : 'Off'}</dd></div>` : `<div><dt>Double</dt><dd>${fmt(r.bet * 2)}</dd></div>`}</dl><p><b>${fmt(RowsEngine.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`;
   if (r.way) { const p = PD.payText(r); return `<div class="ptab"><dl class="pdl"><div><dt>Losers pay</dt><dd>${p[0]}</dd></div><div><dt>${r.way === 'fixed' ? 'Each loser' : 'For each point'}</dt><dd>${fmt(r.way === 'fixed' ? r.fixed : r.point)}</dd></div><div><dt>Last card a 2</dt><dd>Double</dd></div></dl><p><b>${fmt(PusoyEngine.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`; }
   const A = E.amounts(r); return `<div class="ptab"><dl>${PAYS.map(([k, t]) => `<div><dt>${t}</dt><dd>${fmt(A[k])}</dd></div>`).join('')}</dl><p><b>${fmt(E.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`; };
 let looked = null; // the table I am looking at
@@ -3520,7 +3551,7 @@ function showJoin(code = '') {
   loadTables();
 }
 async function loadTables() {
-  try { tables = await api('rooms', { pd: isPhone(), rw: isPhone() }); } catch (e) { tables = null; }
+  try { tables = await api('rooms', { pd: isPhone(), rw: isPhone() ? 2 : 0 }); } catch (e) { tables = null; }
   const e = $('oTabs'); if (!e) return;
   e.innerHTML = !tables ? `<li class="hs">${noLine()}</li>` : tables.length ? tables.slice().sort((a, b) => (a.people.length === (a.n || 3)) - (b.people.length === (b.n || 3))).map(tableCard).join('') : '<li class="none2"><b>No open tables right now</b>Make a public room and others can join you.<button class="act hviolet" data-h="create">Create room</button></li>';
 }

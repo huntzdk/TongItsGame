@@ -764,17 +764,17 @@ const RowsEngine = (() => {
   const chance = (r, x) => { const a = SEEN[r]; let lo = 0, hi = a.length; while (lo < hi) { const m = lo + hi >> 1; if (a[m] < x.s) lo = m + 1; else hi = m; } return lo / a.length; };
   function pickN(a, n) { const o = []; const go = (i, p) => { if (p.length === n) { o.push(p); return; } for (let j = i; j <= a.length - (n - p.length); j++) go(j + 1, [...p, a[j]]); }; go(0, []); return o; }
   // The best ways to set 13 cards, each a different kind of row. rivals: 1 in Bangkaan, everybody else in a normal game
-  function ways(hand, rivals = 1, max = 4) {
+  function ways(hand, rivals = 1, max = 4, split = null) {
     const at = new Map(hand.map((c, i) => [c, 1 << i])), bit = L => L.reduce((s, c) => s | at.get(c), 0), best = (r, x) => chance(r, x) ** rivals, full = (1 << 13) - 1, top = new Array(full + 1), all = [];
     const five = pickN(hand, 5).map(c => { const x = rate(c); return { c, b: bit(c), x, m: best(1, x), k: best(2, x) }; }); pickN(hand, 3).forEach(c => { const x = rate(c); top[bit(c)] = { c, x, f: best(0, x) }; });
-    const worth = (a, b, c) => { const p3 = a * b * c, p0 = (1 - a) * (1 - b) * (1 - c), p2 = a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c, p1 = 1 - p3 - p2 - p0; return 2 * p3 + p2 + (rivals > 1 ? 0.4 * p1 : -p1 - 2 * p0) + 0.01 * (a + b + c); };
+    const worth = (a, b, c) => { if (split) return (split[0] * a + split[1] * b + split[2] * c) / 100 + 0.01 * (a + b + c); const p3 = a * b * c, p0 = (1 - a) * (1 - b) * (1 - c), p2 = a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c, p1 = 1 - p3 - p2 - p0; return 2 * p3 + p2 + (rivals > 1 ? 0.4 * p1 : -p1 - 2 * p0) + 0.01 * (a + b + c); };
     for (const B of five) for (const M of five) { if (B.b & M.b || M.x.s > B.x.s) continue; const F = top[full ^ B.b ^ M.b]; if (F.x.s <= M.x.s) all.push({ F, M, B, e: worth(F.f, M.m, B.k) }); }
     all.sort((a, b) => b.e - a.e); const out = [], seen = new Set();
     for (const w of all) { const key = [w.F, w.M, w.B].map(z => z.x.t + ':' + (z.x.t ? z.x.v[0] : '')).join(); if (seen.has(key)) continue; seen.add(key); out.push({ rows: [w.F.c, w.M.c, w.B.c], e: w.e }); if (out.length === max) break; }
     return out;
   }
   // A computer player sets its cards. Easy often takes a worse way, Normal now and then
-  function choose(hand, rivals = 1, level = 'normal', rnd = Math.random) { const L = ways(hand, rivals, level === 'easy' ? 8 : 3), x = rnd(); return L[level === 'hard' ? 0 : level === 'easy' ? Math.floor(x * L.length) : x < 0.8 ? 0 : Math.min(1, L.length - 1)].rows; }
+  function choose(hand, rivals = 1, level = 'normal', rnd = Math.random, split = null) { const L = ways(hand, rivals, level === 'easy' ? 8 : 3, split), x = rnd(); return L[level === 'hard' ? 0 : level === 'easy' ? Math.floor(x * L.length) : x < 0.8 ? 0 : Math.min(1, L.length - 1)].rows; }
   const ok = R => rate(R[2]).s >= rate(R[1]).s && rate(R[1]).s >= rate(R[0]).s;
   // Luck: wins at once. From high to low
   const LUCK = ['', '3 straights', 'No people', 'Six pairs', '3 colors', 'Four of a kind', 'Straight flush', 'Royal flush'];
@@ -787,23 +787,29 @@ const RowsEngine = (() => {
   }
   // bank: who is the bangka, or -1 when everybody plays against each other. mark: 1 is a point, -1 is not
   // have: everybody's coins, when nobody may go below zero. The bangka first gets what the losers pay, and then pays the winners, starting on his left
-  function settle(H, L, bank, bet, pot = 0, have = null) {
-    const n = H.length, X = H.map(R => R.map(rate)), mark = H.map(() => [0, 0, 0]), got = Array(n).fill(0), dbl = Array(n).fill(0), pay = (from, to, x) => { got[from] -= x; got[to] += x; }; let win = -1, take = 0;
+  // split: how much of the pot the best top, middle and back row win, in percent. A foul (rows in the wrong order) wins nothing
+  const MIDDLE = [0, 100, 0], cleanSplit = p => (Array.isArray(p) && p.length === 3 && p.every(x => Number.isInteger(x) && x >= 0 && x <= 100) && p[0] + p[1] + p[2] === 100 ? [...p] : [...MIDDLE]);
+  function parts(total, split) { const o = split.map(x => Math.floor(total * x / 100)); o[split.indexOf(Math.max(...split))] += total - o[0] - o[1] - o[2]; return o; }
+  function settle(H, L, bank, bet, pot = 0, have = null, split = MIDDLE) {
+    const n = H.length, X = H.map(R => R.map(rate)), mark = H.map(() => [0, 0, 0]), got = Array(n).fill(0), dbl = Array(n).fill(0), pay = (from, to, x) => { got[from] -= x; got[to] += x; }; const foul = H.map((R, i) => !L[i] && !ok(R)), part = H.map(() => [0, 0, 0]); let win = -1, take = 0;
     if (bank >= 0) H.forEach((_, i) => {
-      if (i === bank) return; mark[i] = [0, 1, 2].map(r => (X[i][r].s > X[bank][r].s ? 1 : -1)); const p = mark[i].filter(x => x > 0).length;
+      if (i === bank) return; if (foul[i] && foul[bank]) { mark[i] = [-1, -1, -1]; return; } mark[i] = [0, 1, 2].map(r => (!foul[i] && (foul[bank] || X[i][r].s > X[bank][r].s) ? 1 : -1)); const p = mark[i].filter(x => x > 0).length;
       if (L[bank]) { dbl[i] = -1; return pay(i, bank, 2 * bet); } if (L[i]) { dbl[i] = 1; return pay(bank, i, 2 * bet); }
+      if (foul[i] !== foul[bank]) { dbl[i] = 0; return foul[i] ? pay(i, bank, bet) : pay(bank, i, bet); } // a foul costs the bet, never double (owner)
       if (p > 1) { dbl[i] = p === 3 ? 1 : 0; pay(bank, i, bet * (p === 3 ? 2 : 1)); } else { dbl[i] = p ? 0 : -1; pay(i, bank, bet * (p ? 1 : 2)); }
     });
     else {
-      [0, 1, 2].forEach(r => { const top = Math.max(...X.map(x => x[r].s)), w = X.map((x, i) => i).filter(i => X[i][r].s === top); H.forEach((_, i) => { mark[i][r] = w.length === 1 && w[0] === i ? 1 : -1; }); });
-      const v = L.some(Boolean) ? L.map(l => (l ? l.k : 0)) : mark.map(m => m.filter(x => x > 0).length), top = Math.max(...v), w = v.map((x, i) => i).filter(i => v[i] === top);
-      if (w.length === 1) { win = w[0]; const two = L.some(Boolean) || top === 3; dbl[win] = two ? 1 : 0; H.forEach((_, i) => i !== win && pay(i, win, bet * (two ? 2 : 1))); got[win] += pot; take = pot; pot = 0; } else { H.forEach((_, i) => { got[i] = -bet; }); pot += bet * n; }
+      const K = L.map(l => (l ? l.k : 0)), best = Math.max(...K), share = (sum, w, r) => w.forEach((i, k) => { const x = Math.floor(sum / w.length) + (k < sum % w.length ? 1 : 0); got[i] += x; part[i][r] = x; mark[i][r] = 1; }); mark.forEach(m => m.fill(-1));
+      if (best) { const w = K.map((k, i) => i).filter(i => K[i] === best); H.forEach((_, i) => { got[i] = -2 * bet; dbl[i] = w.includes(i) ? 1 : 0; }); share(2 * bet * n + pot, w, 1); mark.forEach(m => m.fill(-1)); }
+      else if (foul.every(Boolean)) return { X, mark, foul, part, pts: Array(n).fill(0), got, dbl, win, pot, take }; // everybody gets the bet back
+      else { got.fill(-bet); const P = parts(bet * n + pot, split); [0, 1, 2].forEach(r => { if (!P[r]) return; const v = X.map((x, i) => (foul[i] ? -1 : x[r].s)), top = Math.max(...v); share(P[r], v.map((x, i) => i).filter(i => v[i] === top), r); }); }
+      win = got.indexOf(Math.max(...got)); take = pot; pot = 0;
     }
     if (have && bank >= 0) {
       got.forEach((g, i) => { if (i !== bank && g < 0) got[i] = -Math.min(-g, have[i]); }); let left = have[bank] - got.reduce((s, g, i) => s + (i !== bank && g < 0 ? g : 0), 0);
       for (let k = 1; k < n; k++) { const i = (bank + k) % n; if (got[i] > 0) { got[i] = Math.min(got[i], left); left -= got[i]; } } got[bank] = left - have[bank];
     }
-    return { X, mark, pts: mark.map(m => m.filter(x => x > 0).length), got, dbl, win, pot, take };
+    return { X, mark, foul, part, pts: mark.map(m => m.filter(x => x > 0).length), got, dbl, win, pot, take };
   }
   const LIMITS = [10, 5000], cleanBet = b => Math.min(LIMITS[1], Math.max(LIMITS[0], Math.round(+b) || 50));
   // Enough for the worst round: 2 times the bet, and for the bangka that from everybody
@@ -811,13 +817,13 @@ const RowsEngine = (() => {
   function deal(n, rnd = Math.random) { const d = [...Array(52).keys()]; for (let i = 51; i; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return Array.from({ length: n }, (_, i) => d.slice(i * 13, i * 13 + 13)); }
 
   // ---------- a match in an online room. Everybody sets the cards at the same time ----------
-  const cleanRules = (m = {}) => ({ mode: m.mode === 'bang' ? 'bang' : 'all', n: [2, 3].includes(+m.n) ? +m.n : 4, bet: cleanBet(m.bet) });
-  // To sit down: enough to be the bangka once, or for two bad rounds in a normal game. For one more round: 2 times the bet
-  const minCoins = r => (r.mode === 'bang' ? need(r.bet, true, r.n) : r.bet * 4), needCoins = r => r.bet * 2, startCoins = r => Math.max(1000, r.bet * 20);
-  const createMatch = ({ names, rules, bank = 0 }) => ({ game: 'rows', phase: 'over', round: 0, moves: 0, mode: rules.mode, bet: rules.bet, bank, pot: 0, result: null, log: [], players: names.map(name => ({ name, chips: 0, wins: 0, hand: [], rows: null, ready: false, luck: null })) });
+  const cleanRules = (m = {}) => ({ mode: m.mode === 'bang' ? 'bang' : 'all', n: [2, 3].includes(+m.n) ? +m.n : 4, bet: cleanBet(m.bet), split: cleanSplit(m.split), luck: m.luck === true }); // split and luck are for a normal game. In Bangkaan luck is always on
+  // The most one round can cost: 2 times the bet, or only the bet in a normal game without luck. To sit down: enough to be the bangka once, or for two such rounds
+  const needCoins = r => r.bet * (r.mode === 'bang' || r.luck ? 2 : 1), minCoins = r => (r.mode === 'bang' ? need(r.bet, true, r.n) : needCoins(r) * 2), startCoins = r => Math.max(1000, r.bet * 20);
+  const createMatch = ({ names, rules, bank = 0 }) => ({ game: 'rows', phase: 'over', round: 0, moves: 0, mode: rules.mode, bet: rules.bet, split: cleanSplit(rules.split), luck: !!rules.luck, bank, pot: 0, result: null, log: [], players: names.map(name => ({ name, chips: 0, wins: 0, hand: [], rows: null, ready: false, luck: null })) });
   const noteOf = (st, t) => { st.log.push(t); if (st.log.length > 60) st.log.shift(); };
   function startRound(st, rnd = Math.random) {
-    const P = st.players, n = P.length, H = deal(n, rnd); Object.assign(st, { phase: 'play', round: st.round + 1, moves: 0, result: null }); P.forEach((p, i) => Object.assign(p, { hand: H[i], rows: null, ready: false, luck: null, lucky: !!luck(H[i]) })); // lucky: a secret until it shows itself
+    const P = st.players, n = P.length, H = deal(n, rnd); Object.assign(st, { phase: 'play', round: st.round + 1, moves: 0, result: null }); P.forEach((p, i) => Object.assign(p, { hand: H[i], rows: null, ready: false, luck: null, lucky: (st.mode === 'bang' || !!st.luck) && !!luck(H[i]) })); // lucky: a secret until it shows itself
     if (st.mode === 'bang') { // the next player who can pay everybody double. Nobody can: whoever has the most
       const from = st.round === 1 ? st.bank : st.bank + 1, order = P.map((_, k) => (from + k) % n); st.bank = order.find(i => P[i].chips >= need(st.bet, true, n)) ?? order.reduce((a, i) => (P[i].chips > P[a].chips ? i : a)); noteOf(st, `Round ${st.round}: ${P[st.bank].name} is the bangka`);
     } else noteOf(st, `Round ${st.round}`);
@@ -826,20 +832,20 @@ const RowsEngine = (() => {
   function check(st, i, a) {
     const p = st.players[i]; if (st.phase !== 'play') return 'The round is over.'; if (!p || p.ready) return 'Your cards are set already.'; if (a.type === 'luck') return forced(st, i) ? '' : 'You have no luck.';
     if (a.type !== 'set' || !Array.isArray(a.rows) || a.rows.map(r => r.length).join() !== '3,5,5') return 'Make three rows first.'; const c = a.rows.flat(); if (new Set(c).size !== 13 || c.some(x => !p.hand.includes(x))) return 'Those are not your cards.';
-    if (forced(st, i)) return 'You have luck!'; return ok(a.rows) ? '' : 'The back row must be the strongest and the top row the weakest.';
+    if (forced(st, i)) return 'You have luck!'; return ''; // the wrong order is allowed: that is a foul
   }
   function apply(st, i, a) { // the last one who is ready, or luck that ends the round, opens all the cards
     const P = st.players, p = P[i], bank = st.mode === 'bang' ? st.bank : -1; st.moves++; p.ready = true;
     if (a.type === 'luck') { const l = luck(p.hand); p.luck = { k: l.k, name: l.name }; p.rows = l.rows; noteOf(st, `LUCK! ${p.name}: ${l.name}`); } else p.rows = a.rows.map(r => r.slice());
     const now = a.type === 'luck' && (bank < 0 || i === bank); if (!now && P.some(q => !q.ready)) return {};
-    P.forEach(q => { if (q.ready) return; const l = luck(q.hand); if (l) { q.luck = { k: l.k, name: l.name }; q.rows = l.rows; } else q.rows = choose(q.hand, bank < 0 ? P.length - 1 : 1, 'hard'); });
-    const L = P.map(q => q.luck), { X, ...r } = settle(P.map(q => q.rows), L, bank, st.bet, st.pot, P.map(q => q.chips)); if (bank < 0) st.pot = r.pot;
+    P.forEach(q => { if (q.ready) return; const l = q.lucky && luck(q.hand); if (l) { q.luck = { k: l.k, name: l.name }; q.rows = l.rows; } else q.rows = choose(q.hand, bank < 0 ? P.length - 1 : 1, 'hard', Math.random, bank < 0 ? cleanSplit(st.split) : null); });
+    const L = P.map(q => q.luck), { X, ...r } = settle(P.map(q => q.rows), L, bank, st.bet, st.pot, P.map(q => q.chips), cleanSplit(st.split)); if (bank < 0) st.pot = r.pot;
     r.got.forEach((g, k) => { P[k].chips += g; if (g > 0) P[k].wins++; }); st.result = { ...r, fast: bank < 0 ? L.some(Boolean) : !!L[bank] }; st.phase = 'over';
-    noteOf(st, bank < 0 ? (r.win < 0 ? 'Tabla! The bets go in the pot' : `${P[r.win].name} wins ${r.got[r.win]}`) : P.map((q, k) => (r.got[k] ? `${q.name} ${r.got[k] > 0 ? '+' : '−'}${Math.abs(r.got[k])}` : '')).filter(Boolean).join(', ')); return { over: true };
+    noteOf(st, bank < 0 ? (r.win < 0 ? 'Everybody foul: the bets go back' : P.map((q, k) => (r.got[k] > 0 ? `${q.name} +${r.got[k]}` : '')).filter(Boolean).join(', ')) : P.map((q, k) => (r.got[k] ? `${q.name} ${r.got[k] > 0 ? '+' : '−'}${Math.abs(r.got[k])}` : '')).filter(Boolean).join(', ')); return { over: true };
   }
-  function chooseAction(st, i, level = 'normal', rnd = Math.random) { const p = st.players[i]; return luck(p.hand) ? { type: 'luck' } : { type: 'set', rows: choose(p.hand, st.mode === 'bang' ? 1 : st.players.length - 1, level, rnd) }; }
+  function chooseAction(st, i, level = 'normal', rnd = Math.random) { const p = st.players[i]; return p.lucky ? { type: 'luck' } : { type: 'set', rows: choose(p.hand, st.mode === 'bang' ? 1 : st.players.length - 1, level, rnd, st.mode === 'bang' ? null : cleanSplit(st.split)) }; }
   const timeUp = (st, i) => chooseAction(st, i, 'hard'); // the time is up: the game sets the cards as well as it can
-  return { cleanRules, minCoins, needCoins, startCoins, createMatch, startRound, actors, forced, check, apply, chooseAction, timeUp, val, suit, rate, chance, ways, choose, ok, luck, settle, pickN, LUCK, LIMITS, cleanBet, need, deal };
+  return { cleanRules, minCoins, needCoins, startCoins, createMatch, startRound, actors, forced, check, apply, chooseAction, timeUp, val, suit, rate, chance, ways, choose, ok, luck, settle, parts, cleanSplit, MIDDLE, pickN, LUCK, LIMITS, cleanBet, need, deal };
 })();
 // One online table: Tong-its with three seats, Pusoy Dos with three or four, or Pusoy ("rows") with two to four. Pure logic: no network and no clock of its own, so the server, the tests
 // and the preview all run the same code. The room deals, checks every move and never sends anyone another player's cards.
@@ -859,8 +865,8 @@ const TongitsRoom = ((E, P, W) => {
   const GRACE = 600;          // for slow connections
   const LOBBY_KEEP = 10 * 60e3; // before the match, a seat is kept this long (people leave the page to send the link)
   const ROOM_KEEP = 24 * 3600e3; // an abandoned room disappears after a day
-  const BOT = 1000, DEAL = 2200, NEXT = 10e3; // NEXT: how long the results stay
-  const BORROW = 15e3;        // extra time on the results when someone has no coins left, to visit Mang Jun
+  const BOT = 1000, DEAL = 2200, NEXT = 3e3; // NEXT: how long the results stay
+  const BORROW = 22e3;        // extra time on the results when someone has no coins left, to visit Mang Jun
   const SLOW = 180e3;         // room without a timer: after this long the others may let the computer play one turn
   const VIEWERS = 10;
   const BOTS = ['Cardo', 'Birut', 'Lito'];
@@ -889,7 +895,7 @@ const TongitsRoom = ((E, P, W) => {
     }
   };
   const OLD = 'Pusoy Dos rooms are only for phones, with the newest version of the game.', OLDER = 'Pusoy rooms are only for phones, with the newest version. Close the game completely and open it again.';
-  const tooOld = (g, m) => (g === 'pusoy' && !m.pd ? OLD : g === 'rows' && !m.rw ? OLDER : ''); // pd, rw: what this phone can show
+  const tooOld = (g, m) => (g === 'pusoy' && !m.pd ? OLD : g === 'rows' && !(+m.rw >= 2) ? OLDER : ''); // pd, rw: what this phone can show. rw 2: the pot in parts and fouls (v3.11)
 
   class Room {
     constructor(host, data) { this.h = host; this.d = data && data.v === 2 ? data : null; this.talk = new Map(); } // rooms from before v2.2 had no coins
@@ -956,7 +962,7 @@ const TongitsRoom = ((E, P, W) => {
     sit(id, m) {
       const w = this.viewers.find(x => x.id === id); if (!w) return { error: 'Please open the table again.' };
       if (!this.freeSeat()) return { error: 'Someone else took that seat.' };
-      const r = this.join({ name: w.name, token: w.token, pid: w.pid, coins: m.coins, debt: m.debt, eyes: true, pd: true, rw: true });
+      const r = this.join({ name: w.name, token: w.token, pid: w.pid, coins: m.coins, debt: m.debt, eyes: true, pd: true, rw: 2 });
       if (!r.error) this.d.viewers = this.viewers.filter(x => x !== w);
       return r;
     }
@@ -1238,9 +1244,9 @@ const TongitsRoom = ((E, P, W) => {
     viewRows(v, blind) {
       const S = this.d.S, n = this.n, at = i => (i - v + n) % n, order = this.all.map(k => (v + k) % n), over = S.phase === 'over', R = S.result, turn = a => order.map(i => a[i]);
       return {
-        game: 'rows', phase: S.phase, round: S.round, moves: S.moves, mode: S.mode, bet: S.bet, bank: at(S.bank), pot: S.pot,
+        game: 'rows', phase: S.phase, round: S.round, moves: S.moves, mode: S.mode, bet: S.bet, bank: at(S.bank), pot: S.pot, split: W.cleanSplit(S.split), luck: !!S.luck,
         players: order.map((i, k) => { const q = S.players[i], mine = !k && !blind || over; return { name: k || blind ? q.name : 'You', chips: q.chips, wins: q.wins, ready: q.ready, luck: q.luck, hand: mine ? q.hand.slice() : q.hand.map(() => null), rows: mine && q.rows ? q.rows.map(r => r.slice()) : null }; }),
-        result: R && { fast: R.fast, pot: R.pot, take: R.take, win: R.win < 0 ? -1 : at(R.win), mark: turn(R.mark), pts: turn(R.pts), got: turn(R.got), dbl: turn(R.dbl) }, log: S.log.slice(-30)
+        result: R && { fast: R.fast, pot: R.pot, take: R.take, win: R.win < 0 ? -1 : at(R.win), mark: turn(R.mark), foul: turn(R.foul || []), part: turn(R.part || []), pts: turn(R.pts), got: turn(R.got), dbl: turn(R.dbl) }, log: S.log.slice(-30)
       };
     }
     roomFor(v) {
@@ -1378,7 +1384,7 @@ class TongitsBank {
     if (what.startsWith('adm-')) return this.admin(what, m);
     if (what === 'name') { const p = this.player(id), n = m.name; return n && (n === p.name && p.tag || this.claim(p, n)) ? { name: n } : { taken: true }; } // before making or joining a room
     if (what === 'retire') { if (m.to && m.to !== id && this.one('SELECT 1 AS x FROM players WHERE id = ?', id) && this.one('SELECT 1 AS x FROM players WHERE id = ?', m.to)) this.sql.exec("UPDATE players SET hid = 1, tag = '' WHERE id = ?", id); return {}; } // this phone now uses another wallet
-    if (what === 'rooms') return this.sql.exec('SELECT data FROM tables WHERE at > ? ORDER BY free = 0, at DESC LIMIT 30', now - 3 * 3600e3).toArray().map(x => JSON.parse(x.data)).filter(t => !t.game || (t.game === 'rows' ? m.rw : m.pd)); // older phones don't know every game
+    if (what === 'rooms') return this.sql.exec('SELECT data FROM tables WHERE at > ? ORDER BY free = 0, at DESC LIMIT 30', now - 3 * 3600e3).toArray().map(x => JSON.parse(x.data)).filter(t => !t.game || (t.game === 'rows' ? +m.rw >= 2 : m.pd)); // older phones don't know every game
     if (what === 'list') { // from a public room, when something in it changed
       if (m.table) this.sql.exec('INSERT OR REPLACE INTO tables (code, data, free, at) VALUES (?, ?, ?, ?)', m.room, JSON.stringify({ code: m.room, ...m.table }), (m.table.n || 3) - m.table.people.length, now); else this.sql.exec('DELETE FROM tables WHERE code = ?', m.room);
       this.sql.exec('DELETE FROM tables WHERE at < ?', now - BANK.DAY); this.changed(); return {};
@@ -1781,9 +1787,9 @@ const worker = {
       let b = {}; try { const t = await req.text(); if (t.length < 3000) b = JSON.parse(t) || {}; } catch (e) {}
       if (!KEY.test(b.key || '')) return Response.json({ error: 'key' }, { status: 400, headers: cors });
       if (what === 'look') { const c = String(b.code || ''); const r = TongitsRoom.CODE.test(c) ? await (await env.TABLES.get(env.TABLES.idFromName(c)).fetch('https://table/' + c)).json() : { room: false }; if (!r.room && TongitsRoom.CODE.test(c)) await askBank(env, { what: 'list', room: c, table: null }); return Response.json(r, { headers: cors }); }
-      return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off, game: b.game, pd: !!b.pd, rw: !!b.rw, st: String(b.st || ''), room: b.room, yes: b.yes === true, join: b.join === true, d: b.d, ...(what === 'retire' && KEY.test(b.to || '') ? { to: await playerId(b.to) } : {}) }), { headers: cors });
+      return Response.json(await askBank(env, { what, id: await playerId(b.key), name: TongitsRoom.cleanName(b.name), n: b.n, need: b.need, tx: String(b.tx || ''), ref: b.ref, back: !!b.back, code: b.code, sub: b.sub, off: b.off, game: b.game, pd: !!b.pd, rw: +b.rw || 0, st: String(b.st || ''), room: b.room, yes: b.yes === true, join: b.join === true, d: b.d, ...(what === 'retire' && KEY.test(b.to || '') ? { to: await playerId(b.to) } : {}) }), { headers: cors });
     }
-    return new Response('The Tong-its server is running (v3.10).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('The Tong-its server is running (v3.11).', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
 export { TongitsTable, TongitsBank };
