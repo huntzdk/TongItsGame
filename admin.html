@@ -882,6 +882,57 @@ const RowsEngine = (() => {
   const timeUp = (st, i) => chooseAction(st, i, 'hard'); // the time is up: the game sets the cards as well as it can
   return { cleanRules, minCoins, needCoins, startCoins, createMatch, startRound, actors, forced, check, apply, chooseAction, timeUp, val, suit, rate, chance, ways, choose, ok, luck, settle, parts, cleanSplit, MIDDLE, pickN, LUCK, LIMITS, cleanBet, need, deal };
 })();
+// Color Game from the perya: chips on six colors, three dice. The rules and the computer players. Pure logic, no DOM.
+// The bangka pays the winners and keeps the lost chips. bank: who that is, or -1 for Mang Jun (only against the computer, he always has enough)
+const ColorEngine = (() => {
+  const COLORS = ['Red', 'Blue', 'Green', 'Yellow', 'Pink', 'White'], LIMITS = [10, 5000], sum = a => a.reduce((x, y) => x + y, 0);
+  // max: the most one player can put down in a round. The four chips are made from it: 10, 20, 50 and 100 with the Normal amount
+  const cleanMax = m => Math.min(LIMITS[1], Math.max(LIMITS[0], Math.round((+m || 100) / 10) * 10)), unit = max => max / 10, chips = max => [1, 2, 5, 10].map(x => x * unit(max));
+  const cleanRules = (m = {}) => ({ n: [2, 3, 5, 6].includes(+m.n) ? +m.n : 4, max: cleanMax(m.max) });
+  const minCoins = r => r.max * 2, needCoins = r => unit(r.max), startCoins = r => Math.max(1000, r.max * 20);
+  // The worst round for the bangka: everybody has everything on one color, and it comes up three times.
+  // So the highest bet of a round goes down with the bangka's coins, and the bangka can always pay. Below half the amount someone else is the bangka
+  const need = (max, n) => Math.ceil(3 * (n - 1) * max / 2), limit = (max, coins, n) => Math.min(max, Math.max(unit(max), Math.floor(coins / (3 * (n - 1)) / unit(max)) * unit(max)));
+  const count = res => COLORS.map((_, c) => res.filter(x => x === c).length), roll = (rnd = Math.random) => [0, 0, 0].map(() => Math.min(5, Math.floor(rnd() * 6)));
+  // Your color once, twice or three times: 1, 2 or 3 times those chips. Not at all: they are gone
+  const win = (bets, m) => bets.reduce((a, x, c) => a + (m[c] ? x * m[c] : -x), 0);
+  // have: everybody's coins, so nobody goes below zero. The bangka first gets what the losers pay, and then pays the winners, starting on his left
+  function settle(B, bank, res, have) {
+    const n = B.length, m = count(res), got = B.map((b, i) => (i === bank ? 0 : Math.max(win(b, m), have ? -have[i] : -Infinity))); if (bank < 0) return { m, got, jun: -sum(got) };
+    let left = (have ? have[bank] : Infinity) - sum(got.filter(g => g < 0)); for (let k = 1; k < n; k++) { const i = (bank + k) % n; if (got[i] > 0) { got[i] = Math.min(got[i], left); left -= got[i]; } }
+    got[bank] = -sum(got) || 0; return { m, got, jun: 0 };
+  }
+
+  // ---------- a match: everybody puts chips down at the same time, then the bangka rolls ----------
+  const createMatch = ({ names, rules, bank = 0 }) => ({ game: 'color', phase: 'over', round: 0, moves: 0, max: rules.max, limit: rules.max, bank, result: null, log: [], players: names.map(name => ({ name, chips: 0, wins: 0, bets: COLORS.map(() => 0), ready: false })) });
+  const noteOf = (st, t) => { st.log.push(t); if (st.log.length > 60) st.log.shift(); }, turnTo = (st, now) => { // the next player who can be the bangka. Nobody can: whoever has the most
+    const P = st.players, n = P.length, order = P.map((_, k) => (now + k) % n); return order.find(i => P[i].chips >= need(st.max, n)) ?? order.reduce((a, i) => (P[i].chips > P[a].chips ? i : a)); };
+  function startRound(st) {
+    Object.assign(st, { phase: 'bet', round: st.round + 1, moves: 0, result: null }); st.players.forEach(p => Object.assign(p, { bets: COLORS.map(() => 0), ready: false }));
+    if (st.bank >= 0) { st.bank = turnTo(st, st.round === 1 ? st.bank : st.bank + 1); st.limit = limit(st.max, st.players[st.bank].chips, st.players.length); st.players[st.bank].ready = true; noteOf(st, `Round ${st.round}: ${st.players[st.bank].name} is the bangka`); }
+    else { st.limit = st.max; noteOf(st, `Round ${st.round}`); }
+  }
+  const actors = st => (st.phase === 'bet' ? st.players.map((_, i) => i).filter(i => !st.players[i].ready) : st.phase === 'roll' && st.bank >= 0 ? [st.bank] : []);
+  function check(st, i, a) {
+    if (a.type === 'roll') return st.phase === 'bet' ? 'Wait until everybody is ready.' : st.phase !== 'roll' ? 'The round is over.' : i !== st.bank ? 'Only the bangka rolls the dice.' : '';
+    const p = st.players[i]; if (a.type !== 'bet' || !Array.isArray(a.bets) || a.bets.length !== 6 || !a.bets.every(x => Number.isInteger(x) && x >= 0)) return 'That move is not possible.';
+    if (st.phase !== 'bet') return 'Too late: the bets are closed.'; if (i === st.bank) return 'You’re the bangka this round.'; if (p.ready) return 'Your chips are down already.';
+    const t = sum(a.bets); return t > st.limit ? `The highest bet this round is ${st.limit}.` : t > p.chips ? 'You don’t have that many coins.' : '';
+  }
+  function apply(st, i, a, rnd = Math.random) {
+    const P = st.players; st.moves++;
+    if (a.type === 'bet') { P[i].bets = a.bets.slice(); P[i].ready = true; if (P.every(p => p.ready)) st.phase = 'roll'; return {}; }
+    const res = roll(rnd), r = settle(P.map(p => p.bets), st.bank, res, P.map(p => p.chips)); r.got.forEach((g, k) => { P[k].chips += g; if (g > 0) P[k].wins++; }); st.result = { res, ...r }; st.phase = 'over';
+    noteOf(st, res.map(c => COLORS[c]).join(', ')); noteOf(st, P.map((p, k) => (r.got[k] ? `${p.name} ${r.got[k] > 0 ? '+' : '−'}${Math.abs(r.got[k])}` : '')).filter(Boolean).join(', ') || 'Nobody wins or loses'); return { over: true };
+  }
+  // A computer player: one or two colors, a chip on each
+  function chooseAction(st, i, level, rnd = Math.random) {
+    if (st.phase === 'roll') return { type: 'roll' }; const bets = COLORS.map(() => 0); let left = Math.min(st.limit, st.players[i].chips);
+    for (let k = rnd() < 0.45 ? 2 : 1; k; k--) { const L = chips(st.max).slice(0, 3).filter(x => x <= left); if (!L.length) break; const x = L[Math.floor(rnd() * L.length)]; bets[Math.floor(rnd() * 6)] += x; left -= x; } return { type: 'bet', bets };
+  }
+  const timeUp = st => (st.phase === 'roll' ? { type: 'roll' } : { type: 'bet', bets: COLORS.map(() => 0) }); // the time is up, or someone is away: no chips, that costs nothing
+  return { COLORS, LIMITS, cleanMax, cleanRules, unit, chips, minCoins, needCoins, startCoins, need, limit, count, roll, win, settle, createMatch, startRound, turnTo, actors, check, apply, chooseAction, timeUp, sum };
+})();
 </script>
 <script>{
 // The owner's admin screen. The password is checked by the server; this page keeps only a pass that ends after 7 days
@@ -914,12 +965,12 @@ ${T.rest?'<div class="box">The free limit is used up. Players can still play alo
 <h2>The three free limits</h2>${meter('Server time',d.time/T.limit.time*100,`${F(d.time)} of ${F(T.limit.time)}`)}${meter('Messages',d.msgs/T.limit.msgs*100,`${F(d.msgs)} of ${F(T.limit.msgs)}`)}${meter('Saves',d.saves/T.limit.saves*100,`${F(d.saves)} of ${F(T.limit.saves)}`)}
 ${T.real&&d.time>0?`<h2>What used the server time</h2>${meter('Rooms',(1-d.bank/d.time)*100,'Online tables')}${meter('Coins, leaderboards, Playing now',d.bank/d.time*100,'Everything that isn’t a table')}`:''}
 <h2>Last 7 days</h2><div class="wk"><div class="lim"><span>Free limit</span></div>${W.map((x,i)=>`<button data-d="${i}" aria-pressed="${i===s}" aria-label="${x.n}, ${show(x.p)}%"><i style="height:${Math.max(x.p?2:0,Math.min(100,x.p)*1.27)}px"></i>${x.n}</button>`).join('')}</div><p id="wkt">${W[s].n}: ${show(W[s].p)}% of the free limit</p><p class="ex">${T.real?'Cloudflare’s numbers can be a few minutes behind. They count everything in your Cloudflare account.':'Counted from the rounds, on the careful side.'}</p>`},
-rooms(){if(!R)return'<p>Loading…</p>';const alone=T&&T.alone||[];return`<p class="soft">You never see anyone’s cards or private chats here.</p>${R.length?R.map((r,i)=>`<div class="row"><div><b>${r.game==='pusoy'?'Pusoy Dos':r.game==='rows'?'Pusoy':'Tong-its'} · ${r.code}</b><small>${esc([...r.people,...r.bots.map(b=>b+' (computer)')].join(', '))||'Nobody'}</small><small>${r.open?'Public':'Private'}, ${r.playing?'playing':'waiting to start'}${r.born?', open for '+ago(Date.now()-r.born):''}${r.viewers?`, ${r.viewers} watching`:''}</small></div><button class="b red" data-c="${i}">Close</button></div>`).join(''):'<div class="row"><b>No rooms open</b></div>'}<h2>Playing alone</h2><p>${alone.length?esc(alone.slice(0,12).join(', '))+(alone.length>12?` and ${alone.length-12} others`:''):'Nobody right now'}</p><p class="soft">They play on their own phone and use almost nothing.</p>`},
+rooms(){if(!R)return'<p>Loading…</p>';const alone=T&&T.alone||[];return`<p class="soft">You never see anyone’s cards or private chats here.</p>${R.length?R.map((r,i)=>`<div class="row"><div><b>${r.game==='pusoy'?'Pusoy Dos':r.game==='rows'?'Pusoy':r.game==='color'?'Color Game':'Tong-its'} · ${r.code}</b><small>${esc([...r.people,...r.bots.map(b=>b+' (computer)')].join(', '))||'Nobody'}</small><small>${r.open?'Public':'Private'}, ${r.playing?'playing':'waiting to start'}${r.born?', open for '+ago(Date.now()-r.born):''}${r.viewers?`, ${r.viewers} watching`:''}</small></div><button class="b red" data-c="${i}">Close</button></div>`).join(''):'<div class="row"><b>No rooms open</b></div>'}<h2>Playing alone</h2><p>${alone.length?esc(alone.slice(0,12).join(', '))+(alone.length>12?` and ${alone.length-12} others`:''):'Nobody right now'}</p><p class="soft">They play on their own phone and use almost nothing.</p>`},
 players(){return`<input class="in" id="q" type="search" placeholder="Search a name" aria-label="Search a name" value="${esc(find)}"><p class="soft">${T?`${F(T.players)} players, ${F(T.fresh)} new today. `:''}No one, not even you, can give coins here.</p><div id="pl">${plist()}</div>`},
 tools(){if(!T)return'<p>Loading…</p>';if(T.rest)return'<p>The free limit is used up. This page works again at '+hm(reset())+'.</p>';const o=T.ops;return`${swi('pause','Pause online play','Rounds that are going on finish first. Playing alone still works.')}${swi('save','Save the last 10%','At 90%, no new rooms, so open games can finish')}${swi('warn','Warn me at 80%',o.warnTo?`A notification for ${esc(o.warnTo)}${o.phones?'':'. Notifications are not on in the game yet'}`:'Type your player name below first')}
 <label class="soft" style="display:block;margin-top:12px">Your own player name, for the warning<input class="in" id="wn" maxlength="12" value="${esc(o.warnTo)}" placeholder="Your name in the game"></label><button class="b" data-a="warnto">Save name</button><p class="soft" style="margin-top:6px">Turn on notifications in the game itself: Friends, then Turn on.</p>
 <h2>Message to everyone</h2>${o.msg?`<div class="box">Showing now: <b>${esc(o.msg)}</b><br><button class="b" style="margin-top:8px" data-a="unmsg">Remove</button></div>`:''}<textarea class="in" id="msg" rows="2" maxlength="80" placeholder="For example: New version tonight at 20:00!" aria-label="Message to everyone">${esc(note)}</textarea><button class="b go wide" data-a="send">Show it in the game</button><p class="soft" style="margin-top:6px">Players see it on the splash page for 24 hours.</p>
-<h2>Simulations</h2><p class="soft">Computers play pretend rounds on your own phone, to test the rules. No real rooms or coins.</p><button class="b wide" style="margin-top:10px" data-a="sim">Run 1,000 rounds of each game</button><p id="sim" style="margin-top:8px;font-weight:700">${sim}</p>
+<h2>Simulations</h2><p class="soft">Computers play pretend rounds on your own phone, to test the rules. No real rooms or coins.</p><button class="b wide" style="margin-top:10px" data-a="sim">Run 1,000 rounds of three games</button><p id="sim" style="margin-top:8px;font-weight:700">${sim}</p>
 <h2>What you did</h2>${T.log.length?T.log.map(l=>`<div class="row"><div>${esc(l.what)}</div><span class="soft">${when(l.at)}</span></div>`).join(''):'<p class="soft">Nothing yet</p>'}
 <button class="b wide" style="margin-top:24px" data-a="out">Log out</button>`}};
 const plist=()=>!P?'<p style="padding:14px 0">Loading…</p>':P.map((p,i)=>`<div class="row"><div><b>${esc(p.name)}</b><small>${p.blocked?'Blocked':p.st==='room'?'In room '+esc(p.room):p.st==='solo'?'Playing alone':p.st?'Has the game open':'Last seen '+when(p.seen)} · ${F(p.coins)} coins${p.debt?`, owes ${F(p.debt)}`:''}</small>${p.flag?`<small class="warn">${esc(p.flag)}</small>`:''}</div><button class="b" data-p="${i}">Open</button></div>`).join('')||'<p style="padding:14px 0">Nobody with that name.</p>';
@@ -943,11 +994,11 @@ if(s.a==='out'){keep('');T=R=P=null;gate('')}});
 async function simulate(){
   if(sim.startsWith('Round'))return;const bad=[],put=t=>{sim=t;const e=$('#sim');if(e)e.textContent=t},tick=()=>new Promise(r=>setTimeout(r));let moves=0;
   const E=TongitsEngine,Q=PusoyEngine,L=['easy','normal','hard'],sum=S=>S.players.reduce((n,p)=>n+p.chips,0)+(S.pot||0);
-  for(const [name,X,make,n] of [['Tong-its',E,()=>E.createMatch({names:['A','B','C'],rules:{base:10,ante:50},chips:1e7}),3],['Pusoy Dos',Q,()=>{const S=Q.createMatch({names:['A','B','C','D'],pay:Q.cleanPay({})});S.players.forEach(p=>{p.chips=1e7});return S},4]]){
+  for(const [name,X,make,n] of [['Tong-its',E,()=>E.createMatch({names:['A','B','C'],rules:{base:10,ante:50},chips:1e7}),3],['Pusoy Dos',Q,()=>{const S=Q.createMatch({names:['A','B','C','D'],pay:Q.cleanPay({})});S.players.forEach(p=>{p.chips=1e7});return S},4],['Color Game',ColorEngine,()=>{const S=ColorEngine.createMatch({names:['A','B','C','D'],rules:ColorEngine.cleanRules({})});S.players.forEach(p=>{p.chips=1e7});return S},4]]){
     const S=make(),all=sum(S);
-    for(let k=1;k<=1000;k++){let t=0;X.startRound(S);while(S.phase!=='over'&&t++<2000){const p=S.phase==='fight'?S.fight.pending[0]:S.turn,a=X.chooseAction(S,p,L[(p+k)%3]);if(X.check(S,p,a)){bad.push(name+' round '+k+': a move that isn’t allowed');break}X.apply(S,p,a);moves++}
+    for(let k=1;k<=1000;k++){let t=0;X.startRound(S);while(S.phase!=='over'&&t++<2000){const p=X.actors?X.actors(S)[0]:S.phase==='fight'?S.fight.pending[0]:S.turn,a=X.chooseAction(S,p,L[(p+k)%3]);if(X.check(S,p,a)){bad.push(name+' round '+k+': a move that isn’t allowed');break}X.apply(S,p,a);moves++}
       if(S.phase!=='over'){bad.push(name+' round '+k+' never ended');break}if(Math.abs(sum(S)-all)>1e-6){bad.push(name+' round '+k+': coins don’t add up');break}
       if(k%20===0){put(`Round ${k} of ${name}…`);await tick()}}}
-  put(bad.length?'Problem found. '+bad[0]:`Done: 2,000 rounds, ${F(moves)} moves, no mistakes.`)}
+  put(bad.length?'Problem found. '+bad[0]:`Done: 3,000 rounds, ${F(moves)} moves, no mistakes.`)}
 token?open():gate();
 }</script></body></html>

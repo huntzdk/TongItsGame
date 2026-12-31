@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tong-its</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?3.12" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?3.12">
+<link rel="icon" href="icon-192.png?3.13" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?3.13">
 <meta name="theme-color" media="(max-width:640px)" content="#04363f">
 <meta name="theme-color" content="#2a2466">
 <meta name="description" content="A three-player Tong-its card game against two computer opponents. Practice chips only.">
@@ -686,6 +686,56 @@ html.land .sheet .ptbl{margin-top:0}html.land .sheet .ptbl td,html.land .sheet .
 .ptbl .foul{color:#ff9aa3!important}
 .pda.done .pPass{display:none}#pd .actions.pda.done{grid-template-columns:1fr 1.5fr!important}.pda.done svg{display:none}
 html.land #pd.p3.show .pdb:has(.pda.done) .status{right:calc(var(--sr) + var(--btn) + 290px)}
+/* Color Game (phones). The layer, header, tabs and windows come from pusoy.css */
+:root{--c0:#e8283a;--c1:#2467e8;--c2:#16a04a;--c3:#ffcf1f;--c4:#ff7fbd;--c5:#fff}
+:is(#pd.cg,.cgx,.ga) .c0{background:var(--c0)}:is(#pd.cg,.cgx,.ga) .c1{background:var(--c1)}:is(#pd.cg,.cgx,.ga) .c2{background:var(--c2)}:is(#pd.cg,.cgx,.ga) .c3{background:var(--c3)}:is(#pd.cg,.cgx,.ga) .c4{background:var(--c4)}:is(#pd.cg,.cgx,.ga) .c5{background:var(--c5)}
+#pd.cg{background:linear-gradient(#0c6a70,#07474f 70%,#053038)}#pd.cg .tb .lg{width:132px}#pd.cg .top::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:#04363f;border-radius:0 0 50% 50%/0 0 100% 100%;z-index:0}#pd.cg .top .pot{z-index:3}
+#pd.cg .cgt{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;margin:0 -8px;padding:30px 6px 0}#pd.cg .flags{position:absolute;left:0;top:6px;width:100%;height:44px;pointer-events:none}
+#pd.cg .cgo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;flex:none;position:relative;z-index:3}#pd.cg .op{text-align:center;position:relative;min-width:0}#pd.cg .av{border-radius:50%;overflow:hidden;border:3px solid var(--p,#a18bff);display:block;margin:0 auto;box-sizing:border-box}#pd.cg .av svg{display:block;width:100%;height:100%}#pd.cg .op>.av{width:42px;height:42px}
+#pd.cg .op b{display:block;font:800 14px/1.15 Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pd.cg .op small{display:flex;justify-content:center;align-items:center;gap:3px;font:800 13px/1.2 Nunito,sans-serif;color:#ffd23f}#pd.cg .op small .ntag{width:14px;height:14px;display:inline-block}#pd.cg .op.rdy>.av{box-shadow:0 0 0 2px #4be07f}
+#pd.cg .op .bk{position:absolute;left:50%;top:27px;transform:translateX(-50%);font-size:11px;padding:2px 7px 3px;z-index:1}#pd.cg .op .bk.off{background:#7a3b00;color:#fff}
+.gain{position:absolute;left:calc(50% + 14px);top:2px;border-radius:99px;padding:1px 8px;font:900 15px/1.3 Nunito,sans-serif;background:#0e7a3d;color:#fff;white-space:nowrap;box-shadow:0 2px 6px #0006;z-index:4}.gain.no{background:#b01c30}#pd.cg.n5 .op .gain,#pd.cg.n6 .op .gain{left:50%;top:auto;bottom:-3px;transform:translateX(-50%);font-size:13px}
+#pd.cg .op .say,#pd.cg .cgw .say{position:absolute;z-index:9;width:max-content;max-width:42vw;background:#fff;color:#17303a;border-radius:14px;padding:7px 12px;font:700 15px/1.25 Nunito,sans-serif;box-shadow:0 4px 14px #0008;overflow-wrap:anywhere;text-align:left;top:calc(100% + 4px);left:50%;transform:translateX(-50%)}#pd.cg .op:first-child .say{left:4px;transform:none}#pd.cg .op:last-child:not(:first-child) .say{left:auto;right:4px;transform:none}
+#pd.cg .stage{flex:1;min-height:0;position:relative;margin-top:5px;display:flex;justify-content:center;align-items:center}
+#pd.cg .box3{--gt:min(47px,30cqh);--ds:clamp(30px,27cqh,46px);position:relative;width:min(252px,62vw);height:100%;max-height:184px;border-radius:14px 14px 18px 18px;background:linear-gradient(#7a3f17,#a65c24 14%,#c67b37 60%,#8f4b1b);box-shadow:inset 0 0 0 4px #ffcf6b,inset 0 0 0 7px #7a3f17,0 6px 12px #0006;overflow:hidden;container-type:size}
+.gate{position:absolute;left:14px;right:14px;top:min(47px,34cqh);height:8px;border-radius:5px;background:linear-gradient(#ffe08a,#c98a17);transform-origin:0 50%;transition:transform .16s,opacity .2s;box-shadow:0 3px 4px #0005}#pd.cg .rolling .gate{transform:rotate(16deg);opacity:0}
+#pd.cg .tray{position:absolute;left:7px;right:7px;bottom:7px;height:42cqh;border-radius:0 0 12px 12px;background:#0b5a3c;box-shadow:inset 0 5px 9px #0007}
+#pd.cg .die{--ds:clamp(28px,26cqh,44px);--h:calc(min(47px,34cqh) + 14px - 100cqh);position:absolute;left:calc(50% - var(--ds)/2 + var(--x)*var(--ds)*1.560);bottom:9cqh;width:var(--ds);height:var(--ds)}#pd.cg .die.up{transform:translateY(var(--h))}#pd.cg .die.fall{animation:cgfall 1.7s both}
+@keyframes cgfall{0%{transform:translate(0,var(--h));animation-timing-function:cubic-bezier(.5,0,.9,.6)}42%{transform:translate(var(--j),0);animation-timing-function:cubic-bezier(.1,.6,.5,1)}58%{transform:translate(calc(var(--j)*.2),-34px);animation-timing-function:cubic-bezier(.5,0,.9,.6)}74%{transform:translate(calc(var(--j)*-.3),0);animation-timing-function:cubic-bezier(.1,.6,.5,1)}84%{transform:translate(0,-9px)}94%,100%{transform:none}}
+#pd.cg .eye2{width:100%;height:100%;transform-style:preserve-3d;transform:perspective(420px) rotateX(-60deg) rotateY(var(--y))}#pd.cg .cube{width:100%;height:100%;transform-style:preserve-3d}#pd.cg .fall .cube{transition:transform 1.6s cubic-bezier(.2,.7,.35,1)}
+#pd.cg .cube i{position:absolute;inset:0;border-radius:18%;border:2px solid #0003;box-sizing:border-box;box-shadow:inset 0 0 9px #0003;backface-visibility:hidden;-webkit-backface-visibility:hidden;--z:calc(var(--ds)/2)}#pd.cg .cube i:nth-child(1){transform:translateZ(var(--z))}#pd.cg .cube i:nth-child(2){transform:rotateX(180deg) translateZ(var(--z))}#pd.cg .cube i:nth-child(3){transform:rotateX(90deg) translateZ(var(--z))}#pd.cg .cube i:nth-child(4){transform:rotateX(-90deg) translateZ(var(--z))}#pd.cg .cube i:nth-child(5){transform:rotateY(90deg) translateZ(var(--z))}#pd.cg .cube i:nth-child(6){transform:rotateY(-90deg) translateZ(var(--z))}#pd.cg .rest .cube i{filter:brightness(.62)}#pd.cg .rest .cube i.t{filter:none;box-shadow:inset 0 0 0 2px #fff9}
+#pd.cg .cgj{position:absolute;left:2px;bottom:4px;width:min(72px,18.500vw);text-align:center;z-index:2}#pd.cg .cgj svg.bb{width:100%;height:auto;display:block}#pd.cg .cgj .bk{display:block;overflow:hidden;text-overflow:ellipsis;padding:3px 6px 4px;position:relative}#pd.cg .cgj .av{width:54px;height:54px;margin-bottom:5px!important}#pd.cg .cgj .gain{left:50%;transform:translateX(-50%);top:-21px;font-size:15px}
+#pd.cg .cgw{position:absolute;right:4px;bottom:4px;width:min(66px,17vw);display:grid;justify-items:end;gap:3px;color:#d7f0f1;font:700 13px/1.2 Nunito,sans-serif;text-align:right}#pd.cg .cgw .eye{width:16px;height:16px;vertical-align:-3px;margin-right:3px}#pd.cg .cgw .say{left:auto;right:0;top:auto;bottom:100%;transform:none}
+#pd.cg .cgs{flex:none;min-height:34px;display:grid;align-content:center;justify-items:center;text-align:center;font:700 16px/1.25 Nunito,sans-serif;padding:3px 4px}#pd.cg .cgs b{color:#ffd23f}#pd.cg .cgs i:not(.cbar i),.cgx i{display:inline-block;width:18px;height:18px;border-radius:5px;margin:0 2px -4px 0;border:1.5px solid #fff8;box-sizing:border-box}#pd.cg .cgs .cbar{width:min(260px,70%);margin:0 0 3px;height:5px}
+#pd.cg .mat{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 2px}#pd.cg .sq{position:relative;height:clamp(58px,11.4vh,96px);border:0;border-radius:14px;box-shadow:inset 0 0 0 3px #ffffff70,inset 0 -7px 0 #0002,0 3px 6px #0005;color:#fff;padding:0;cursor:pointer;touch-action:manipulation;transition:opacity .2s,transform .12s}#pd.cg .sq .nm{position:absolute;left:10px;top:5px;font:800 17px/1.2 'Baloo 2',Nunito,sans-serif;text-shadow:0 1px 2px #0006}#pd.cg .sq.c3,#pd.cg .sq.c4,#pd.cg .sq.c5{color:#2c2140}#pd.cg .c3 .nm,#pd.cg .c4 .nm,#pd.cg .c5 .nm{text-shadow:none!important}#pd.cg .sq.c5{box-shadow:inset 0 0 0 3px #c9d3da,inset 0 -7px 0 #0001,0 3px 6px #0005}
+#pd.cg .sq:active:not(:disabled){transform:scale(.96)}#pd.cg .sq:disabled{cursor:default}#pd.cg .sq.lose{opacity:.42}#pd.cg .sq.hit{box-shadow:0 0 0 4px #ffd23f,0 0 20px #ffd23f;z-index:1}#pd.cg .sq .x{position:absolute;right:6px;top:5px;background:#1b1430;color:#ffd23f;border-radius:99px;padding:0 9px;font:800 18px/25px 'Baloo 2',Nunito,sans-serif}
+#pd.cg .chp{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:900 15px/1 Nunito,sans-serif;color:#fff;background:var(--k);border:3px dashed #fff;box-shadow:0 0 0 2px var(--k),0 3px 5px #0007;text-shadow:0 1px 2px #0007;box-sizing:border-box;padding:0}#pd.cg .mine.chp{position:absolute;left:31%;top:58%;transform:translate(-50%,-38%);--k:#17242e;width:min(40px,6vh);height:min(40px,6vh);min-width:36px;min-height:36px;font-size:14px}
+#pd.cg .oth{position:absolute;right:5px;bottom:6px;display:flex;flex-direction:column;gap:2px;align-items:flex-end}#pd.cg .oth>span{display:flex;align-items:center;gap:2px;background:#0b2c33e0;color:#fff;border-radius:99px;padding:1px 6px 1px 1px;font:800 13px/18px Nunito,sans-serif}#pd.cg .oth .av{width:18px;height:18px;border-width:1.5px;margin:0}#pd.cg .oth.many{display:grid;grid-template-columns:auto auto;gap:1px}#pd.cg .oth.many>span{font-size:11px;line-height:15px;padding-right:4px}#pd.cg .oth.many .av{width:15px;height:15px;border-width:1px}
+#pd.cg .cgb{flex:none;padding:3px 2px 0;position:relative}#pd.cg .chips{display:flex;justify-content:center;align-items:center;gap:15px;min-height:54px}#pd.cg .chips .chp{cursor:pointer;touch-action:manipulation;transition:transform .12s}#pd.cg .chips .chp[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:3px;transform:translateY(-3px)}#pd.cg .chips .chp[data-no]{opacity:.45}#pd.cg .chips em{font-style:normal;color:#cfe9ea;font-weight:600}
+#pd.cg .cga{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:7px}#pd.cg .act{min-height:50px;font-size:16px}#pd.cg .cgr{font-size:21px}#pd.cg .cgr.red{background:linear-gradient(#ff4a4f,#c91527)}#pd.cg .pdside{margin-top:5px}
+body.watch #pd.cg .chips,body.watch #pd.cg .cga{display:none}#pd.cg .wbar{margin:4px 0}
+.cgx{display:grid;gap:6px}.cgx div{display:flex;align-items:center;gap:6px;background:#073841;border-radius:12px;padding:6px 12px}.cgx i{width:26px;height:26px;margin:0}.cgx span{margin-left:auto;font-weight:800;font-size:17px}
+.seg.s2{grid-template-columns:repeat(2,1fr)!important}.seg.s5{display:grid;grid-template-columns:repeat(5,1fr)!important}.cgh{margin:2px 0 -4px;font:800 16px/1.2 Nunito,sans-serif;color:#cfe9ea;text-align:left}
+/* the splash page: four games, two by two */
+.gts.g4{grid-template-columns:1fr 1fr;gap:7px}.g4 .gt{grid-template-columns:52px 1fr;justify-items:start;text-align:left;column-gap:7px;padding:6px 8px;align-items:center}.g4 .ga{grid-row:1/3;justify-self:center}.g4 .gt b{font-size:16px;margin:0;align-self:end;line-height:1.15;white-space:nowrap}.g4 .gt small{font-size:13px;align-self:start;line-height:1.2;white-space:nowrap}.g4 .ga .card+.card{margin-left:-16px}.g4 .ga .card.mini{--w:25px}
+.cd{display:block;width:19px;height:19px;border-radius:5px;border:1.5px solid #fff9;box-sizing:border-box;margin:11px -1px 0}.cd:nth-child(2){margin-top:0}.ga:has(.cd){padding:3px 0 2px}
+@media(max-height:690px){:where(html:not(.land):not(.turned)) #pd.cg .op>.av{width:36px;height:36px}:where(html:not(.land):not(.turned)) #pd.cg .op .bk{top:21px}:where(html:not(.land):not(.turned)) #pd.cg .cgt{padding-top:24px}:where(html:not(.land):not(.turned)) #pd.cg .chips{min-height:48px}:where(html:not(.land):not(.turned)) #pd.cg .chips .chp{width:38px;height:38px}:where(html:not(.land):not(.turned)) #pd.cg .act{min-height:46px}:where(html:not(.land):not(.turned)) #pd.cg .cgs{min-height:28px;font-size:15px}:where(html:not(.land):not(.turned)) .gts.g4 .gt{padding:4px 8px}}
+@media(max-height:600px){:where(html:not(.land):not(.turned)) #pd.cg .op small{display:none}:where(html:not(.land):not(.turned)) #pd.cg .op>.av{width:30px;height:30px}:where(html:not(.land):not(.turned)) #pd.cg .op .bk{top:-6px;font-size:10px}:where(html:not(.land):not(.turned)) #pd.cg .cgt{padding-top:19px}:where(html:not(.land):not(.turned)) #pd.cg .oth{flex-direction:row;bottom:4px}:where(html:not(.land):not(.turned)) #pd.cg .oth>span{font-size:11px;line-height:15px;padding-right:4px}:where(html:not(.land):not(.turned)) #pd.cg .oth .av{width:15px;height:15px}:where(html:not(.land):not(.turned)) #pd.cg .sq .nm{font-size:15px;top:2px}:where(html:not(.land):not(.turned)) #pd.cg .cgj svg.bb{width:52px;margin:auto}:where(html:not(.land):not(.turned)) #pd.cg .sq{height:54px}:where(html:not(.land):not(.turned)) #pd.cg .act{min-height:42px}:where(html:not(.land):not(.turned)) #pd.cg .chips{min-height:44px}}
+@media(max-width:350px){:where(html:not(.land):not(.turned)) .g4 .gt{grid-template-columns:42px 1fr;column-gap:4px}:where(html:not(.land):not(.turned)) .g4 .gt b{font-size:14px}:where(html:not(.land):not(.turned)) .g4 .gt small{font-size:12px}:where(html:not(.land):not(.turned)) .g4 .ga .card.mini{--w:21px}}
+@media(prefers-reduced-motion:reduce){#pd.cg .die.fall{animation-duration:.01s}#pd.cg .fall .cube{transition-duration:.01s}}
+
+/* sideways: the dice on the left, the colors and buttons on the right */
+html.land #pd.cg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:14px;padding:46px var(--sr) calc(8px + var(--sb)) var(--sl)!important}
+html.land #pd.cg[hidden]{display:none}html.land #pd.cg .top::after{display:none}html.land #pd.cg .top{background:#04363f!important}html.land #pd.cg .tb .lg{width:112px!important}
+html.land #pd.cg .cgt{grid-column:1;grid-row:1/4;margin:0;padding:8px 0 0}html.land #pd.cg .flags{display:none}html.land #pd.cg .cgs{grid-column:1;grid-row:4;min-height:38px;font-size:15px}
+html.land #pd.cg .mat{grid-column:2;grid-row:1/3;align-self:stretch;padding:6px 0 0;grid-template-rows:1fr 1fr}html.land #pd.cg .sq{height:auto;min-height:0}
+html.land #pd.cg .cgb{grid-column:2;grid-row:3;padding:2px 0 0}html.land #pd.cg .chips{min-height:48px;gap:20px}html.land #pd.cg .chips .chp{width:38px;height:38px}
+html.land #pd.cg .act{min-height:42px!important;font-size:15px!important}html.land #pd.cg .cgr{font-size:19px!important}
+html.land #pd.cg .pdside{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;grid-column:2;grid-row:4;width:auto!important;margin:6px 0 0!important;align-self:end}html.land #pd.cg .pdside .tabs button{min-height:32px!important}
+html.land body.watch #pd.cg .wbar{position:static!important;width:auto!important;flex-wrap:nowrap}html.land #pd.cg .cgj .av{width:48px;height:48px}html.land #pd.cg .cgj svg.bb{width:60px;margin:auto}
+html.land.short #pd.cg .op small{display:none}html.land.short #pd.cg .op>.av{width:32px;height:32px}html.land.short #pd.cg .op .bk{top:-7px;font-size:10px}html.land.short #pd.cg .chips{min-height:42px}html.land.short #pd.cg .chips .chp{width:34px;height:34px;font-size:13px}html.land.short #pd.cg .act{min-height:36px!important}html.land.short #pd.cg .sq .nm{font-size:15px;top:3px}html.land.slim #pd.cg .act{font-size:13px!important}
+@media(max-height:600px){:where(html:not(.land):not(.turned)) .g4 .gt b{grid-row:1/3;align-self:center}}
+@media(max-height:500px){:where(html:not(.land):not(.turned)) #pd.cg{overflow-y:auto}:where(html:not(.land):not(.turned)) #pd.cg .cgt{flex:none}:where(html:not(.land):not(.turned)) #pd.cg .stage{flex:none;height:112px}} /* the smallest phones stay upright, also sideways */
 /* the splash page always fits, nothing scrolls */
 #home:has(.hl2){overflow:hidden;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #home .hp:has(.hl2){height:100%;min-height:0;gap:clamp(6px,1.35vh,13px);justify-content:flex-end}
@@ -1580,6 +1630,58 @@ const RowsEngine = (() => {
   return { cleanRules, minCoins, needCoins, startCoins, createMatch, startRound, actors, forced, check, apply, chooseAction, timeUp, val, suit, rate, chance, ways, choose, ok, luck, settle, parts, cleanSplit, MIDDLE, pickN, LUCK, LIMITS, cleanBet, need, deal };
 })();
 if (typeof module !== 'undefined') module.exports = RowsEngine;
+// Color Game from the perya: chips on six colors, three dice. The rules and the computer players. Pure logic, no DOM.
+// The bangka pays the winners and keeps the lost chips. bank: who that is, or -1 for Mang Jun (only against the computer, he always has enough)
+const ColorEngine = (() => {
+  const COLORS = ['Red', 'Blue', 'Green', 'Yellow', 'Pink', 'White'], LIMITS = [10, 5000], sum = a => a.reduce((x, y) => x + y, 0);
+  // max: the most one player can put down in a round. The four chips are made from it: 10, 20, 50 and 100 with the Normal amount
+  const cleanMax = m => Math.min(LIMITS[1], Math.max(LIMITS[0], Math.round((+m || 100) / 10) * 10)), unit = max => max / 10, chips = max => [1, 2, 5, 10].map(x => x * unit(max));
+  const cleanRules = (m = {}) => ({ n: [2, 3, 5, 6].includes(+m.n) ? +m.n : 4, max: cleanMax(m.max) });
+  const minCoins = r => r.max * 2, needCoins = r => unit(r.max), startCoins = r => Math.max(1000, r.max * 20);
+  // The worst round for the bangka: everybody has everything on one color, and it comes up three times.
+  // So the highest bet of a round goes down with the bangka's coins, and the bangka can always pay. Below half the amount someone else is the bangka
+  const need = (max, n) => Math.ceil(3 * (n - 1) * max / 2), limit = (max, coins, n) => Math.min(max, Math.max(unit(max), Math.floor(coins / (3 * (n - 1)) / unit(max)) * unit(max)));
+  const count = res => COLORS.map((_, c) => res.filter(x => x === c).length), roll = (rnd = Math.random) => [0, 0, 0].map(() => Math.min(5, Math.floor(rnd() * 6)));
+  // Your color once, twice or three times: 1, 2 or 3 times those chips. Not at all: they are gone
+  const win = (bets, m) => bets.reduce((a, x, c) => a + (m[c] ? x * m[c] : -x), 0);
+  // have: everybody's coins, so nobody goes below zero. The bangka first gets what the losers pay, and then pays the winners, starting on his left
+  function settle(B, bank, res, have) {
+    const n = B.length, m = count(res), got = B.map((b, i) => (i === bank ? 0 : Math.max(win(b, m), have ? -have[i] : -Infinity))); if (bank < 0) return { m, got, jun: -sum(got) };
+    let left = (have ? have[bank] : Infinity) - sum(got.filter(g => g < 0)); for (let k = 1; k < n; k++) { const i = (bank + k) % n; if (got[i] > 0) { got[i] = Math.min(got[i], left); left -= got[i]; } }
+    got[bank] = -sum(got) || 0; return { m, got, jun: 0 };
+  }
+
+  // ---------- a match: everybody puts chips down at the same time, then the bangka rolls ----------
+  const createMatch = ({ names, rules, bank = 0 }) => ({ game: 'color', phase: 'over', round: 0, moves: 0, max: rules.max, limit: rules.max, bank, result: null, log: [], players: names.map(name => ({ name, chips: 0, wins: 0, bets: COLORS.map(() => 0), ready: false })) });
+  const noteOf = (st, t) => { st.log.push(t); if (st.log.length > 60) st.log.shift(); }, turnTo = (st, now) => { // the next player who can be the bangka. Nobody can: whoever has the most
+    const P = st.players, n = P.length, order = P.map((_, k) => (now + k) % n); return order.find(i => P[i].chips >= need(st.max, n)) ?? order.reduce((a, i) => (P[i].chips > P[a].chips ? i : a)); };
+  function startRound(st) {
+    Object.assign(st, { phase: 'bet', round: st.round + 1, moves: 0, result: null }); st.players.forEach(p => Object.assign(p, { bets: COLORS.map(() => 0), ready: false }));
+    if (st.bank >= 0) { st.bank = turnTo(st, st.round === 1 ? st.bank : st.bank + 1); st.limit = limit(st.max, st.players[st.bank].chips, st.players.length); st.players[st.bank].ready = true; noteOf(st, `Round ${st.round}: ${st.players[st.bank].name} is the bangka`); }
+    else { st.limit = st.max; noteOf(st, `Round ${st.round}`); }
+  }
+  const actors = st => (st.phase === 'bet' ? st.players.map((_, i) => i).filter(i => !st.players[i].ready) : st.phase === 'roll' && st.bank >= 0 ? [st.bank] : []);
+  function check(st, i, a) {
+    if (a.type === 'roll') return st.phase === 'bet' ? 'Wait until everybody is ready.' : st.phase !== 'roll' ? 'The round is over.' : i !== st.bank ? 'Only the bangka rolls the dice.' : '';
+    const p = st.players[i]; if (a.type !== 'bet' || !Array.isArray(a.bets) || a.bets.length !== 6 || !a.bets.every(x => Number.isInteger(x) && x >= 0)) return 'That move is not possible.';
+    if (st.phase !== 'bet') return 'Too late: the bets are closed.'; if (i === st.bank) return 'You’re the bangka this round.'; if (p.ready) return 'Your chips are down already.';
+    const t = sum(a.bets); return t > st.limit ? `The highest bet this round is ${st.limit}.` : t > p.chips ? 'You don’t have that many coins.' : '';
+  }
+  function apply(st, i, a, rnd = Math.random) {
+    const P = st.players; st.moves++;
+    if (a.type === 'bet') { P[i].bets = a.bets.slice(); P[i].ready = true; if (P.every(p => p.ready)) st.phase = 'roll'; return {}; }
+    const res = roll(rnd), r = settle(P.map(p => p.bets), st.bank, res, P.map(p => p.chips)); r.got.forEach((g, k) => { P[k].chips += g; if (g > 0) P[k].wins++; }); st.result = { res, ...r }; st.phase = 'over';
+    noteOf(st, res.map(c => COLORS[c]).join(', ')); noteOf(st, P.map((p, k) => (r.got[k] ? `${p.name} ${r.got[k] > 0 ? '+' : '−'}${Math.abs(r.got[k])}` : '')).filter(Boolean).join(', ') || 'Nobody wins or loses'); return { over: true };
+  }
+  // A computer player: one or two colors, a chip on each
+  function chooseAction(st, i, level, rnd = Math.random) {
+    if (st.phase === 'roll') return { type: 'roll' }; const bets = COLORS.map(() => 0); let left = Math.min(st.limit, st.players[i].chips);
+    for (let k = rnd() < 0.45 ? 2 : 1; k; k--) { const L = chips(st.max).slice(0, 3).filter(x => x <= left); if (!L.length) break; const x = L[Math.floor(rnd() * L.length)]; bets[Math.floor(rnd() * 6)] += x; left -= x; } return { type: 'bet', bets };
+  }
+  const timeUp = st => (st.phase === 'roll' ? { type: 'roll' } : { type: 'bet', bets: COLORS.map(() => 0) }); // the time is up, or someone is away: no chips, that costs nothing
+  return { COLORS, LIMITS, cleanMax, cleanRules, unit, chips, minCoins, needCoins, startCoins, need, limit, count, roll, win, settle, createMatch, startRound, turnTo, actors, check, apply, chooseAction, timeUp, sum };
+})();
+if (typeof module !== 'undefined') module.exports = ColorEngine;
 
 </script>
 <script>
@@ -2357,7 +2459,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   ${turnRow()}<label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v3.12</span></label>
+  <label>Version <span class="mono">v3.13</span></label>
   </div>
   <div class="row"><button class="btn alt solo pc" data-do="reset">New match (reset chips)</button><button class="btn" data-do="close">Done</button></div>`, 'settings');
   bindSettings();
@@ -2553,7 +2655,7 @@ async function api(what, body = {}) {
 }
 const giftReady = () => purse.coins !== null && Date.now() >= purse.next;
 function gotPurse(w) { Object.assign(purse, { coins: w.coins, gift: w.gift, next: w.giftIn ? Date.now() + w.giftIn : 0, week: w.week, won: w.won, rounds: w.rounds, debt: w.debt || 0, msg: w.msg || '', loans: w.loans || 0, good: !!w.good }); gotRest(w.rest); showPurse(); drawStrip(); }
-const tableNow = () => PD.table() || P3.table() || S; // the table on the screen, whichever game it is
+const tableNow = () => PD.table() || P3.table() || CG.table() || S; // the table on the screen, whichever game it is
 function showPurse() { // every place that shows my coins
   const t = purse.coins === null ? '…' : fmt(purse.coins);
   document.querySelectorAll('[data-coins]').forEach(e => { e.textContent = t; });
@@ -2623,14 +2725,14 @@ function coinDo(k, n) {
 }
 
 // ---------- splash page ----------
-const home = html => { PD.hide(); P3.hide(); $('home').innerHTML = `<div class="hp">${html}</div>`; $('home').hidden = false; clearTimeout(aiTimer); clearTimeout(resultTimer); clearTimeout(dealTimer); closeDlg(); };
+const home = html => { PD.hide(); P3.hide(); CG.hide(); $('home').innerHTML = `<div class="hp">${html}</div>`; $('home').hidden = false; clearTimeout(aiTimer); clearTimeout(resultTimer); clearTimeout(dealTimer); closeDlg(); };
 const homeLogo = () => `<div class="hl0">${document.querySelector('.tb .lg').outerHTML}</div>`;
 const field = (id, label, value, extra) => `<label class="fl">${label}<input id="${id}" value="${esc(value)}" autocomplete="off" autocorrect="off" spellcheck="false" ${extra}></label>`;
 const nameField = () => field('hName', 'Your name', settings.name || '', 'maxlength="12" placeholder="For example: Ana" enterkeyhint="done"');
 function showHome(note) {
   if (meetGo && !net.on && goMeet()) return;
   LR.in = false; const r = LR.on ? LR : lastRoom(), pd = PD.on();
-  home(`<div class="ht"><button class="wal" data-h="purse" aria-label="My coins"><span class="chip"></span><span data-coins></span></button><button class="getapp" data-h="install" ${CAN.app() ? 'hidden' : ''}>Get the app</button>${congButton()}</div>${P3.on() ? P3.logo() : pd ? PD.logo() : homeLogo().replace('hl0', isPhone() ? 'hl0 hl2' : 'hl0')}${PD.tiles()}${note ? `<p class="hn">${esc(note)}</p>` : ''}<div class="hb">
+  home(`<div class="ht"><button class="wal" data-h="purse" aria-label="My coins"><span class="chip"></span><span data-coins></span></button><button class="getapp" data-h="install" ${CAN.app() ? 'hidden' : ''}>Get the app</button>${congButton()}</div>${CG.on() ? CG.logo() : P3.on() ? P3.logo() : pd ? PD.logo() : homeLogo().replace('hl0', isPhone() ? 'hl0 hl2' : 'hl0')}${PD.tiles()}${note ? `<p class="hn">${esc(note)}</p>` : ''}<div class="hb">
     <div id="newsBox" hidden></div>
     <button class="act hblue playb" data-h="solo">Play ${gname(myGame())}</button>
     ${r ? `<button class="act hgreen" data-h="back">Back to room ${esc(r.code)}</button>` : ''}
@@ -2639,7 +2741,7 @@ function showHome(note) {
     <button class="bum" data-h="jun" aria-label="Visit Mang Jun"><span class="bub">${junLine()}</span>${junStore()}</button>`);
   showPurse(); drawStrip(); loadPurse().then(refreshJun); beatAt = Math.min(beatAt, Date.now() + 300);
 }
-const gameName = x => gname(x && x.game), gameKey = g => (g === 'pusoy' || g === 'rows' ? g : 'tongits');
+const gameName = x => gname(x && x.game), gameKey = g => (['pusoy', 'rows', 'color'].includes(g) ? g : 'tongits');
 function showLobby() {
   const R = net.room, full = R.seats.every(s => s.kind), key = JSON.stringify(R), people = R.seats.filter(s => s.kind === 'human').length;
   if (R.viewer && R.knock) return LR.ask();
@@ -2651,13 +2753,13 @@ function showLobby() {
   if (R.meet && !R.playing) return showMeet();
   if (R.wait) { if (net.shown === 'wait' && !$('home').hidden) return; net.shown = 'wait'; home(`<div class="bigcode">${R.code}</div><p class="hw">They’re playing a round.<br>You sit down when the next one starts.</p><div class="hb"><button class="act hgrey" data-h="leave">Leave room</button></div>`); return; }
   if (net.shown === key && !$('home').hidden) return; net.shown = key;
-  const seat = (s, i) => `<li class="who">${s.kind ? `<div class="av">${R.n === 4 ? PD.face([0, 1, 3, 2][i]) : avatar(i)}</div><div><b>${esc(s.name)}${i ? '' : ' (you)'}${s.owes ? noteTag : ''}</b><small>${s.kind === 'bot' ? 'Computer' : `${!s.on ? 'Away' : i === R.host ? 'Made the room' : 'Ready'} · ${fmt(s.coins)} coins`}</small></div>${s.kind === 'bot' && R.boss ? `<button class="tool" data-h="nobot" data-seat="${s.seat}">Remove</button>` : ''}`
+  const seat = (s, i) => `<li class="who">${s.kind ? `<div class="av">${R.game === 'color' ? CG.face(i) : R.n === 4 ? PD.face([0, 1, 3, 2][i]) : avatar(i)}</div><div><b>${esc(s.name)}${i ? '' : ' (you)'}${s.owes ? noteTag : ''}</b><small>${s.kind === 'bot' ? 'Computer' : `${!s.on ? 'Away' : i === R.host ? 'Made the room' : 'Ready'} · ${fmt(s.coins)} coins`}</small></div>${s.kind === 'bot' && R.boss ? `<button class="tool" data-h="nobot" data-seat="${s.seat}">Remove</button>` : ''}`
     : `<div class="av empty">?</div><div><b>Empty seat</b><small>Waiting for a friend</small></div>${R.boss ? `<button class="tool" data-h="bot" data-seat="${s.seat}">Add computer</button>` : ''}`}</li>`;
   const boss = R.seats[R.host] && R.seats[R.host].name;
   home(`<p class="hs">${gameName(R)} · ${R.open ? 'Public, in Open tables' : 'Private, only with your link'}</p><div class="bigcode" aria-label="Room code ${R.code.split('').join(' ')}">${R.code}</div>
     <div class="h2"><button class="act hgreen" data-h="invite">Invite friends</button><button class="act hgreen" data-h="share">Send link</button></div>
     <ul class="seats">${R.seats.map(seat).join('')}</ul>${payTable(R.rules || { base: R.base, ante: R.ante })}${full && people < 2 ? '<p class="hs">With one real player, it’s practice: your coins don’t change.</p>' : ''}
-    <div class="hb">${R.boss ? `<button class="act hblue" data-h="start" ${full ? '' : 'disabled'}>${full ? 'Start the game' : `${R.n === 4 ? 'Four' : 'Three'} players needed`}</button>` : `<p class="hw">${full ? `Waiting for ${esc(boss)} to start…` : 'Waiting for more players…'}</p>`}<button class="act hgrey" data-h="leave">Leave room</button></div>`);
+    <div class="hb">${R.boss ? `<button class="act hblue" data-h="start" ${full ? '' : 'disabled'}>${full ? 'Start the game' : `${['Two', 'Three', 'Four', 'Five', 'Six'][(R.n || 3) - 2]} players needed`}</button>` : `<p class="hw">${full ? `Waiting for ${esc(boss)} to start…` : 'Waiting for more players…'}</p>`}<button class="act hgrey" data-h="leave">Leave room</button></div>`);
 }
 // Every name belongs to one player. The server knows whose it is
 let nameOk = '';
@@ -2686,8 +2788,9 @@ function homeTap(b, k) {
   if (k === 'home') showHome();
   if (k === 'game') { settings.game = b.dataset.g; saveLocal(); showHome(); const t = $('home').querySelector(`[data-g=${settings.game}]`); t && t.focus({ preventScroll: true }); return; }
   if (k === 'solo') { if (pOn()) return playSolo(); $('home').hidden = true; solo = null; start({}); }
-  if (k === 'create') P3.on() ? P3.create() : PD.on() ? PD.create() : showCreate();
+  if (k === 'create') CG.on() ? CG.create() : P3.on() ? P3.create() : PD.on() ? PD.create() : showCreate();
   if (k.startsWith('p3')) P3.room(k, b);
+  if (k.startsWith('cg')) CG.room(k, b);
   if (k.startsWith('pd')) PD.room(k, b);
   if (k === 'join') showJoin();
   if (k === 'jun') showJun();
@@ -2704,6 +2807,7 @@ function homeTap(b, k) {
   if (k === 'install') openInstall();
   if (k === 'table') { tableKind = b.dataset.k; ownPays = tableKind === 'Custom'; if (TABLES[tableKind]) pays = asPays(TABLES[tableKind]); const n = $('hName').value; showCreate(); $('hName').value = n; $('home').querySelector(`[data-k="${b.dataset.k}"]`).focus({ preventScroll: true }); if (ownPays) { $('p-entry').focus({ preventScroll: true }); $('p-entry').select(); } }
   if (k === 'less' || k === 'more') { const [, , , , , step] = PAYS.find(p => p[0] === b.dataset.k); setPay(b.dataset.k, pays[b.dataset.k] + (k === 'more' ? step : -step)); }
+  if (k === 'docreate' && CG.on()) { if (!readName()) return; const r = settings.cgRoom = CG.rules(); saveLocal(); if (localRooms()) return LR.make('color', r); if (purse.coins !== null && purse.coins < CG.min()) return showJun(CG.min()); invited.clear(); netStart(randomText(5, ABC), { game: 'color', ...r, open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); return; }
   if (k === 'docreate' && P3.on()) { if (!readName()) return; const r = settings.p3Room = P3.rules(); saveLocal(); if (localRooms()) return LR.make('rows', r); if (purse.coins !== null && purse.coins < P3.min()) return showJun(P3.min()); invited.clear(); netStart(randomText(5, ABC), { game: 'rows', ...r, open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); return; }
   if (k === 'docreate' && PD.on()) { if (!readName()) return; const r = settings.pdRoom = PD.rules(); saveLocal(); if (localRooms()) return LR.make('pusoy', r); if (purse.coins !== null && purse.coins < PD.min()) return showJun(PD.min()); invited.clear(); netStart(randomText(5, ABC), { game: 'pusoy', ...r, open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); return; }
   if (k === 'docreate' && readName()) { settings.pays = { ...pays }; saveLocal(); if (localRooms()) return LR.make('tongits', rulesOf(pays)); const m = minOf(pays); if (purse.coins !== null && purse.coins < m) return showJun(m); invited.clear(); netStart(randomText(5, ABC), { ...rulesOf(pays), open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); }
@@ -2740,12 +2844,12 @@ function netConnect() {
   const old = net.ws; net.ws = null; if (old) try { old.close(1000); } catch (e) {}
   let ws; try { ws = window.TONGITS_LOOP ? window.TONGITS_LOOP(net.code) : new WebSocket(NETURL.replace(/^http/, 'ws').replace(/\/+$/, '') + '/room/' + net.code); } catch (e) { return netLost({ code: 0 }); }
   net.ws = ws; net.pong = Date.now(); net.opened = Date.now();
-  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, key: myKey(), name: settings.name, eyes: isPhone(), pd: isPhone(), rw: isPhone() ? 2 : 0, lr: localRooms(), ...net.how, ...(net.watch ? { watch: true } : {}), ...(net.create ? { create: true, ...net.create } : {}) })); };
+  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, key: myKey(), name: settings.name, eyes: isPhone(), pd: isPhone(), rw: isPhone() ? 2 : 0, cg: isPhone() ? 1 : 0, lr: localRooms(), ...net.how, ...(net.watch ? { watch: true } : {}), ...(net.create ? { create: true, ...net.create } : {}) })); };
   ws.onmessage = e => {
     if (ws !== net.ws) return; net.pong = Date.now();
     if (e.data === 'pong') return;
     const m = JSON.parse(e.data);
-    if (m.t === 'err') { net.wait = 0; P3.nope(); toast(m.m); SFX.bad(); }
+    if (m.t === 'err') { net.wait = 0; P3.nope(); CG.nope(); toast(m.m); SFX.bad(); }
     if (m.t === 'say') gotChat(m.p, m.m, !!m.me, m.n);
     if (m.t === 'note' && tableNow()) toast(m.who === ME ? 'You waited a long time. The computer plays this turn.' : `The computer plays this turn for ${tableNow().players[m.who].name}`);
     if (m.t === 'jun') setTimeout(() => junCut(m), 1600);
@@ -2766,10 +2870,10 @@ function netLost(e) {
   $('netbar').hidden = !net.room;
   net.retry = setTimeout(netConnect, document.hidden ? 5000 : Math.min(8000, 400 * 2 ** net.tries++));
 }
-function netEnd(note, keep) { netStop(); PD.off(); P3.off(); document.body.classList.remove('online', 'watch'); Object.assign(net, { on: false, room: null, live: false }); if (!keep) keepRoom(null); S = null; sel.clear(); secrets = []; showHome(note); }
+function netEnd(note, keep) { netStop(); PD.off(); P3.off(); CG.off(); document.body.classList.remove('online', 'watch'); Object.assign(net, { on: false, room: null, live: false }); if (!keep) keepRoom(null); S = null; sel.clear(); secrets = []; showHome(note); }
 function askLeave() {
   if (!net.room || !net.room.playing || net.room.wait || !tableNow() || tableNow().phase === 'over') return netLeave();
-  openDlg(`<h2 id="dlgTitle">Leave the room?</h2><p>The computer finishes this round for you${net.room.counts ? ', <b>with your coins</b>, win or lose. After that you pay nothing more' : ''}.</p><div class="row"><button class="btn alt" data-do="close">Stay</button><button class="btn gold" data-do="reallyleave">Leave</button></div>`, 'leave');
+  openDlg(`<h2 id="dlgTitle">Leave the room?</h2><p>${CG.live() ? CG.leaving() : `The computer finishes this round for you${net.room.counts ? ', <b>with your coins</b>, win or lose. After that you pay nothing more' : ''}.`}</p><div class="row"><button class="btn alt" data-do="close">Stay</button><button class="btn gold" data-do="reallyleave">Leave</button></div>`, 'leave');
 }
 // a viewer takes the free seat, and plays from the next round
 function takeSeat() { const min = net.room.min; if (purse.coins !== null && purse.coins < min) return showJun(min); netSend({ t: 'sit' }); }
@@ -2777,7 +2881,7 @@ $('wSit').onclick = takeSeat; $('wLeave').onclick = askLeave;
 // rooms without a timer: after 3 minutes the others may let the computer play that turn
 let slowAt = 0, slowWho = 0;
 function showSlow() {
-  const on = net.on && slowAt && Date.now() >= slowAt && tableNow() && !watching(), t = on ? `${slowWho}:${Math.floor((Date.now() - slowAt) / 6e4) + 3}` : ''; const e = (PD.live() || P3.live()) && document.querySelector('#pd .pslow') || $('slow'); if (e.dataset.t === t) return; e.dataset.t = t;
+  const on = net.on && slowAt && Date.now() >= slowAt && tableNow() && !watching(), t = on ? `${slowWho}:${Math.floor((Date.now() - slowAt) / 6e4) + 3}` : ''; const e = (PD.live() || P3.live() || CG.live()) && document.querySelector('#pd .pslow') || $('slow'); if (e.dataset.t === t) return; e.dataset.t = t;
   e.innerHTML = on ? `<span><b>${esc(tableNow().players[slowWho].name)}</b> hasn’t played for ${t.split(':')[1]} minutes</span><button class="btn alt" data-p="nudge">Computer plays</button>` : '';
 }
 setInterval(() => { if (slowAt || document.querySelector('.slow:not(:empty)')) showSlow(); }, 1000);
@@ -2814,9 +2918,10 @@ function netSync(m) {
   });
   if (before && before.wait !== R.wait || before && before.viewer !== R.viewer) { sel.clear(); secrets = []; chat.said = {}; if (before.viewer && !R.viewer && !R.local) toast('You have the seat! You play from the next round.'); }
   if (isPhone() && settings.game !== gameKey(R.game)) { settings.game = gameKey(R.game); saveLocal(); }
-  if (R.game === 'pusoy' && m.s) { S = null; P3.hide(); PD.sync(m); showSlow(); return; }
-  if (R.game === 'rows' && m.s) { S = null; PD.off(); P3.sync(m); showSlow(); return; }
-  if (!m.s) { S = null; PD.off(); P3.off(); net.live = false; showLobby(); showSlow(); return; }
+  if (R.game === 'pusoy' && m.s) { S = null; P3.hide(); CG.hide(); PD.sync(m); showSlow(); return; }
+  if (R.game === 'rows' && m.s) { S = null; PD.off(); CG.off(); P3.sync(m); showSlow(); return; }
+  if (R.game === 'color' && m.s) { S = null; PD.off(); P3.off(); CG.sync(m); showSlow(); return; }
+  if (!m.s) { S = null; PD.off(); P3.off(); CG.off(); net.live = false; showLobby(); showSlow(); return; }
   $('home').hidden = true; clearTimeout(aiTimer);
   if (ev && ev.start) {
     S = m.s; net.live = true; clearTimeout(resultTimer);
@@ -3036,7 +3141,7 @@ const PD = (() => {
     ${G && (G.players.length !== o.n || JSON.stringify(G.pay) !== JSON.stringify(o.pay)) ? '<p class="small">This starts with the next round.</p>' : ''}`}
     <label ${live ? 'hidden' : ''}>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
     <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
-    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-p="rules">Open</button></label><label>Version <span class="mono">v3.12</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-p="rules">Open</button></label><label>Version <span class="mono">v3.13</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
   }
   function rules() {
     openDlg(`<h2 id="dlgTitle">How to play Pusoy Dos</h2><p>Be the first to play all your cards. Every player gets 13 cards. With 3 players, the other 13 cards are not used.</p>
@@ -3047,8 +3152,8 @@ const PD = (() => {
   }
 
   // ---------- splash page: choose a game ----------
-  const tile = (g, name, sub, art) => `<button class="gt" data-h="game" data-g="${g}" aria-pressed="${myGame() === g}"><span class="ga" aria-hidden="true">${mini(art)}</span><b>${name}</b><small>${sub}</small></button>`;
-  const tiles = () => (isPhone() ? `<div class="gts g3" role="group" aria-label="Choose a game">${tile('tongits', 'Tong-its', '3 players', '5♥ 6♥ 7♥')}${tile('pusoy', 'Pusoy Dos', '3 or 4 players', 'K♠ A♥ 2♦')}${tile('rows', 'Pusoy', '2 to 4 players', 'A♠ A♥ A♦')}</div>` : '');
+  const tile = (g, name, sub, art) => `<button class="gt" data-h="game" data-g="${g}" aria-pressed="${myGame() === g}"><span class="ga" aria-hidden="true">${art.startsWith('<') ? art : mini(art)}</span><b>${name}</b><small>${sub}</small></button>`;
+  const tiles = () => (isPhone() ? `<div class="gts g4" role="group" aria-label="Choose a game">${tile('tongits', 'Tong-its', '3 players', '5♥ 6♥ 7♥')}${tile('pusoy', 'Pusoy Dos', '3 or 4 players', 'K♠ A♥ 2♦')}${tile('rows', 'Pusoy', '2 to 4 players', 'A♠ A♥ A♦')}${tile('color', 'Color Game', '2 to 6 players', '<i class="cd c0"></i><i class="cd c3"></i><i class="cd c1"></i>')}</div>` : '');
 
   // ---------- events ----------
   function change(k, v) {
@@ -3057,7 +3162,8 @@ const PD = (() => {
     menu();
   }
   function click(e) {
-    if (P3.isOpen()) return; // the other Pusoy uses the same layer
+    if (e.target.closest('[data-p=nudge]')) { SFX.click(); netSend({ t: 'nudge' }); slowAt = 0; return showSlow(); }
+    if (P3.isOpen() || CG.isOpen()) return; // the other games use the same layer
     const c = e.target.closest('#pd .hand .card'), b = e.target.closest('[data-p]');
     if (c) { const x = +c.dataset.c; if (G.phase === 'over' || W()) return; return tap(x); }
     if (!b) return; const k = b.dataset.p;
@@ -3070,7 +3176,7 @@ const PD = (() => {
     if (k === 'info' || k === 'log') { if (chat.open) openChat(false); tab = tab === k ? '' : k; draw(); }
     if (k === 'next') round(); if (k === 'result') result(); if (k === 'menu') menu(); if (k === 'rules') rules(); if (k === 'leave') live ? askLeave() : pOn() ? pLeave() : showHome();
     if (k === 'ready') { netNext(); if (b.classList.contains('btn')) { b.disabled = true; b.firstChild.textContent = 'Starting'; } }
-    if (k === 'chat') openChat(!chat.open); if (k === 'sit') takeSeat(); if (k === 'wleave') askLeave(); if (k === 'nudge') { netSend({ t: 'nudge' }); slowAt = 0; showSlow(); }
+    if (k === 'chat') openChat(!chat.open); if (k === 'sit') takeSeat(); if (k === 'wleave') askLeave();
     if (k === 'gift') coinDo('gift'); if (k === 'coins') live ? showMyCoins() : pJun();
     if (['n', 'way', 'less', 'more'].includes(k)) change(k, b.dataset.v);
   }
@@ -3312,7 +3418,7 @@ const P3 = (() => {
     ${G && (G.n !== o.n || G.mode !== o.mode || G.bet !== o.bet) ? '<p class="small">This starts with the next round.</p>' : ''}`}
     <label ${live ? 'hidden' : ''}>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
     <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
-    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-x="rules">Open</button></label><label>Version <span class="mono">v3.12</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-x="rules">Open</button></label><label>Version <span class="mono">v3.13</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
   }
 
   // ---------- events ----------
@@ -3365,7 +3471,187 @@ const P3 = (() => {
   return { fresh, sync, off, nope, live: () => live, create, room, partRows, rules: () => ({ ...C, split: [...C.split] }), min: () => R.minCoins(C), payText, table: () => (live && G ? { phase: G.phase, players: G.names.map((name, i) => ({ name, chips: (G.after || G.coins)[i] })) } : null), on: active, isOpen: () => on, over: () => !!G && G.phase === 'over', cutOff: () => !!G && G.phase === 'play', draw, choose, back, hide, save, load, fair, entry: cost, logo: () => `<div class="hl0 hl2">${logo}</div>`, drop: () => { hide(); G = null; auto = []; last = []; }, coins: n => { if (G && on) { G.coins[0] = n; draw(); } } };
 })();
 // The table against computers that is open now: Pusoy, or else Pusoy Dos
-const openTable = () => (P3.isOpen() ? P3 : PD);
+const openTable = () => (CG.isOpen() ? CG : P3.isOpen() ? P3 : PD);
+
+function keepTongits() { if (S && !net.on) { solo = { ...solo, S, order, secrets }; S = null; } } // another table opens: put the Tong-its round aside
+// ---------- Color Game (perya): the table on phones, against Mang Jun and the computer, and online ----------
+// Rules and computer players are in color.js. It uses the same layer (#pd) as Pusoy Dos and Pusoy.
+// S is a match from color.js, on this phone or as the server sends it: seat 0 is me. The result is known first, the dice only show it.
+const CG = (() => {
+  const C = ColorEngine, SOLO = ['You', 'Cardo', 'Boyet', 'Birut', 'Lito', 'Nene'], RING = ['#ffd23f', '#ff8a3d', '#7df0a5', '#f58adf', '#8ecbff', '#d9a6ff'], CHIP = ['#1f6fe0', '#138333', '#e06d00', '#7a2fc4'], FALL = 1900;
+  let S = null, on = false, live = false, parked = null, tab = '', T = [], step = 'bet'; // step: bet, sent (my chips are down), fall (the dice roll), done
+  let mine = Array(6).fill(0), undoL = [], last = null, chip = 0, was = null, next = null; // was: everybody's coins before the dice fell. next: news from the server that has to wait for the dice
+  const spin = [[90, 0], [180, 0], [-90, 0]], top3 = [0, 3, 1];
+  const W = () => live && watching(), later = (f, ms) => T.push(setTimeout(() => on && f(), ms)), stop = () => { T.forEach(clearTimeout); T = []; };
+  const el = q => $('pd').querySelector(q), put = (q, h) => { const e = el(q); if (e && e.innerHTML !== h) e.innerHTML = h; }, short = n => (n < 1000 ? '' + n : (n / 1000 + '').slice(0, 4) + 'k'), coin = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
+  const logo = `<svg class="lg" viewBox="0 0 170 44" role="img" aria-label="Color Game"><text x="85" y="28" text-anchor="middle" textLength="158" lengthAdjust="spacingAndGlyphs" transform="rotate(-3 85 22)" font-family="'Baloo 2',Nunito,sans-serif" font-weight="800" font-size="30" font-style="italic" fill="#fff">${[...'Color'].map((c, i) => `<tspan fill="${['#ff5a68', '#6fa8ff', '#5fe08a', '#ffd83a', '#ff9fd0'][i]}">${c}</tspan>`).join('')} Game</text><path d="M24 38C58 32 112 31 156 33c-40 1-84 3-122 9-6 0-13-2-10-4z" fill="#ffd23f"/></svg>`;
+  const flags = `<svg class="flags" viewBox="0 0 393 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q98 30 196 12T393 6" fill="none" stroke="#fff9" stroke-width="1.500"/>${Array.from({ length: 17 }, (_, i) => { const x = 8 + i * 23, u = x < 196 ? x / 196 : (x - 196) / 197, y = x < 196 ? 4 * (1 - u) ** 2 + 60 * u * (1 - u) + 12 * u * u : 12 * (1 - u) ** 2 - 12 * u * (1 - u) + 6 * u * u; return `<path d="M${x - 8} ${y.toFixed(1)}h16l-8 17z" fill="var(--c${[0, 3, 1, 4, 2, 5][i % 6]})"/>`; }).join('')}</svg>`;
+  // Six faces: the four of the other games, and two more
+  const face = i => { const a = i % 6; return a < 2 ? avatarPhone(a) : a === 2 ? PD.face(3) : a === 3 ? avatarPhone(2) : a === 4 ? PD.face(3).replace('#b8f0c4', '#cfe3ff').replace('#ff8a3d', '#2c86f3').replace(/<g fill="none" stroke="#33211c" stroke-width="1.600">.*?<\/g>/, '') : avatarPhone(2).replace('#f9a8dc', '#ffe0a3').replace('#b44fd0', '#ff5a68'); };
+  const opt0 = () => { const o = settings.color || {}; return { ...C.cleanRules(o), turns: !!o.turns }; }, opt = () => (LR.in && !live ? { ...C.cleanRules(LR.opt), turns: true } : opt0()), setOpt = o => { settings.color = { ...opt0(), ...o }; saveLocal(); };
+  const active = () => settings.game === 'color' && isPhone(), NM = i => S.players[i].name, bankMe = () => S.bank === 0 && !W(), spent = () => C.sum(mine), left = () => Math.min(S.limit, S.players[0].chips) - spent(), everyone = () => S.players.map((_, i) => i);
+
+  // ---------- a round against the computer. S.bank is -1 when Mang Jun is the bangka ----------
+  function fresh() { S = null; round(); }
+  function round() {
+    if (meetGo && goMeet()) return; const c = opt(); if (!pEnough(C.unit(c.max), round)) return; stop();
+    const me = pOn() ? PW.coins : S ? S.players[0].chips : 1000, start = C.startCoins(c), poor = [];
+    if (!S || S.players.length !== c.n || S.max !== c.max || S.bank < 0 === c.turns) { const old = S; S = C.createMatch({ names: SOLO.slice(0, c.n), rules: c, bank: c.turns ? 1 : -1 }); S.players.forEach(p => { p.chips = start; }); if (old) S.players[0].wins = old.players[0].wins; }
+    S.players[0].chips = pOn() ? me : Math.max(me, c.max); S.players.forEach((p, i) => { if (i && p.chips < c.max) { p.chips += start; poor.push(p.name); } });
+    C.startRound(S); begin(); if (poor.length) toast(`New practice coins (+${fmt(start)}): ${poor.join(', ')}`);
+    everyone().slice(1).filter(i => !S.players[i].ready).sort(() => Math.random() - 0.5).forEach((i, k) => later(() => { botBet(i); draw(); go(); }, (500 + k * 650 + Math.random() * 500) / settings.speed));
+  }
+  const botBet = i => { if (S.phase === 'bet' && !S.players[i].ready) C.apply(S, i, C.chooseAction(S, i, 'normal')); }, bots = () => everyone().slice(1).forEach(botBet);
+  function begin() { // a new round, here or online
+    step = 'bet'; mine = Array(6).fill(0); undoL = []; was = null; next = null; if (!on) show(); else draw(); reset(); SFX.click();
+  }
+  function go() { if (live || S.phase !== 'roll' || step === 'fall' || step === 'done' || S.bank === 0) return; later(rollNow, 900 / settings.speed); } // a computer is the bangka, and everybody is ready
+  function rollNow() { if (S.phase !== 'roll') return; was = S.players.map(p => p.chips); C.apply(S, Math.max(0, S.bank), { type: 'roll' }); fall(); }
+  function main() { // the big button
+    if (W()) return; if (step === 'done') return again(); if (step === 'fall') return;
+    if (live) { if (bankMe()) return S.phase === 'roll' && netAct({ type: 'roll' }); if (step !== 'bet' || S.phase !== 'bet' || !netAct({ type: 'bet', bets: mine })) return; step = 'sent'; if (spent()) last = [...mine]; SFX.group(); return draw(); }
+    if (bankMe()) { stop(); bots(); return rollNow(); } if (step !== 'bet' || S.bank < 0 && !spent()) return;
+    if (spent()) last = [...mine]; C.apply(S, 0, { type: 'bet', bets: [...mine] }); if (S.bank < 0) { stop(); bots(); return rollNow(); } step = 'sent'; SFX.group(); draw(); go();
+  }
+  function again() { if (!live) { stop(); return round(); } if (!net.room.ready.includes(0)) netNext(); }
+  // ---------- the dice ----------
+  const FACE = [[90, 0], [-90, 0], [0, 0], [180, 0], [0, -90], [0, 90]], upTo = (now, to, more) => { let v = to; while (v < now + more) v += 360; return v; }; // which turn brings a color on top
+  function turnDice(res, fly) { res.forEach((k, i) => { spin[i] = [upTo(spin[i][0], FACE[k][0], fly ? 500 + i * 90 : 0), upTo(spin[i][1], FACE[k][1], fly ? 360 : 0)]; top3[i] = k; const c = el(`.die${i} .cube`); c.style.transform = `rotateX(${spin[i][0]}deg) rotateZ(${spin[i][1]}deg)`; [...c.children].forEach((e, n) => e.classList.toggle('t', n === k)); }); }
+  const dice = cls => { document.querySelectorAll('#pd .die').forEach(d => { d.classList.remove('up', 'fall', 'rest'); d.classList.add(cls); }); el('.box3').classList.toggle('rolling', cls !== 'up'); };
+  function reset() { dice('up'); }
+  function fall() {
+    stop(); step = 'fall'; SFX.shuffle(); draw(); dice('fall'); turnDice(S.result.res, true); [800, 1000, 1200].forEach(t => later(() => SFX.discard(), t)); later(done, FALL);
+  }
+  function done() {
+    step = 'done'; was = null; dice('rest'); const g = S.result.got[0], x = next; next = null; if (!W() && (g || C.sum(S.players[0].bets))) (g >= 0 ? SFX.win : SFX.lose)();
+    if (live) { if (x) { S = x; } draw(); if (isBroke()) broke(); return; }
+    soloOver('color', g, fair(), S.players[0], g); draw(); later(() => { if (!document.hidden && !dlgKind) round(); else later(waitMore, 1000); }, 5000);
+  }
+  function waitMore() { if (step === 'done' && !live) { if (!document.hidden && !dlgKind) round(); else later(waitMore, 1000); } } // a window is open: the next round waits
+  const fair = () => S.max === 100 && S.bank < 0;
+  function broke() { openDlg(`${countBar()}<h2 id="dlgTitle">No coins left</h2><p class="brk">You have no coins left for the next round.</p><div class="row wide"><button class="btn alt" data-do="close">View table</button><button class="btn gold" data-do="jun">Utang kay Mang Jun</button></div>`, 'color'); }
+
+  // ---------- online ----------
+  function sync(m) {
+    const s = m.s, here = live && on, same = here && S && S.round === s.round && !(m.ev && m.ev.start); s.log = s.log.map(esc);
+    if (!live) { parked = { S, last }; live = true; S = null; last = null; } net.live = true;
+    if (!same) {
+      stop(); S = s; if (s.phase === 'over') { step = 'done'; mine = Array(6).fill(0); show(); turnDice(s.result.res, false); dice('rest'); draw(); if (isBroke()) broke(); return; }
+      begin(); if (s.players[0].ready && s.bank !== 0) { step = 'sent'; draw(); } if (m.ev && m.ev.start) { if (m.ev.news && !net.room.wait) toast(net.room.counts ? 'This round counts: play for coins!' : 'Practice round: coins count with two real people'); if (!W() && s.bank) setTimeout(() => SFX.turn(), 500); } return;
+    }
+    if (step === 'fall') { next = s; return draw(); }
+    if (s.phase === 'over' && S.phase !== 'over') { was = S.players.map(p => p.chips); S = s; if (dlgKind === 'color') closeDlg(); return fall(); }
+    const ready = S.phase === 'bet' && s.phase === 'roll'; S = s; if (step === 'bet' && s.players[0].ready && s.bank !== 0) step = 'sent'; if (ready && bankMe()) SFX.turn(); draw();
+  }
+  function off() { hide(); if (live) { live = false; ({ S, last } = parked); parked = null; step = 'bet'; next = was = null; } }
+  function nope() { if (live && S && step === 'sent' && S.phase === 'bet' && !S.players[0].ready) { step = 'bet'; draw(); } } // the server said no
+  setInterval(() => { if (live && on && step === 'bet' && S.phase === 'bet' && S.bank && !W() && spent() && net.clock && net.clock.end - Date.now() < 1500) main(); }, 300); // my chips are down: don't let the time run out
+  const leaving = () => (S.bank === 0 ? `You’re the bangka. The dice still roll${net.room.counts ? ', <b>with your coins</b>' : ''}. After that you pay nothing more.` : C.sum(S.players[0].bets) ? `The chips you put down still play${net.room.counts ? ', win or lose' : ''}. After that you pay nothing more.` : 'You have no chips on the table, so it costs nothing.');
+
+  // ---------- opening and leaving ----------
+  function show() {
+    clearTimeout(aiTimer); clearTimeout(resultTimer); clearTimeout(dealTimer); keepTongits(); PD.hide(); P3.hide(); on = true; closeDlg(); $('home').hidden = true; $('pd').hidden = false; shell(); draw();
+  }
+  function hide() { if (!on) return; on = false; stop(); $('pd').hidden = true; $('pd').className = ''; }
+  function leave() { if (live) return askLeave(); if (step === 'fall') { stop(); done(); } if (!pOn()) return showHome(); pGone(); } // before the dice roll the chips just come back
+
+  // ---------- drawing ----------
+  function shell() {
+    $('pd').className = 'cg n' + S.players.length;
+    $('pd').innerHTML = `<header class="top"><div class="tb"><button data-cg="menu" aria-label="Menu">${$('nMenu').innerHTML}</button>${logo}<button class="wal" data-cg="coins" aria-label="My coins"><span class="chip"></span><span class="mc"></span></button><button class="gift ${$('nGift').classList.contains('new') ? 'new' : ''}" data-cg="gift" aria-label="Gifts">${$('nGift').innerHTML}</button></div><button class="pot pdpay" data-cg="menu"></button></header>
+    <section class="cgt" aria-label="Table">${flags}<div class="cgo"></div><div class="stage"><div class="cgj"></div><div class="box3"><div class="gate"></div><div class="tray"></div>${[0, 1, 2].map(i => `<div class="die die${i} up" style="--x:${i - 1};--j:${[14, -18, 10][i]}px;--y:${[-14, 9, 20][i]}deg"><div class="eye2"><div class="cube" style="transform:rotateX(${spin[i][0]}deg) rotateZ(${spin[i][1]}deg)">${C.COLORS.map((_, k) => `<i class="c${k} ${top3[i] === k ? 't' : ''}"></i>`).join('')}</div></div></div>`).join('')}</div><div class="cgw"></div></div></section>
+    <div class="cgs" role="status" aria-live="polite"></div><div class="mat"></div>
+    <div class="cgb"><div class="slow pslow"></div><div class="wbar">${EYE}<div><b>You’re watching</b><span class="wt"></span></div><button class="btn gold wsit" data-cg="sit">Sit down</button><button class="btn alt" data-cg="wleave">Leave</button></div><div class="chips"></div><nav class="cga" aria-label="Actions"><button class="act hgrey" data-cg="back">Take back</button><button class="act hviolet" data-cg="same">Same bet</button><button class="act cgr" data-cg="main"></button></nav></div>
+    <div class="pdside"><div class="pdbox"></div><div class="tabs pdtabs ${live || LR.in ? 'three' : ''}"><button data-cg="info">Game info</button><button data-cg="log">Activity</button>${live ? '<button data-cg="chat" class="pchat"></button>' : LR.in ? LR.tab() : ''}</div></div>`;
+  }
+  const dots = res => res.map(c => `<i class="c${c}"></i>`).join('');
+  function status() {
+    if (live && net.room.idle) return '<b>You’re away.</b> Tap anywhere to play'; const n = S.players.filter(p => !p.ready).length, w = W(), B = S.bank;
+    if (step === 'fall') return 'Rolling…';
+    if (step === 'done') { const R = S.result, g = R.got[0], t = R.m.includes(3) ? `<b>${C.COLORS[R.res[0]]} three times!</b>` : [...new Set(R.res)].map(c => C.COLORS[c] + (R.m[c] > 1 ? ' ×2' : '')).join(', ') + '.', played = B === 0 || C.sum(S.players[0].bets); return `${dots(R.res)} ${t} ${w || !played ? '' : g > 0 ? `<b>You win ${fmt(g)}!</b>` : g < 0 ? `You lose ${fmt(-g)}` : 'No win, no loss'}`; }
+    if (w) return S.phase === 'roll' ? `<b>${esc(NM(B))}</b> rolls the dice` : 'Everybody puts chips down';
+    if (B === 0) return S.phase === 'roll' ? '<b>You’re the bangka:</b> roll the dice!' : live ? `<b>You’re the bangka.</b> ${n === 1 ? 'One player is' : n + ' players are'} still choosing` : '<b>You’re the bangka.</b> Roll when you’re ready';
+    if (step === 'sent') return S.phase === 'roll' ? `<b>${esc(NM(B))}</b> rolls the dice…` : `Waiting for ${n === 1 ? `<b>${esc(NM(S.players.findIndex(p => !p.ready)))}</b>` : 'the others'}…`;
+    if (spent()) return left() ? `Add more, or <b>${B < 0 ? 'roll the dice' : 'tap Ready'}</b>` : `That’s the highest bet. <b>${B < 0 ? 'Roll the dice' : 'Tap Ready'}</b>`;
+    return S.limit < S.max ? `Highest bet now <b>${fmt(S.limit)}</b>: ${esc(NM(B))} can’t pay more` : '<b>Pick a chip</b>, then tap your colors';
+  }
+  let clockKey = '', clockHTML = '';
+  function clock() { // the time bar. Only made again when the server's clock changed, so it doesn't jump
+    if (!live || !net.clock || step === 'fall') return clockKey = clockHTML = ''; const k = Math.round(net.clock.end / 700) + '|' + net.clock.total; if (k !== clockKey) { clockKey = k; clockHTML = countBar(); } return clockHTML;
+  }
+  function draw() {
+    if (!on || !S) return; const w = W(), end = step === 'done', R = S.result, N = live ? net.room.seats : [], coins = i => (was ? was[i] : S.players[i].chips), open = step === 'bet' && S.phase === 'bet' && S.bank !== 0 && !w, my = step === 'bet' && !w ? mine : S.players[0].bets;
+    document.body.classList.toggle('watch', w); const gain = v => (end && v ? `<span class="gain ${v < 0 ? 'no' : ''}">${coin(v)}</span>` : ''), av = i => `<span class="av" style="--p:${RING[i % 6]}">${face(i)}</span>`;
+    put('.mc', w ? (purse.coins !== null ? fmt(purse.coins) : '…') : fmt(coins(0) - (step === 'bet' ? spent() : step === 'done' ? 0 : C.sum(S.players[0].bets)))); const all = S.players.reduce((a, p) => a + C.sum(p.bets), 0);
+    put('.pdpay', S.bank === 0 || w ? `<h2>On the table</h2><strong>${fmt(all)}</strong>` : `<h2>Your bet</h2><strong>${fmt(C.sum(my))}</strong><span class="pptbl">Max ${fmt(S.limit)}</span>`);
+    put('.cgo', everyone().filter(i => i || w).reverse().map(i => { const x = N[i], gone = x && x.kind === 'human' && !x.on; return `<div class="op ${S.players[i].ready && i !== S.bank && !end && step !== 'fall' ? 'rdy' : ''} ${i === S.bank ? 'isb' : ''}">${live ? sayHTML(i) : ''}${av(i)}${gain(end && R.got[i])}${i === S.bank ? '<span class="bk">Bangka</span>' : gone ? `<span class="bk off">${x.left ? 'Left' : 'Away'}</span>` : ''}<b>${esc(NM(i))}</b><small>${fmt(coins(i))}${x && x.owes ? noteTag : ''}</small></div>`; }).join(''));
+    put('.cgj', S.bank < 0 ? `${gain(end && R.jun)}${junBust(end && R.jun < 0 ? 'smile' : 'laugh')}<span class="bk">Bangka</span>` : `${S.bank === 0 ? gain(end && R.got[0]) : ''}<span class="av" style="--p:#ffd23f">${face(S.bank)}</span><span class="bk">${S.bank || w ? esc(NM(S.bank)) : 'You'}</span>`);
+    const V = live ? net.room.viewers || [] : []; put('.cgw', live && !w ? `${V.length ? `<small>${EYE}${V.length}</small>` : ''}${N.filter(x => x.next).map(x => `<small><b>${esc(x.next)}</b> is next</small>`).join('')}${sayHTML('w')}` : '');
+    put('.cgs', `${clock()}<span>${status()}</span>`);
+    put('.mat', C.COLORS.map((n, c) => { const m = end ? R.m[c] : -1, O = everyone().filter(i => (i || w) && S.players[i].bets[c]); return `<button class="sq c${c} ${m > 0 ? 'hit' : m === 0 ? 'lose' : ''}" data-cg="put" data-c="${c}" ${open ? '' : 'disabled'} aria-label="${n}, your bet ${my[c]}"><span class="nm">${n}</span>${m > 0 ? `<span class="x">×${m}</span>` : ''}${!w && my[c] ? `<span class="chp mine">${short(my[c])}</span>` : ''}<span class="oth ${O.length > 2 ? 'many' : ''}">${O.map(i => `<span>${av(i)}${short(S.players[i].bets[c])}</span>`).join('')}</span></button>`; }).join(''));
+    const L = C.chips(S.max); if (open && L[chip] > left() + spent()) chip = Math.max(0, L.findLastIndex ? L.findLastIndex(x => x <= left() + spent()) : 0);
+    put('.chips', S.bank === 0 && !w ? '<em>The others bet, you pay or collect</em>' : L.map((v, i) => `<button class="chp" style="--k:${CHIP[i]}" data-cg="chip" data-i="${i}" aria-pressed="${chip === i}" aria-label="Chip ${v}" ${open && v > left() ? 'data-no="1"' : ''}>${short(v)}</button>`).join(''));
+    const dis = (k, v) => { el(`[data-cg=${k}]`).disabled = v; }, b = el('.cgr'), wait = live && end && net.room.ready.includes(0), lab = end ? (wait ? 'Starting' : live ? `<span>Next · <span data-count>${secs()}</span></span>` : 'Next round') : S.bank === 0 || S.bank < 0 ? 'Roll!' : step === 'sent' || step === 'fall' ? 'Ready ✓' : spent() ? 'Ready' : live || S.bank > 0 ? 'Skip' : 'Ready';
+    dis('back', !open || !spent()); dis('same', !open || spent() > 0 || !last || C.sum(last) > left()); if (end && live && !wait ? !b.querySelector('[data-count]') : b.innerHTML !== lab) b.innerHTML = lab; b.disabled = w || step === 'fall' || step === 'sent' || wait || !end && (S.bank === 0 ? live && S.phase !== 'roll' : S.bank < 0 ? !spent() : !open);
+    b.className = 'act cgr ' + (end ? 'hblue' : S.bank <= 0 ? 'red' : spent() ? 'hgreen' : 'hgrey') + (!b.disabled && !end && (S.bank === 0 || spent()) ? ' lit' : '');
+    if (w) { const v = net.room.viewer, free = v && net.room.free; put('.wt', !v ? 'You sit down when this round ends' : free ? 'A seat is free!' : 'The table is full'); el('.wsit').hidden = !free; }
+    if (live) { put('.pchat', `Chat${chat.unread ? `<i class="un">${chat.unread}</i>` : ''}`); el('.pchat').setAttribute('aria-expanded', chat.open); $('cTurn').hidden = !(open || bankMe() && S.phase === 'roll'); }
+    el('.pdside').dataset.open = tab; put('.pdbox', tab === 'info' ? [...(live ? [['Room', net.code]] : []), ['Round', S.round], ['Players', S.players.length], ['Bangka', S.bank < 0 ? 'Mang Jun' : esc(NM(S.bank))], ['Highest bet', fmt(S.max)], ...(S.limit < S.max ? [['This round', fmt(S.limit)]] : []), ['Your color pays', '×1, ×2 or ×3'], ...(w ? [] : [['Your wins', S.players[0].wins]])].map(([a, x]) => `<div class="kv"><span>${a}</span>${x}</div>`).join('') : tab === 'log' ? S.log.slice(step === 'fall' ? -12 : -10, step === 'fall' ? -2 : undefined).reverse().map(x => `<p>${x}</p>`).join('') : '');
+  }
+
+  // ---------- windows ----------
+  function rules() {
+    const row = (L, t, no) => `<div>${dots(L)}<span class="${no ? 'm' : 'p'}">${t}</span></div>`;
+    openDlg(`<h2 id="dlgTitle">How to play Color Game</h2><p>The game of six colors and three dice from the perya.</p><ul><li>Pick a chip and tap <b>one color or more</b>. Then the three dice roll.</li><li>The color <b>on top</b> of each die counts.</li><li>Your color doesn’t come up? Those chips are gone.</li></ul><h3>You put 10 on Red</h3><div class="cgx">${row([0, 1, 3], 'You win 10')}${row([0, 0, 2], 'You win 20')}${row([0, 0, 0], 'You win 30')}${row([1, 4, 5], 'You lose 10', 1)}</div><h3>The bangka</h3><ul><li>The bangka pays the winners and keeps the lost chips.</li><li>Alone, Mang Jun is the bangka. In Settings you can take turns with the computers.</li><li>In a room with friends, <b>everybody takes a turn</b> as the bangka and rolls the dice.</li><li>The highest bet goes down when the bangka has few coins, so the bangka can always pay. With too few coins your turn is skipped.</li><li>Good to know: the bangka has a small advantage, about 8 of every 100 coins.</li></ul><h3>Coins</h3><ul><li>With friends you play with the coins in your wallet, the same ones as in the other games. You have 25 seconds to put your chips down. Against the computer you play with practice coins. Rounds against Mang Jun with a highest bet of 100 count for the practice leaderboard.</li></ul><div class="row"><button class="btn" data-do="close">Got it</button></div>`, 'rules');
+  }
+  function menu() {
+    const o = opt(), seg = (k, L, cur) => `<div class="seg s${L.length}" role="group">${L.map(([v, t]) => `<button data-cg="${k}" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`, room = live || LR.in;
+    openDlg(`<h2 id="dlgTitle">Settings</h2><button class="btn leave" data-cg="leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Leave table</button><div class="set">${room ? `<h3>Room ${esc(live ? net.code : LR.code)}</h3><label>Highest bet <span class="mono">${fmt(S.max)}</span></label><label>My coins <button class="tool" data-do="purse">Open</button></label>` : `<h3>Who is the bangka?</h3>
+    ${seg('turns', [[0, 'Mang Jun'], [1, 'Take turns']], +o.turns)}<h3>Players</h3>${seg('n', [2, 3, 4, 5, 6].map(x => [x, x]), o.n)}
+    <div class="pay1"><label>Highest bet<small>Chips of ${C.chips(o.max).map(fmt).join(', ').replace(/, (\S+)$/, ' and $1')}</small></label><button data-cg="less" aria-label="Less">−</button><output>${fmt(o.max)}</output><button data-cg="more" aria-label="More">+</button></div>
+    ${S && (S.players.length !== o.n || S.bank < 0 === o.turns || S.max !== o.max) ? '<p class="small">This starts with the next round.</p>' : ''}`}
+    <label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
+    <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label hidden>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label hidden>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-cg="rules">Open</button></label><label>Version <span class="mono">v3.13</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+  }
+
+  // ---------- events ----------
+  const stepUp = (x, up) => C.cleanMax(up ? x + (x >= 1000 ? 500 : x >= 200 ? 100 : x >= 100 ? 50 : 10) : x - (x > 1000 ? 500 : x > 200 ? 100 : x > 100 ? 50 : 10));
+  function change(k, v) { const o = opt0(); if (k === 'n') setOpt({ n: +v }); if (k === 'turns') setOpt({ turns: v === '1' }); if (k === 'less' || k === 'more') setOpt({ max: stepUp(o.max, k === 'more') }); menu(); const b = $('sheet').querySelector(v === undefined ? `[data-cg=${k}]` : `[data-cg=${k}][data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); }
+  function putChip(c) {
+    if (step !== 'bet') return; const v = C.chips(S.max)[chip]; if (v > left()) { SFX.bad(); return toast(S.players[0].chips - spent() < v ? `You have ${fmt(S.players[0].chips - spent())} coins left` : `The highest bet is ${fmt(S.limit)}`); }
+    mine[c] += v; undoL.push([c, v]); SFX.pick(); draw();
+  }
+  function click(e) {
+    const b = e.target.closest('[data-cg]'); if (!b || b.disabled || !on) return; const k = b.dataset.cg;
+    if (k === 'put') return putChip(+b.dataset.c); if (k === 'main') return main(); SFX.click();
+    if (k === 'chip') { chip = +b.dataset.i; draw(); } if (k === 'back') { const u = undoL.pop(); if (u) mine[u[0]] -= u[1]; draw(); } if (k === 'same') { mine = [...last]; undoL = last.map((v, c) => [c, v]).filter(x => x[1]); draw(); }
+    if (k === 'info' || k === 'log') { if (chat.open) openChat(false); tab = tab === k ? '' : k; draw(); } if (k === 'chat') openChat(!chat.open); if (k === 'sit') takeSeat(); if (k === 'wleave') askLeave(); if (k === 'leave') { closeDlg(); leave(); }
+    if (k === 'rules') rules(); if (k === 'menu') menu(); if (k === 'gift') coinDo('gift'); if (k === 'coins') live ? showMyCoins() : pJun(); if (['n', 'turns', 'less', 'more'].includes(k)) change(k, b.dataset.v);
+  }
+  $('pd').addEventListener('click', click); $('sheet').addEventListener('click', e => { if (e.target.closest('[data-cg]')) click(e); });
+
+  // ---------- create a room ----------
+  const TBL = { Small: 50, Normal: 100, Big: 500 }; let Q = { n: 4, max: 100 }, own = false; const kind = () => (own ? 'Custom' : Object.keys(TBL).find(t => TBL[t] === Q.max) || 'Custom');
+  function create() {
+    if (settings.cgRoom && !create.used) Q = C.cleanRules(settings.cgRoom); create.used = 1; const name = $('hName') ? $('hName').value : null;
+    const seg = (cls, k, L, cur) => `<div class="seg ${cls}" role="group">${L.map(([v, t]) => `<button data-h="${k}" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
+    home(`<h2>Create a room</h2>${nameField()}${kindSeg()}${timerRow()}<h3 class="cgh">Players</h3>${seg('s5', 'cgn', [2, 3, 4, 5, 6].map(x => [x, x]), Q.n)}<h3 class="cgh">Table</h3>${seg('four', 'cgtable', [...Object.keys(TBL), 'Custom'].map(t => [t, t]), kind())}
+      <div class="pays"><div class="pay1"><label for="cgAmt">Highest bet<small id="cgEx"></small></label><button data-h="cgless" aria-label="Less">−</button><input id="cgAmt" inputmode="numeric" value="${Q.max}"><button data-h="cgmore" aria-label="More">+</button></div></div><p class="hs">Everybody takes a turn as the bangka and rolls the dice.</p>
+      <div id="hMin"></div><p class="hn" id="hErr"></p><div class="h2 stick"><button class="act hgrey" data-h="home">Back</button><button class="act hviolet" data-h="docreate">Create room</button></div>`);
+    if (name !== null) $('hName').value = name; amount(Q.max, true);
+  }
+  function amount(v, typing) {
+    Q.max = C.cleanMax(v); if (!typing) { own = false; $('cgAmt').value = Q.max; } $('cgEx').textContent = 'Chips of ' + C.chips(Q.max).map(fmt).join(', '); $('home').querySelectorAll('[data-h=cgtable]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === kind())); drawMin();
+  }
+  function room(k, b) {
+    const v = b.dataset.v; if (k === 'cgless' || k === 'cgmore') { own = false; return amount(stepUp(Q.max, k === 'cgmore')); } if (k === 'cgn') Q.n = +v; if (k === 'cgtable') { own = v === 'Custom'; if (TBL[v]) Q.max = TBL[v]; }
+    create(); if (k === 'cgtable' && own) { $('cgAmt').focus(); $('cgAmt').select(); } else $('home').querySelector(`[data-h=${k}][data-v="${v}"]`).focus({ preventScroll: true });
+  }
+  $('home').addEventListener('input', e => { if (e.target.id === 'cgAmt') { own = false; amount(e.target.value, true); } }); $('home').addEventListener('change', e => { if (e.target.id === 'cgAmt') amount(e.target.value); });
+  return { fresh, sync, off, nope, hide, draw, create, room, face, leaving, live: () => live, isOpen: () => on, on: active, rules: () => ({ ...Q }), min: () => C.minCoins(Q), payText: r => `Highest bet ${fmt(r.max)}`, logo: () => `<div class="hl0 hl2">${logo}</div>`,
+    table: () => (live && S ? { phase: S.phase, players: S.players } : null), over: () => !S || step === 'done' || step === 'bet' && !spent(), cutOff: () => false, back: fresh, fair, entry: () => (S && on && step === 'bet' ? 0 : C.unit(opt().max)), drop: () => { hide(); S = null; }, coins: n => { if (S && on && !live) { S.players[0].chips = n; draw(); } } };
+})();
 // ---------- Ayuda ni Cong: the daily free coins ----------
 // A joke about where public money goes. Cong, Mayor and Kap are invented; never make them look like a real person.
 // The server gives the coins (server/bank.js), always 500. The 5,000 and the kickbacks only exist in this window.
@@ -3505,8 +3791,8 @@ function showCreate() {
   drawMin();
 }
 function drawMin() {
-  const pd = !!$('pdAmt'), p3 = !!$('p3Amt'), m = p3 ? P3.min() : pd ? PD.min() : minOf(pays), have = purse.coins;
-  $('hMin').innerHTML = `<b>${fmt(m)} coins to sit down</b><small>${p3 && P3.rules().mode === 'bang' ? 'Enough to be the bangka and pay everybody double.' : 'Enough for two unlucky rounds.'}${have === null ? '' : have < m ? ` You have ${fmt(have)}: Mang Jun can help.` : ` You have ${fmt(have)}.`}</small>`;
+  const pd = !!$('pdAmt'), p3 = !!$('p3Amt'), cg = !!$('cgAmt'), m = cg ? CG.min() : p3 ? P3.min() : pd ? PD.min() : minOf(pays), have = purse.coins;
+  $('hMin').innerHTML = `<b>${fmt(m)} coins to sit down</b><small>${p3 && P3.rules().mode === 'bang' ? 'Enough to be the bangka and pay everybody double.' : cg ? 'Enough for two full bets.' : 'Enough for two unlucky rounds.'}${have === null ? '' : have < m ? ` You have ${fmt(have)}: Mang Jun can help.` : ` You have ${fmt(have)}.`}</small>`;
 }
 const kindOf = p => Object.keys(TABLES).find(t => PAYS.every(([k], i) => p[k] === TABLES[t][i])) || 'Custom';
 function setPay(k, v, typing) {
@@ -3520,6 +3806,7 @@ $('home').addEventListener('change', e => { if (e.target.id.startsWith('p-')) se
 // ---------- the table's amounts, seen before sitting down and in the waiting room ----------
 const noteTag = '<span class="ntag" role="img" aria-label="Has utang" title="Has utang"><svg viewBox="0 0 20 20"><rect x="3" y="2" width="14" height="16" rx="2.500" fill="#fff6dd" stroke="#e23b3b" stroke-width="2"/><path d="M7 7h7M7 10h7M7 13h4" stroke="#6b7280" stroke-width="1.600" stroke-linecap="round"/></svg></span>';
 const payTable = r => {
+  if (r.max) return `<div class="ptab"><dl class="pdl"><div><dt>Highest bet</dt><dd>${fmt(r.max)}</dd></div><div><dt>You win</dt><dd>×1, ×2, ×3</dd></div><div><dt>Bangka</dt><dd>Takes turns</dd></div></dl><p><b>${fmt(ColorEngine.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`;
   if (r.mode) return `<div class="ptab"><dl class="pdl"><div><dt>Version</dt><dd>${r.mode === 'all' ? 'Normal' : 'Bangkaan'}</dd></div><div><dt>Bet</dt><dd>${fmt(r.bet)}</dd></div>${r.mode === 'all' ? `${P3.partRows(r)}<div><dt>Luck</dt><dd>${r.luck ? 'On' : 'Off'}</dd></div>` : `<div><dt>Double</dt><dd>${fmt(r.bet * 2)}</dd></div>`}</dl><p><b>${fmt(RowsEngine.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`;
   if (r.way) { const p = PD.payText(r); return `<div class="ptab"><dl class="pdl"><div><dt>Losers pay</dt><dd>${p[0]}</dd></div><div><dt>${r.way === 'fixed' ? 'Each loser' : 'For each point'}</dt><dd>${fmt(r.way === 'fixed' ? r.fixed : r.point)}</dd></div><div><dt>Last card a 2</dt><dd>Double</dd></div></dl><p><b>${fmt(PusoyEngine.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`; }
   const A = E.amounts(r); return `<div class="ptab"><dl>${PAYS.map(([k, t]) => `<div><dt>${t}</dt><dd>${fmt(A[k])}</dd></div>`).join('')}</dl><p><b>${fmt(E.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`; };
@@ -3547,12 +3834,12 @@ let roomKind = 'private', tables = null, pals = [], invited = new Set(), alertsO
 const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V4h12v12h-4M4 8h12v12H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 const kindSeg = () => `<div class="seg two" role="group" aria-label="Who can join">${[['private', 'Private', 'Only with your link'], ['public', 'Public', 'Anyone can join']].map(([k, t, s]) => `<button data-h="kind" data-k="${k}" aria-pressed="${roomKind === k}">${t}<small>${s}</small></button>`).join('')}</div>`;
 let turnTimer = true; // only the creator of a private room can switch it off
-const timerRow = () => `<div class="pay1 trow" id="tRow" ${roomKind === 'public' ? 'hidden' : ''}><label id="tLab">Turn timer<small>${turnTimer ? (P3.on() ? '60 seconds to set your cards' : '30 seconds for each turn') : 'Take all the time you want'}</small></label><button class="sw" role="switch" aria-checked="${turnTimer}" aria-labelledby="tLab" data-h="timer"><i></i></button></div>`;
+const timerRow = () => `<div class="pay1 trow" id="tRow" ${roomKind === 'public' ? 'hidden' : ''}><label id="tLab">Turn timer<small>${turnTimer ? (CG.on() ? '25 seconds to put your chips down' : P3.on() ? '60 seconds to set your cards' : '30 seconds for each turn') : 'Take all the time you want'}</small></label><button class="sw" role="switch" aria-checked="${turnTimer}" aria-labelledby="tLab" data-h="timer"><i></i></button></div>`;
 const face = i => `<span class="av">${avatar(i)}</span>`;
 function tableCard(t) {
   const n = t.n || 3, free = n - t.people.length, low = purse.coins !== null && purse.coins < t.min;
   return `<li class="tab ${free ? '' : 'full'}"><div class="faces">${Array.from({ length: n }, (_, i) => (t.people[i] ? face((i + (t.f ?? t.code.charCodeAt(0))) % 3) : '<span class="av empty">+</span>')).join('')}</div>
-    <div class="tn"><b>${esc(t.people.join(', '))}</b><small class="gn">${gameName(t)}</small><small>${t.game === 'rows' ? P3.payText(t.rules) : t.game === 'pusoy' ? PD.payText(t.rules).join(' ') : `Hit Pot ${fmt(t.rules.ante)}`} · <span class="${low ? 'low' : ''}">${fmt(t.min)} coins to sit</span></small><small>${free ? `${free} free seat${free > 1 ? 's' : ''}${t.playing ? ' · playing now' : ''}` : `Full · ${t.playing ? 'playing now' : 'starting soon'}${t.viewers ? ` · ${t.viewers} watching` : ''}`}</small></div>
+    <div class="tn"><b>${esc(t.people.join(', '))}</b><small class="gn">${gameName(t)}</small><small>${t.game === 'color' ? CG.payText(t.rules) : t.game === 'rows' ? P3.payText(t.rules) : t.game === 'pusoy' ? PD.payText(t.rules).join(' ') : `Hit Pot ${fmt(t.rules.ante)}`} · <span class="${low ? 'low' : ''}">${fmt(t.min)} coins to sit</span></small><small>${free ? `${free} free seat${free > 1 ? 's' : ''}${t.playing ? ' · playing now' : ''}` : `Full · ${t.playing ? 'playing now' : 'starting soon'}${t.viewers ? ` · ${t.viewers} watching` : ''}`}</small></div>
     ${free ? `<button class="go" data-h="open" data-code="${t.code}" aria-label="Join ${esc(t.people[0])}’s table">Join</button>` : `<button class="go see" data-h="see" data-code="${t.code}" aria-label="Watch ${esc(t.people[0])}’s table">Watch</button>`}</li>`;
 }
 function showJoin(code = '') {
@@ -3564,7 +3851,7 @@ function showJoin(code = '') {
   loadTables();
 }
 async function loadTables() {
-  try { tables = await api('rooms', { pd: isPhone(), rw: isPhone() ? 2 : 0 }); } catch (e) { tables = null; }
+  try { tables = await api('rooms', { pd: isPhone(), rw: isPhone() ? 2 : 0, cg: isPhone() ? 1 : 0 }); } catch (e) { tables = null; }
   const e = $('oTabs'); if (!e) return;
   e.innerHTML = !tables ? `<li class="hs">${noLine()}</li>` : tables.length ? tables.slice().sort((a, b) => (a.people.length === (a.n || 3)) - (b.people.length === (b.n || 3))).map(tableCard).join('') : '<li class="none2"><b>No open tables right now</b>Make a public room and others can join you.<button class="act hviolet" data-h="create">Create room</button></li>';
 }
@@ -3679,8 +3966,8 @@ const chat = { list: [], open: false, unread: 0, said: {} };
 const chatOn = () => net.on && !!net.room;
 function resetChat() { Object.assign(chat, { list: [], open: false, unread: 0, said: {} }); drawChat(); }
 function sayHTML(i) { const x = chat.said[i]; return x && x.until > Date.now() ? `<span class="say ${i === 1 ? 'r' : i === 'w' ? 'w' : ''}">${esc(x.t)}</span>` : ''; }
-const drawSays = () => { if (!net.on || !$('home').hidden) return; if (PD.live()) PD.draw(); else if (P3.live()) P3.draw(); else if (S) renderSeats(); };
-const sideNow = () => { if (PD.live()) PD.draw(); else if (P3.live()) P3.draw(); else if (S) renderSide(); };
+const drawSays = () => { if (!net.on || !$('home').hidden) return; if (PD.live()) PD.draw(); else if (P3.live()) P3.draw(); else if (CG.live()) CG.draw(); else if (S) renderSeats(); };
+const sideNow = () => { if (PD.live()) PD.draw(); else if (P3.live()) P3.draw(); else if (CG.live()) CG.draw(); else if (S) renderSide(); };
 function gotChat(i, t, mine, who = '') { // i: seat as I see it, or 'w' for someone who is watching
   chat.list.push({ watch: i === 'w', name: who, t, mine }); if (chat.list.length > 60) chat.list.shift();
   if (!mine) { if (!chat.open) chat.unread++; chat.said[i] = { t, until: Date.now() + 5000 }; setTimeout(drawSays, 5100); drawSays(); }
@@ -3704,8 +3991,8 @@ if (window.visualViewport) { const v = window.visualViewport, lift = () => $('ch
 let nearby = null, beatAt = 0, beating = false, askedAt = 0, meetGo = null, meetWith = '', fpKind = '', fpT = 0, restAt = 0;
 const seenAsk = new Set(), seenAns = new Set(), toldOf = new Map(); // toldOf: friends I was told about, and until when not again
 const nfaceOf = ref => avatarPhone([...ref].reduce((n, c) => n + c.charCodeAt(0), 0) % 3), nface = ref => `<div class="av">${nfaceOf(ref)}</div>`;
-const gname = g => (g === 'pusoy' ? 'Pusoy Dos' : g === 'rows' ? 'Pusoy' : 'Tong-its'), soloNow = () => !net.on && $('home').hidden, myGame = () => (P3.on() ? 'rows' : PD.on() ? 'pusoy' : 'tongits');
-const minNormal = g => (g === 'rows' ? RowsEngine.minCoins(RowsEngine.cleanRules({})) : g === 'pusoy' ? PusoyEngine.minCoins(PusoyEngine.cleanPay({})) : minOf(asPays(TABLES.Normal)));
+const gname = g => (g === 'pusoy' ? 'Pusoy Dos' : g === 'rows' ? 'Pusoy' : g === 'color' ? 'Color Game' : 'Tong-its'), soloNow = () => !net.on && $('home').hidden, myGame = () => (CG.on() ? 'color' : P3.on() ? 'rows' : PD.on() ? 'pusoy' : 'tongits');
+const minNormal = g => (g === 'color' ? ColorEngine.minCoins(ColorEngine.cleanRules({})) : g === 'rows' ? RowsEngine.minCoins(RowsEngine.cleanRules({})) : g === 'pusoy' ? PusoyEngine.minCoins(PusoyEngine.cleanPay({})) : minOf(asPays(TABLES.Normal)));
 
 // ---------- resting: the free daily limit is used up, or the owner has paused online play ----------
 function gotRest(r) { purse.rest = r ? { at: r.at || 0, seen: Date.now() } : null; }
@@ -3853,7 +4140,7 @@ function soloOver(game, d, fair, me, gain) {
 }
 function showMeet() { // the new room, until both are here
   const R = net.room, H = R.seats.filter(s => s.kind === 'human'), two = H.length > 1, key = 'meet' + H.map(s => s.name + s.on).join(); if (net.shown === key && !$('home').hidden) return; net.shown = key;
-  const f = i => `<div class="av">${R.n === 4 ? PD.face([0, 1, 3, 2][i]) : avatar(i)}</div>`, n = esc(meetWith || 'Your friend');
+  const f = i => `<div class="av">${R.game === 'color' ? CG.face(i) : R.n === 4 ? PD.face([0, 1, 3, 2][i]) : avatar(i)}</div>`, n = esc(meetWith || 'Your friend');
   home(`<h2>New online room</h2><div class="duo"><div>${f(0)}<b>You</b></div>${two ? R.seats.map((s, i) => (i && s.kind === 'human' ? `<div>${f(i)}<b>${esc(s.name)}</b></div>` : '')).join('') : `<div class="dim">${f(1)}<b>${n}</b></div>`}</div><p class="hw">${two ? 'Everyone is here. Starting…' : `${n} is finishing the last cards…`}</p><p class="rc"><span class="chip"></span>Real coins count here</p><p class="hs">${gname(R.game)}. Computers take the empty seats, and others can join from Open tables.</p><div class="hb">${two ? '' : '<button class="act hgreen" data-h="invite">Invite more friends</button>'}<button class="act hgrey" data-h="leave">Leave room</button></div>`);
 }
 document.addEventListener('click', e => {
@@ -3886,12 +4173,13 @@ function pLoad(...old) { // old: the coins of a game from before v3.5
 function pKeep() { try { localStorage.setItem(PWKEY, JSON.stringify(PW)); } catch (e) {} }
 // What one game needs: twice the entry, so 100 with the Normal amounts. entry: what you lose when you leave
 const pNeed = entry => Math.max(PLOW, entry * 2);
-const pEntry = () => (P3.on() ? P3.entry() : PD.on() ? PD.entry() : LR.in ? LR.rules.ante : clampPot(settings.potIn));
+const pEntry = () => (CG.on() ? CG.entry() : P3.on() ? P3.entry() : PD.on() ? PD.entry() : LR.in ? LR.rules.ante : clampPot(settings.potIn));
 // false when Mang Jun has to help first. then: what happens after the loan
 function pEnough(entry, then) { if (!pOn() || PW.coins >= pNeed(entry)) return true; pJun(then, pNeed(entry)); return false; }
 
 function playSolo() {
   LR.in = false;
+  if (CG.on()) return CG.fresh();
   if (P3.on()) { if (P3.cutOff()) return P3.back(); return P3.choose(); }
   if (PD.on()) { if (PD.cutOff()) return PD.back(); if (pEnough(PD.entry(), playSolo)) PD.fresh(); return; }
   const O = solo && solo.S; if (O && O.players && O.phase !== 'over' && O.players[ME].hand.length) { // the round that was cut off
@@ -3954,17 +4242,17 @@ const LRKEY = 'tongits-local', LWAIT = 60e3;
 const LR = {
   on: false, in: false, mid: false, game: 'tongits', rules: {}, opt: {}, code: '', token: '', open: false, timer: true, ws: null, ok: false, room: null, next: 0, tries: 0, here: [], until: 0, soon: 0, asked: new Set(),
   tab: () => '<button data-lr="room" class="lrb">Room</button>',
-  set(x) { Object.assign(LR, x); const r = LR.rules; LR.opt = LR.game === 'rows' ? { mode: r.mode, n: r.n, bet: r.bet } : LR.game === 'pusoy' ? { n: r.n, pay: PusoyEngine.cleanPay(r) } : {}; LR.keep(); },
+  set(x) { Object.assign(LR, x); const r = LR.rules; LR.opt = LR.game === 'color' ? { n: r.n, max: r.max } : LR.game === 'rows' ? { mode: r.mode, n: r.n, bet: r.bet } : LR.game === 'pusoy' ? { n: r.n, pay: PusoyEngine.cleanPay(r) } : {}; LR.keep(); },
   keep() { try { LR.on ? localStorage.setItem(LRKEY, JSON.stringify({ code: LR.code, token: LR.token, game: LR.game, rules: LR.rules, open: LR.open, timer: LR.timer, mid: LR.mid, at: Date.now() })) : localStorage.removeItem(LRKEY); } catch (e) {} },
   restore() { let x; try { x = JSON.parse(localStorage.getItem(LRKEY)); } catch (e) {} if (!x || !(Date.now() - x.at < 864e5) || !/^[A-HJ-NP-Z2-9]{5}$/.test(x.code)) return; delete x.at; LR.set({ ...x, on: true, in: false }); LR.connect(); },
   make(game, rules) { LR.close(); LR.set({ on: true, in: false, mid: false, game, rules, code: randomText(5, ABC), token: randomText(24, ABC), open: roomKind === 'public', timer: roomKind === 'public' || turnTimer, room: null, here: [], until: 0 }); invited.clear(); LR.connect(); LR.page(); },
-  min: () => (LR.game === 'rows' ? RowsEngine : LR.game === 'pusoy' ? PusoyEngine : E).minCoins(LR.rules),
+  min: () => (LR.game === 'color' ? ColorEngine : LR.game === 'rows' ? RowsEngine : LR.game === 'pusoy' ? PusoyEngine : E).minCoins(LR.rules),
   // ---------- the line to the room ----------
   connect() {
     LR.cut(); if (!LR.on) return; LR.next = Date.now() + 9000; let w;
     try { w = window.TONGITS_LOOP ? window.TONGITS_LOOP(LR.code) : new WebSocket(NETURL.replace(/^http/, 'ws').replace(/\/+$/, '') + '/room/' + LR.code); } catch (e) { return; }
     LR.ws = w; LR.pong = Date.now();
-    w.onopen = () => w.send(JSON.stringify({ t: 'join', token: LR.token, key: myKey(), name: settings.name, eyes: true, pd: true, rw: 2, lr: true, create: true, local: true, game: LR.game, ...LR.rules, open: LR.open, timer: LR.timer }));
+    w.onopen = () => w.send(JSON.stringify({ t: 'join', token: LR.token, key: myKey(), name: settings.name, eyes: true, pd: true, rw: 2, cg: 1, lr: true, create: true, local: true, game: LR.game, ...LR.rules, open: LR.open, timer: LR.timer }));
     w.onmessage = e => { if (w !== LR.ws) return; LR.pong = Date.now(); if (e.data === 'pong') return; const m = JSON.parse(e.data); if (m.t === 'sync') { LR.tries = 0; LR.sync(m.room); } };
     w.onclose = e => {
       if (w !== LR.ws) return; LR.ws = null; LR.ok = false; LR.next = Date.now() + Math.min(30e3, 1000 * 2 ** LR.tries++);
@@ -4011,14 +4299,14 @@ const LR = {
   // The others have left: the same room goes on here
   back(R, before) {
     const gone = before ? before.seats.filter((s, i) => i && s.kind === 'human').map(s => s.name) : [], played = before && before.playing && !before.wait, token = net.token, { timer, ...rules } = R.rules;
-    netStop(); PD.off(); P3.off(); document.body.classList.remove('online', 'watch'); Object.assign(net, { on: false, room: null, live: false }); keepRoom(null); S = null; sel.clear(); secrets = []; closeDlg(); loadPurse();
-    LR.set({ on: true, in: false, mid: false, game: gameKey(R.game), rules: { ...rules, ...(R.game === 'pusoy' || R.game === 'rows' ? { n: R.n } : {}) }, code: R.code, token, open: R.open, timer: timer !== false, room: null, here: [], until: 0 }); settings.game = LR.game; saveLocal(); LR.connect();
+    netStop(); PD.off(); P3.off(); CG.off(); document.body.classList.remove('online', 'watch'); Object.assign(net, { on: false, room: null, live: false }); keepRoom(null); S = null; sel.clear(); secrets = []; closeDlg(); loadPurse();
+    LR.set({ on: true, in: false, mid: false, game: gameKey(R.game), rules: { ...rules, ...(gameKey(R.game) !== 'tongits' ? { n: R.n } : {}) }, code: R.code, token, open: R.open, timer: timer !== false, room: null, here: [], until: 0 }); settings.game = LR.game; saveLocal(); LR.connect();
     if (!played) return LR.page(); LR.play(); fp('lrleft', gone[0] || 'x', `${gone.length ? esc(gone.join(' and ')) : 'Everyone'} left the room`, 'You go on against the computer, with practice coins. Your room stays open.', '', 9000);
   },
   // ---------- my table on this phone ----------
   play() {
     const again = LR.mid; LR.in = LR.mid = true; LR.keep(); fpKind === 'lrgo' || fpOff();
-    if (LR.game !== 'tongits') { const T = LR.game === 'rows' ? P3 : PD; if (again && T.cutOff()) return T.back(); T.drop(); return T.fresh(); }
+    if (LR.game !== 'tongits') { const T = LR.game === 'color' ? CG : LR.game === 'rows' ? P3 : PD; if (again && T.cutOff()) return T.back(); T.drop(); return T.fresh(); }
     const O = again && solo && solo.S; if (O && O.players && O.phase !== 'over' && O.players[ME].hand.length) { O.rules.noDebt = true; O.players[ME].chips = PW.coins; O.got = PW.coins; O.was = PW.coins + O.rules.ante; $('home').hidden = true; return start(solo); }
     if (!pEnough(LR.rules.ante, LR.play)) return; $('home').hidden = true; solo = null; start({});
   },
@@ -4064,7 +4352,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && LR
 
 // ---------- boot ----------
 function start(data) {
-  PD.hide(); P3.hide(); loadLocal();
+  PD.hide(); P3.hide(); CG.hide(); loadLocal();
   if (data && data.settings) Object.assign(settings, data.settings);
   if (data && Array.isArray(data.order)) order = data.order;
   if (data && Array.isArray(data.secrets)) secrets = data.secrets;
