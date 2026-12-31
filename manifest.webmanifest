@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Tong-its",
-  "short_name": "Tong-its",
-  "description": "A three-player Tong-its card game against two computer opponents.",
+  "name": "Kanto Games",
+  "short_name": "Kanto Games",
+  "description": "Tong-its, Pusoy Dos, Pusoy, Color Game and Bingo, alone or with friends. Just for fun, no real money.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

@@ -1,5 +1,5 @@
 // Makes the game work offline. Online, it always tries for the newest files first.
-const CACHE = 'tongits-v3.15';
+const CACHE = 'tongits-v3.16';
 const FILES = ['./', 'manifest.webmanifest', 'baloo2.woff2', 'nunito.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -12,9 +12,9 @@ self.addEventListener('activate', e => {
 // An invite from a friend. The server sends { from, code }
 self.addEventListener('push', e => {
   let m = {}; try { m = e.data.json(); } catch (x) {}
-  if (m.admin) return e.waitUntil(self.registration.showNotification('Tong-its admin', { body: String(m.admin).slice(0, 120), icon: 'icon-192.png', tag: 'admin', data: { admin: 1 } }));
+  if (m.admin) return e.waitUntil(self.registration.showNotification('Kanto Games admin', { body: String(m.admin).slice(0, 120), icon: 'icon-192.png', tag: 'admin', data: { admin: 1 } }));
   const code = /^[A-HJ-NP-Z2-9]{5}$/.test(m.code) ? m.code : '';
-  e.waitUntil(self.registration.showNotification('Tong-its', { body: String(m.from || 'A friend').slice(0, 12) + (m.kind === 'in' ? ' is in your room. Open the game!' : m.kind === 'missed' ? ' wanted to join your room.' : m.kind === 'back' ? ' is back. The room is open!' : ` invites you to play${m.game === 'Pusoy Dos' || m.game === 'Pusoy' || m.game === 'Color Game' || m.game === 'Bingo' ? ' ' + m.game : ''}!`), icon: 'icon-192.png', tag: 'invite-' + code, data: { code } }));
+  e.waitUntil(self.registration.showNotification('Kanto Games', { body: String(m.from || 'A friend').slice(0, 12) + (m.kind === 'in' ? ' is in your room. Open the game!' : m.kind === 'missed' ? ' wanted to join your room.' : m.kind === 'back' ? ' is back. The room is open!' : ` invites you to play${' ' + (['Pusoy Dos', 'Pusoy', 'Color Game', 'Bingo'].includes(m.game) ? m.game : 'Tong-its')}!`), icon: 'icon-192.png', tag: 'invite-' + code, data: { code } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); if (e.notification.data && e.notification.data.admin) return e.waitUntil(self.clients.openWindow(self.registration.scope + 'admin.html'));
