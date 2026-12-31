@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tong-its</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?3.13" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?3.13">
+<link rel="icon" href="icon-192.png?3.14" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?3.14">
 <meta name="theme-color" media="(max-width:640px)" content="#04363f">
 <meta name="theme-color" content="#2a2466">
 <meta name="description" content="A three-player Tong-its card game against two computer opponents. Practice chips only.">
@@ -736,6 +736,41 @@ html.land body.watch #pd.cg .wbar{position:static!important;width:auto!important
 html.land.short #pd.cg .op small{display:none}html.land.short #pd.cg .op>.av{width:32px;height:32px}html.land.short #pd.cg .op .bk{top:-7px;font-size:10px}html.land.short #pd.cg .chips{min-height:42px}html.land.short #pd.cg .chips .chp{width:34px;height:34px;font-size:13px}html.land.short #pd.cg .act{min-height:36px!important}html.land.short #pd.cg .sq .nm{font-size:15px;top:3px}html.land.slim #pd.cg .act{font-size:13px!important}
 @media(max-height:600px){:where(html:not(.land):not(.turned)) .g4 .gt b{grid-row:1/3;align-self:center}}
 @media(max-height:500px){:where(html:not(.land):not(.turned)) #pd.cg{overflow-y:auto}:where(html:not(.land):not(.turned)) #pd.cg .cgt{flex:none}:where(html:not(.land):not(.turned)) #pd.cg .stage{flex:none;height:112px}} /* the smallest phones stay upright, also sideways */
+/* Bingo (phones). Everything belongs to #pd.bng (the table) or .bgd (its windows), so it can't touch the other games */
+:root{--L0:#2467e8;--L1:#d9263a;--L2:#7a35c8;--L3:#138a40;--L4:#d96500}
+#pd.bng{background:linear-gradient(#0c6a70,#07474f 70%,#053038)}#pd.bng .tb .lg{width:122px}#pd.bng .top::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:#04363f;border-radius:0 0 50% 50%/0 0 100% 100%;z-index:0}#pd.bng .top .pot{z-index:3}#pd.bng .av{border-radius:50%;overflow:hidden;border:2.5px solid var(--p,#a18bff);display:block;box-sizing:border-box}#pd.bng .av svg{display:block;width:100%;height:100%}
+.bball{--s:29px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 50% 46%,#fff 0 56%,#0000 58%),radial-gradient(circle at 32% 26%,#fff9,#0000 42%),var(--c);display:grid;place-items:center;color:#1b1430;font:900 calc(var(--s)*.4)/1 Nunito,sans-serif;flex:none;box-shadow:0 2px 4px #0005;box-sizing:border-box}.gts .bball{--s:25px}.gts .bball+.bball{margin-left:-7px}.ga:has(.bball){display:flex;align-items:center;min-height:32px}
+#pd.bng .bcall{position:relative;flex:none;display:grid;grid-template-columns:76px 1fr 84px;gap:6px;align-items:end;margin:0 -8px;padding:24px 10px 0}#pd.bng .flags{position:absolute;left:0;top:5px;width:100%;height:38px;pointer-events:none}#pd.bng .bjun svg.bb{display:block;width:76px;height:84px}#pd.bng .bmid{align-self:center;min-width:0;position:relative}
+#pd.bng .bbub{position:relative;background:#fff;color:#17303a;border-radius:15px;padding:6px 11px;font:700 16px/1.2 Nunito,sans-serif;min-height:46px;display:grid;align-content:center;box-sizing:border-box;overflow-wrap:anywhere}#pd.bng .bbub:before{content:"";position:absolute;left:-8px;bottom:12px;border:7px solid #0000;border-right-color:#fff;border-left:0}#pd.bng .bold{display:flex;gap:4px;margin-top:6px;height:29px}
+#pd.bng .bbig{height:84px}#pd.bng .bball.big{--s:84px;align-content:center;animation:bpop .45s cubic-bezier(.2,1.5,.5,1)}#pd.bng .bball.big small{font:900 17px/1 'Baloo 2',Nunito,sans-serif;color:var(--c)}@keyframes bpop{0%{transform:translateY(-46px) scale(.3) rotate(-160deg);opacity:0}}#pd.bng .btm{height:4px;border-radius:9px;background:#03252d;overflow:hidden;margin:5px 4px 0}#pd.bng .btm i{display:block;height:100%;background:#ffd23f;animation:btm linear forwards}@keyframes btm{to{width:0}}
+#pd.bng .bopp{display:flex;justify-content:center;gap:3px;padding:6px 0 4px;flex:none;position:relative;z-index:3}#pd.bng .op{flex:0 0 calc((100% - 15px)/6);text-align:center;position:relative;min-width:0;border:0;background:none;color:#fff;padding:0;font:inherit}#pd.bng .op>.av{width:34px;height:34px;margin:0 auto 1px}#pd.bng .op b{display:block;font:700 13px/1.15 Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pd.bng .op small{display:flex;justify-content:center;align-items:center;gap:2px;font:700 13px/1.15 Nunito,sans-serif;color:#cfe9ea;white-space:nowrap}#pd.bng .op small .ntag{width:13px;height:13px;display:inline-block}#pd.bng .op.near .av{border-color:#ffd23f;box-shadow:0 0 10px #ffd23f}#pd.bng .op.near small{color:#ffd23f;font-weight:900}#pd.bng .op.more{cursor:pointer}#pd.bng .op.more .av{display:grid;place-items:center;background:#03252d;border-color:#1b6f79;font:900 14px/1 Nunito,sans-serif}
+#pd.bng .op .say{position:absolute;z-index:9;width:max-content;max-width:42vw;background:#fff;color:#17303a;border-radius:14px;padding:7px 12px;font:700 15px/1.25 Nunito,sans-serif;box-shadow:0 4px 14px #0008;overflow-wrap:anywhere;text-align:left;white-space:normal;top:calc(100% + 4px);left:50%;transform:translateX(-50%)}#pd.bng .op:first-child .say{left:4px;transform:none}#pd.bng .op.more .say{left:auto;right:4px;transform:none}
+#pd.bng .bstrip{display:flex;justify-content:center;gap:9px;padding:0 0 5px;flex:none}#pd.bng .bstrip:empty{display:none}#pd.bng .th{display:flex;align-items:center;gap:6px;border:2px solid #1b6f79;background:#032f38;border-radius:12px;padding:3px 7px 3px 3px;min-height:44px;font:700 13px/1.1 Nunito,sans-serif;text-align:left;color:#fff;cursor:pointer;touch-action:manipulation}#pd.bng .th[aria-pressed=true]{border-color:#ffd23f;background:#0d5f69}#pd.bng .th.near{animation:bnr .6s infinite alternate}@keyframes bnr{to{box-shadow:0 0 14px #ffd23f}}
+.bgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;width:36px;height:36px;background:#fff6e0;border-radius:6px;padding:2px;flex:none;box-sizing:border-box}.bgrid i{border-radius:2px;background:#e4d6b4}.bgrid i.on{background:#d9263a}.bgrid i.p{background:#ff9d00}
+#pd.bng .bcard,.bgd .bcard{background:#fff6e0;border-radius:18px;padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:30px repeat(5,minmax(0,1fr));gap:4px;box-shadow:0 5px 0 #c9b27c,0 8px 14px #0006;box-sizing:border-box}#pd.bng .bcard{flex:1;min-height:0;margin:0 4px;max-height:390px}.bcard .h{font:800 25px/30px 'Baloo 2',Nunito,sans-serif;text-align:center;color:#fff;border-radius:9px;background:var(--c)}
+.bcard .c{position:relative;border:0;border-radius:10px;background:#fff;color:#1b1430;font:900 clamp(19px,5.6vw,25px)/1 Nunito,sans-serif;box-shadow:inset 0 0 0 1.5px #e2d3ac;padding:0;min-height:0;min-width:0;display:grid;place-items:center;overflow:hidden;cursor:pointer;touch-action:manipulation}.bcard .c.p{box-shadow:inset 0 0 0 2.5px #ffb700}.bcard .c span{position:relative;z-index:1}.bcard .c svg{position:absolute;width:min(94%,52px);height:94%;min-height:42px;left:50%;top:50%;transform:translate(-50%,-50%)}.bcard .c.on{color:#fff;text-shadow:0 1px 3px #000a,0 0 2px #000}.bcard .c.on.mais{color:#3b2400;text-shadow:none}.bcard .c.free{font:800 14px/1 'Baloo 2',Nunito,sans-serif;background:#ffe9a8}.bcard .c.no{animation:bno .3s}@keyframes bno{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.bcard .c.w{box-shadow:0 0 0 3px #ffb700,0 0 12px #ffb700;z-index:1}
+#pd.bng .bcard.off{display:grid;grid-template:1fr/1fr;background:#052f38b0;box-shadow:inset 0 0 0 2px #1b6f79}.bno{display:grid;place-content:center;justify-items:center;gap:8px;color:#d7f0f1;font:700 16px/1.25 Nunito,sans-serif;min-width:0}.bno>b{font-size:20px;color:#ffd23f}.bno>.bgrid{width:84px;height:84px;gap:3px;padding:5px;border-radius:12px}
+.ball75{display:grid;grid-template-columns:22px repeat(15,minmax(0,1fr));gap:3px;width:100%;font:800 13px/1 Nunito,sans-serif;margin:6px 0}.ball75 b{background:var(--c);border-radius:5px;display:grid;place-items:center;color:#fff}.ball75 i{font-style:normal;display:grid;place-items:center;aspect-ratio:.7;border-radius:4px;background:#073841;color:#7fa9ae}.ball75 i.on{background:#fff;color:#1b1430}
+#pd.bng .bbar{flex:none;padding:9px 2px 0;position:relative}#pd.bng .bst{text-align:center;min-height:24px;font:700 16px/1.3 Nunito,sans-serif;margin-bottom:5px}#pd.bng .bst b{color:#ffd23f}#pd.bng .bga{display:grid;grid-template-columns:1fr 1fr 1.9fr;gap:7px}#pd.bng .act{min-height:52px;font-size:15px;line-height:1.05;padding:0 4px}#pd.bng .bgo{font-size:26px;letter-spacing:.5px}#pd.bng .bgo.hblue{font-size:21px;letter-spacing:0}#pd.bng .bgo.gold{background:linear-gradient(#ffd84a,#eba000);color:#3b2400!important;text-shadow:none!important}#pd.bng .bgo.lit{animation:bgl .5s infinite alternate}@keyframes bgl{to{box-shadow:0 0 22px #ffd23f}}#pd.bng .pdside{margin-top:5px}
+body.watch #pd.bng .bga{display:none}#pd.bng .wbar{margin:4px 0}
+.bgd .bpt{display:flex;align-items:center;justify-content:center;gap:12px;background:#073841;border-radius:14px;padding:9px;margin:8px 0;text-align:left}.bgd .bpt .bgrid{width:52px;height:52px;gap:2px;padding:3px}.bgd .bpt b{display:block;font-size:18px;color:#ffd23f}.bgd .bn4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}.bgd .bn4 button{min-height:66px;border-radius:14px;border:2px solid #2a8f9b;background:#0d5f69;color:#fff;font:800 23px/1 'Baloo 2',Nunito,sans-serif;cursor:pointer}.bgd .bn4 button:disabled{opacity:.4}.bgd .bn4 small{display:block;font:700 14px/1.2 Nunito,sans-serif;color:#cfe9ea;margin-top:4px}.bgd .bn4 button[aria-pressed=true]{border-color:#ffd23f;background:#137783}
+.bgd .bcard.wcard{margin:9px auto 14px;width:230px;height:220px;grid-template-rows:20px repeat(5,minmax(0,1fr));gap:3px;padding:5px;border-radius:13px}.bgd .bcard.wcard .h{font-size:16px;line-height:20px;border-radius:6px}.bgd .bcard.wcard .c{font-size:16px;border-radius:7px;cursor:default}.bgd .bcard.wcard .c.free{font-size:11px}.bgd .bcard.wcard .c svg{min-height:34px}
+.bgd .brows{display:grid;gap:5px;margin:8px 0}.bgd .brows>div{display:flex;align-items:center;gap:9px;background:#073841;border-radius:12px;padding:5px 12px;text-align:left}.bgd .brows b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.bgd .brows .av{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none}.bgd .brows .av svg{display:block;width:100%;height:100%}.bgd .brows .p,.bgd .brows .m{font-size:18px;font-weight:900}
+.bgd .bpats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:14px;text-align:center}.bgd .bpats .bgrid{width:52px;height:52px;gap:2px;padding:3px;margin:0 auto 5px}.bgd .cbar.b5 i{animation:btm 5s linear forwards;transform:none}.bpseg .bgrid{width:26px;height:26px;margin:auto;border-radius:5px}.bgd .small{margin:2px 0}.bgd .bauto{width:158px;flex:none}.bgd .bauto button{min-height:40px}.bgd .blab{display:none}
+/* the splash page: the fifth game takes a whole row */
+.gts.g4 .gt[data-g=bingo]{grid-column:1/-1;grid-template-columns:auto auto;justify-content:center}
+@media(max-height:712px){:where(html:not(.land):not(.turned)) #pd.bng .bcall{grid-template-columns:64px 1fr 72px;padding-top:19px}:where(html:not(.land):not(.turned)) #pd.bng .bjun svg.bb{width:64px;height:71px}:where(html:not(.land):not(.turned)) #pd.bng .bbig{height:72px}:where(html:not(.land):not(.turned)) #pd.bng .bball.big{--s:72px}:where(html:not(.land):not(.turned)) #pd.bng .op>.av{width:29px;height:29px}:where(html:not(.land):not(.turned)) #pd.bng .act{min-height:47px}:where(html:not(.land):not(.turned)) #pd.bng .bcard{grid-template-rows:25px repeat(5,minmax(0,1fr));gap:3px;padding:5px}:where(html:not(.land):not(.turned)) #pd.bng .bcard .h{font-size:21px;line-height:25px}:where(html:not(.land):not(.turned)) #pd.bng.more1 .bopp{display:none}:where(html:not(.land):not(.turned)) #pd.bng.more1 .bstrip{padding-top:7px}:where(html:not(.land):not(.turned)) #pd.bng .bbar{padding-top:8px}:where(html:not(.land):not(.turned)) #pd.bng .bst{margin-bottom:3px}}
+@media(max-height:600px){:where(html:not(.land):not(.turned)) #pd.bng .bopp{display:none}:where(html:not(.land):not(.turned)) #pd.bng .bstrip{padding-top:6px}:where(html:not(.land):not(.turned)) #pd.bng .bcard{margin-top:5px}:where(html:not(.land):not(.turned)) #pd.bng.more1 .bcard{margin-top:0}:where(html:not(.land):not(.turned)) #pd.bng .act{min-height:42px;font-size:14px}:where(html:not(.land):not(.turned)) #pd.bng .bgo{font-size:22px}:where(html:not(.land):not(.turned)) #pd.bng .bcall{padding-top:15px}}
+@media(max-height:575px){:where(html:not(.land):not(.turned)) #pd.bng .bcall{grid-template-columns:54px 1fr 58px}:where(html:not(.land):not(.turned)) #pd.bng .bjun svg.bb{width:54px;height:60px}:where(html:not(.land):not(.turned)) #pd.bng .bbig{height:58px}:where(html:not(.land):not(.turned)) #pd.bng .bball.big{--s:58px}:where(html:not(.land):not(.turned)) #pd.bng .bbub{min-height:36px;font-size:15px;padding:4px 10px}:where(html:not(.land):not(.turned)) #pd.bng .bold{height:24px;margin-top:4px}:where(html:not(.land):not(.turned)) #pd.bng .bold .bball{--s:24px}}
+@media(max-height:500px){:where(html:not(.land):not(.turned)) #pd.bng{overflow-y:auto}:where(html:not(.land):not(.turned)) #pd.bng .bcard{flex:none;height:236px}}
+@media(prefers-reduced-motion:reduce){#pd.bng .bball.big,#pd.bng .bgo.lit,#pd.bng .th.near{animation:none}}
+
+/* sideways: Mang Jun and the buttons on the left, the card on the right */
+html.land #pd.bng{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;column-gap:14px;padding:46px var(--sr) calc(8px + var(--sb)) var(--sl)!important}html.land #pd.bng[hidden]{display:none}
+html.land #pd.bng .top::after,html.land #pd.bng .flags{display:none}html.land #pd.bng .top{background:#04363f!important}html.land #pd.bng .tb .lg{width:104px!important}html.land #pd.bng .bcall{grid-column:1;grid-row:1;margin:0;padding:6px 0 0;grid-template-columns:62px 1fr 70px}html.land #pd.bng .bjun svg.bb{width:62px;height:68px}html.land #pd.bng .bbig{height:70px}html.land #pd.bng .bball.big{--s:70px}
+html.land #pd.bng .bopp{display:flex;grid-column:1;grid-row:2}html.land #pd.bng .bstrip{grid-column:1;grid-row:3;align-self:center;padding:0}html.land #pd.bng .bcard{grid-column:2;grid-row:1/6;margin:6px 0 5px;max-height:none;grid-template-rows:24px repeat(5,minmax(0,1fr));gap:3px}html.land #pd.bng .bcard.off{grid-template:1fr/1fr}html.land #pd.bng .bcard .h{font-size:20px;line-height:24px}
+html.land #pd.bng .bbar{grid-column:1;grid-row:4;padding:2px 0 0}html.land #pd.bng .act{min-height:44px!important;font-size:14px!important}html.land #pd.bng .bgo{font-size:22px!important}html.land #pd.bng .pdside{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;grid-column:1;grid-row:5;width:auto!important;margin:5px 0 0!important}html.land #pd.bng .pdside .tabs button{min-height:32px!important}
+html.land body.watch #pd.bng .wbar{position:static!important;width:auto!important;flex-wrap:nowrap}html.land #pd.bng.more1 .bopp{display:none}html.land.short #pd.bng .bopp{display:none}html.land.short #pd.bng .act{min-height:38px!important}
 /* the splash page always fits, nothing scrolls */
 #home:has(.hl2){overflow:hidden;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #home .hp:has(.hl2){height:100%;min-height:0;gap:clamp(6px,1.35vh,13px);justify-content:flex-end}
@@ -1682,6 +1717,56 @@ const ColorEngine = (() => {
   return { COLORS, LIMITS, cleanMax, cleanRules, unit, chips, minCoins, needCoins, startCoins, need, limit, count, roll, win, settle, createMatch, startRound, turnTo, actors, check, apply, chooseAction, timeUp, sum };
 })();
 if (typeof module !== 'undefined') module.exports = ColorEngine;
+// Bingo from the fiesta: 75 numbers, 1 to 4 cards each, one pot. The rules and the computer players. Pure logic: no screen and no clock.
+// A round: everybody buys cards (buy), the numbers are called one by one (call), someone has bingo and the others get a last chance (last), the pot is paid (over).
+const BingoEngine = (() => {
+  const LET = 'BINGO', FREE = 12, LIMITS = [5, 500], SIZES = [2, 5, 10, 15, 20], MAXCARDS = 4, R = [0, 1, 2, 3, 4], sum = a => a.reduce((x, y) => x + y, 0);
+  const LINES = [...R.map(r => R.map(c => r * 5 + c)), ...R.map(c => R.map(r => r * 5 + c)), R.map(i => i * 6), R.map(i => 4 + i * 4)], X = [...new Set([...LINES[10], ...LINES[11]])], ALL = [...Array(25).keys()];
+  // Patterns: the cells that have to be full, 0 to 24 from left to right. One of the lists is enough
+  const PATS = { line: { name: 'Any line', sub: 'Across, down or slanted', sets: LINES }, corners: { name: 'Four corners', sub: 'Only the corners count', sets: [[0, 4, 20, 24]] }, x: { name: 'Big X', sub: 'Both slanted lines', sets: [X] }, full: { name: 'Blackout', sub: 'The whole card', sets: [ALL] } };
+  const ORDER = ['line', 'corners', 'x', 'line', 'corners', 'full']; // mix: another pattern every round. Blackout takes over four minutes, so only one in six
+  const cleanPrice = p => Math.min(LIMITS[1], Math.max(LIMITS[0], Math.round((+p || 20) / 5) * 5));
+  const cleanRules = (m = {}) => ({ n: SIZES.includes(+m.n) ? +m.n : 10, price: cleanPrice(m.price), pat: PATS[m.pat] && Object.prototype.hasOwnProperty.call(PATS, m.pat) ? m.pat : 'mix' });
+  const minCoins = r => r.price * MAXCARDS, needCoins = r => r.price, startCoins = r => Math.max(1000, r.price * 50), fine = price => Math.max(1, Math.round(price / 2));
+  const col = n => Math.floor((n - 1) / 15), mix = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.min(i, Math.floor(rnd() * (i + 1))); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // B has five numbers of 1 to 15, I of 16 to 30, and so on. 0 is the free one in the middle
+  const newCard = rnd => { const C = R.map(c => mix(Array.from({ length: 15 }, (_, i) => c * 15 + i + 1), rnd).slice(0, 5)); return ALL.map(i => (i === FREE ? 0 : C[i % 5][Math.floor(i / 5)])); };
+  const missing = (card, pat, has) => Math.min(...PATS[pat].sets.map(L => L.filter(i => i !== FREE && !has(card[i], i)).length)); // how many numbers to go
+  const lineOf = (card, pat, out) => PATS[pat].sets.find(L => L.every(i => i === FREE || out.includes(card[i])));
+  const toGo = (st, i) => { const S = new Set(st.out), C = st.players[i].cards; return C.length ? Math.min(...C.map(c => missing(c, st.pat, n => S.has(n)))) : null; }, hasBingo = (st, i) => toGo(st, i) === 0;
+
+  const createMatch = ({ names, rules }) => ({ game: 'bingo', phase: 'over', round: 0, moves: 0, price: rules.price, rule: rules.pat, pat: 'line', kitty: 0, out: [], balls: [], claims: [], result: null, log: [], players: names.map(name => ({ name, chips: 0, wins: 0, cards: [], paid: 0, ready: false, to: null })) });
+  const noteOf = (st, t) => { st.log.push(t); if (st.log.length > 60) st.log.shift(); };
+  function startRound(st, rnd = Math.random) {
+    const round = st.round + 1; Object.assign(st, { phase: 'buy', round, moves: 0, kitty: 0, pat: st.rule === 'mix' ? ORDER[(round - 1) % ORDER.length] : st.rule, out: [], claims: [], result: null, balls: mix(Array.from({ length: 75 }, (_, i) => i + 1), rnd) });
+    st.players.forEach(p => Object.assign(p, { cards: [], paid: 0, ready: false, to: null })); noteOf(st, `Round ${round}: ${PATS[st.pat].name}`);
+  }
+  const actors = st => (st.phase === 'buy' ? st.players.map((_, i) => i).filter(i => !st.players[i].ready) : []);
+  function check(st, i, a) {
+    const p = st.players[i]; if (a.type === 'buy') { if (st.phase !== 'buy') return 'Too late: the numbers are being called.'; if (p.ready) return 'You have your cards already.'; if (!Number.isInteger(a.n) || a.n < 0 || a.n > MAXCARDS) return 'That move is not possible.'; return a.n * st.price > p.chips ? 'You don’t have that many coins.' : ''; }
+    if (a.type !== 'bingo') return 'That move is not possible.'; if (st.phase !== 'call' && st.phase !== 'last') return st.phase === 'buy' ? 'The numbers aren’t called yet.' : 'The round is over.'; if (!p.cards.length) return 'You have no card this round.'; if (st.claims.includes(i)) return 'You have bingo already!';
+    return hasBingo(st, i) || p.chips >= fine(st.price) ? '' : 'Not a bingo yet.';
+  }
+  // Returns { foul: true } for a wrong bingo: half a card goes into the pot
+  function apply(st, i, a, rnd = Math.random) {
+    const p = st.players[i]; st.moves++;
+    if (a.type === 'buy') { p.ready = true; p.paid = a.n * st.price; p.chips -= p.paid; st.kitty += p.paid; p.cards = Array.from({ length: a.n }, () => newCard(rnd)); if (st.players.every(q => q.ready)) { st.phase = 'call'; st.players.forEach((q, k) => { q.to = toGo(st, k); }); noteOf(st, `The pot is ${st.kitty}`); } return {}; }
+    if (hasBingo(st, i)) { st.claims.push(i); st.phase = 'last'; noteOf(st, `${p.name}: bingo!`); return { bingo: true }; }
+    const f = fine(st.price); p.chips -= f; p.paid += f; st.kitty += f; noteOf(st, `${p.name}: not a bingo yet, ${f} coins go into the pot`); return { foul: true };
+  }
+  // The next number. Null when all 75 are out
+  function draw(st) { const n = st.balls[st.out.length]; if (n === undefined) return null; st.out.push(n); st.moves++; st.players.forEach((p, i) => { p.to = toGo(st, i); }); return n; }
+  const buyers = st => st.players.map((_, i) => i).filter(i => st.players[i].cards.length);
+  function finish(st) { // everybody with bingo shares the pot. What can't be shared goes to who was first
+    const W = st.claims, got = st.players.map(p => -p.paid), share = Math.floor(st.kitty / W.length); W.forEach((i, k) => { const x = share + (k ? 0 : st.kitty - share * W.length); st.players[i].chips += x; st.players[i].wins++; got[i] += x; });
+    st.result = { pot: st.kitty, share, got, count: st.out.length, wins: W.map(i => { const card = st.players[i].cards.find(c => lineOf(c, st.pat, st.out)); return { i, card, line: lineOf(card, st.pat, st.out) }; }) }; st.phase = 'over'; noteOf(st, `${W.map(i => st.players[i].name).join(' and ')} +${share}`);
+  }
+  function cancel(st) { st.players.forEach(p => { p.chips += p.paid; p.paid = 0; }); st.kitty = 0; st.result = { none: true, pot: 0, share: 0, got: st.players.map(() => 0), count: 0, wins: [] }; st.phase = 'over'; noteOf(st, 'Nobody plays, everybody gets the coins back'); } // too few people bought a card
+  function chooseAction(st, i, level, rnd = Math.random) { if (st.phase !== 'buy') return { type: 'bingo' }; const x = rnd(), n = x < 0.45 ? 1 : x < 0.8 ? 2 : 3; return { type: 'buy', n: Math.min(n, Math.floor(st.players[i].chips / st.price)) }; }
+  const timeUp = () => ({ type: 'buy', n: 0 }); // too late, or away: no card, that costs nothing
+  return { LET, FREE, LIMITS, SIZES, MAXCARDS, PATS, ORDER, cleanPrice, cleanRules, minCoins, needCoins, startCoins, fine, col, newCard, missing, lineOf, toGo, hasBingo, createMatch, startRound, actors, check, apply, draw, buyers, finish, cancel, chooseAction, timeUp, sum };
+})();
+if (typeof module !== 'undefined') module.exports = BingoEngine;
 
 </script>
 <script>
@@ -2459,7 +2544,7 @@ function showSettings() {
   <h3 class="ph">Help</h3>
   ${turnRow()}<label class="ph">How to play <button class="tool" data-do="rules">Open</button></label>
   ${document.body.classList.contains('fs') ? '<label class="ph">Full screen <button class="tool" data-do="full">Switch</button></label>' : ''}
-  <label>Version <span class="mono">v3.13</span></label>
+  <label>Version <span class="mono">v3.14</span></label>
   </div>
   <div class="row"><button class="btn alt solo pc" data-do="reset">New match (reset chips)</button><button class="btn" data-do="close">Done</button></div>`, 'settings');
   bindSettings();
@@ -2655,7 +2740,7 @@ async function api(what, body = {}) {
 }
 const giftReady = () => purse.coins !== null && Date.now() >= purse.next;
 function gotPurse(w) { Object.assign(purse, { coins: w.coins, gift: w.gift, next: w.giftIn ? Date.now() + w.giftIn : 0, week: w.week, won: w.won, rounds: w.rounds, debt: w.debt || 0, msg: w.msg || '', loans: w.loans || 0, good: !!w.good }); gotRest(w.rest); showPurse(); drawStrip(); }
-const tableNow = () => PD.table() || P3.table() || CG.table() || S; // the table on the screen, whichever game it is
+const tableNow = () => PD.table() || P3.table() || CG.table() || BG.table() || S; // the table on the screen, whichever game it is
 function showPurse() { // every place that shows my coins
   const t = purse.coins === null ? '…' : fmt(purse.coins);
   document.querySelectorAll('[data-coins]').forEach(e => { e.textContent = t; });
@@ -2725,14 +2810,14 @@ function coinDo(k, n) {
 }
 
 // ---------- splash page ----------
-const home = html => { PD.hide(); P3.hide(); CG.hide(); $('home').innerHTML = `<div class="hp">${html}</div>`; $('home').hidden = false; clearTimeout(aiTimer); clearTimeout(resultTimer); clearTimeout(dealTimer); closeDlg(); };
+const home = html => { PD.hide(); P3.hide(); CG.hide(); BG.hide(); $('home').innerHTML = `<div class="hp">${html}</div>`; $('home').hidden = false; clearTimeout(aiTimer); clearTimeout(resultTimer); clearTimeout(dealTimer); closeDlg(); };
 const homeLogo = () => `<div class="hl0">${document.querySelector('.tb .lg').outerHTML}</div>`;
 const field = (id, label, value, extra) => `<label class="fl">${label}<input id="${id}" value="${esc(value)}" autocomplete="off" autocorrect="off" spellcheck="false" ${extra}></label>`;
 const nameField = () => field('hName', 'Your name', settings.name || '', 'maxlength="12" placeholder="For example: Ana" enterkeyhint="done"');
 function showHome(note) {
   if (meetGo && !net.on && goMeet()) return;
   LR.in = false; const r = LR.on ? LR : lastRoom(), pd = PD.on();
-  home(`<div class="ht"><button class="wal" data-h="purse" aria-label="My coins"><span class="chip"></span><span data-coins></span></button><button class="getapp" data-h="install" ${CAN.app() ? 'hidden' : ''}>Get the app</button>${congButton()}</div>${CG.on() ? CG.logo() : P3.on() ? P3.logo() : pd ? PD.logo() : homeLogo().replace('hl0', isPhone() ? 'hl0 hl2' : 'hl0')}${PD.tiles()}${note ? `<p class="hn">${esc(note)}</p>` : ''}<div class="hb">
+  home(`<div class="ht"><button class="wal" data-h="purse" aria-label="My coins"><span class="chip"></span><span data-coins></span></button><button class="getapp" data-h="install" ${CAN.app() ? 'hidden' : ''}>Get the app</button>${congButton()}</div>${BG.on() ? BG.logo() : CG.on() ? CG.logo() : P3.on() ? P3.logo() : pd ? PD.logo() : homeLogo().replace('hl0', isPhone() ? 'hl0 hl2' : 'hl0')}${PD.tiles()}${note ? `<p class="hn">${esc(note)}</p>` : ''}<div class="hb">
     <div id="newsBox" hidden></div>
     <button class="act hblue playb" data-h="solo">Play ${gname(myGame())}</button>
     ${r ? `<button class="act hgreen" data-h="back">Back to room ${esc(r.code)}</button>` : ''}
@@ -2741,7 +2826,7 @@ function showHome(note) {
     <button class="bum" data-h="jun" aria-label="Visit Mang Jun"><span class="bub">${junLine()}</span>${junStore()}</button>`);
   showPurse(); drawStrip(); loadPurse().then(refreshJun); beatAt = Math.min(beatAt, Date.now() + 300);
 }
-const gameName = x => gname(x && x.game), gameKey = g => (['pusoy', 'rows', 'color'].includes(g) ? g : 'tongits');
+const gameName = x => gname(x && x.game), gameKey = g => (['pusoy', 'rows', 'color', 'bingo'].includes(g) ? g : 'tongits');
 function showLobby() {
   const R = net.room, full = R.seats.every(s => s.kind), key = JSON.stringify(R), people = R.seats.filter(s => s.kind === 'human').length;
   if (R.viewer && R.knock) return LR.ask();
@@ -2753,13 +2838,13 @@ function showLobby() {
   if (R.meet && !R.playing) return showMeet();
   if (R.wait) { if (net.shown === 'wait' && !$('home').hidden) return; net.shown = 'wait'; home(`<div class="bigcode">${R.code}</div><p class="hw">They’re playing a round.<br>You sit down when the next one starts.</p><div class="hb"><button class="act hgrey" data-h="leave">Leave room</button></div>`); return; }
   if (net.shown === key && !$('home').hidden) return; net.shown = key;
-  const seat = (s, i) => `<li class="who">${s.kind ? `<div class="av">${R.game === 'color' ? CG.face(i) : R.n === 4 ? PD.face([0, 1, 3, 2][i]) : avatar(i)}</div><div><b>${esc(s.name)}${i ? '' : ' (you)'}${s.owes ? noteTag : ''}</b><small>${s.kind === 'bot' ? 'Computer' : `${!s.on ? 'Away' : i === R.host ? 'Made the room' : 'Ready'} · ${fmt(s.coins)} coins`}</small></div>${s.kind === 'bot' && R.boss ? `<button class="tool" data-h="nobot" data-seat="${s.seat}">Remove</button>` : ''}`
+  const seat = (s, i) => `<li class="who">${s.kind ? `<div class="av">${R.game === 'color' || R.game === 'bingo' ? CG.face(i) : R.n === 4 ? PD.face([0, 1, 3, 2][i]) : avatar(i)}</div><div><b>${esc(s.name)}${i ? '' : ' (you)'}${s.owes ? noteTag : ''}</b><small>${s.kind === 'bot' ? 'Computer' : `${!s.on ? 'Away' : i === R.host ? 'Made the room' : 'Ready'} · ${fmt(s.coins)} coins`}</small></div>${s.kind === 'bot' && R.boss ? `<button class="tool" data-h="nobot" data-seat="${s.seat}">Remove</button>` : ''}`
     : `<div class="av empty">?</div><div><b>Empty seat</b><small>Waiting for a friend</small></div>${R.boss ? `<button class="tool" data-h="bot" data-seat="${s.seat}">Add computer</button>` : ''}`}</li>`;
   const boss = R.seats[R.host] && R.seats[R.host].name;
   home(`<p class="hs">${gameName(R)} · ${R.open ? 'Public, in Open tables' : 'Private, only with your link'}</p><div class="bigcode" aria-label="Room code ${R.code.split('').join(' ')}">${R.code}</div>
     <div class="h2"><button class="act hgreen" data-h="invite">Invite friends</button><button class="act hgreen" data-h="share">Send link</button></div>
     <ul class="seats">${R.seats.map(seat).join('')}</ul>${payTable(R.rules || { base: R.base, ante: R.ante })}${full && people < 2 ? '<p class="hs">With one real player, it’s practice: your coins don’t change.</p>' : ''}
-    <div class="hb">${R.boss ? `<button class="act hblue" data-h="start" ${full ? '' : 'disabled'}>${full ? 'Start the game' : `${['Two', 'Three', 'Four', 'Five', 'Six'][(R.n || 3) - 2]} players needed`}</button>` : `<p class="hw">${full ? `Waiting for ${esc(boss)} to start…` : 'Waiting for more players…'}</p>`}<button class="act hgrey" data-h="leave">Leave room</button></div>`);
+    <div class="hb">${R.boss ? `<button class="act hblue" data-h="start" ${full ? '' : 'disabled'}>${full ? 'Start the game' : `${['Two', 'Three', 'Four', 'Five', 'Six'][(R.n || 3) - 2] || R.n} players needed`}</button>` : `<p class="hw">${full ? `Waiting for ${esc(boss)} to start…` : 'Waiting for more players…'}</p>`}<button class="act hgrey" data-h="leave">Leave room</button></div>`);
 }
 // Every name belongs to one player. The server knows whose it is
 let nameOk = '';
@@ -2788,9 +2873,10 @@ function homeTap(b, k) {
   if (k === 'home') showHome();
   if (k === 'game') { settings.game = b.dataset.g; saveLocal(); showHome(); const t = $('home').querySelector(`[data-g=${settings.game}]`); t && t.focus({ preventScroll: true }); return; }
   if (k === 'solo') { if (pOn()) return playSolo(); $('home').hidden = true; solo = null; start({}); }
-  if (k === 'create') CG.on() ? CG.create() : P3.on() ? P3.create() : PD.on() ? PD.create() : showCreate();
+  if (k === 'create') BG.on() ? BG.create() : CG.on() ? CG.create() : P3.on() ? P3.create() : PD.on() ? PD.create() : showCreate();
   if (k.startsWith('p3')) P3.room(k, b);
   if (k.startsWith('cg')) CG.room(k, b);
+  if (k.startsWith('bg')) BG.room(k, b);
   if (k.startsWith('pd')) PD.room(k, b);
   if (k === 'join') showJoin();
   if (k === 'jun') showJun();
@@ -2807,6 +2893,7 @@ function homeTap(b, k) {
   if (k === 'install') openInstall();
   if (k === 'table') { tableKind = b.dataset.k; ownPays = tableKind === 'Custom'; if (TABLES[tableKind]) pays = asPays(TABLES[tableKind]); const n = $('hName').value; showCreate(); $('hName').value = n; $('home').querySelector(`[data-k="${b.dataset.k}"]`).focus({ preventScroll: true }); if (ownPays) { $('p-entry').focus({ preventScroll: true }); $('p-entry').select(); } }
   if (k === 'less' || k === 'more') { const [, , , , , step] = PAYS.find(p => p[0] === b.dataset.k); setPay(b.dataset.k, pays[b.dataset.k] + (k === 'more' ? step : -step)); }
+  if (k === 'docreate' && BG.on()) { if (!readName()) return; const r = settings.bgRoom = BG.rules(); saveLocal(); if (localRooms()) return LR.make('bingo', r); if (purse.coins !== null && purse.coins < BG.min()) return showJun(BG.min()); invited.clear(); netStart(randomText(5, ABC), { game: 'bingo', ...r, open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); return; }
   if (k === 'docreate' && CG.on()) { if (!readName()) return; const r = settings.cgRoom = CG.rules(); saveLocal(); if (localRooms()) return LR.make('color', r); if (purse.coins !== null && purse.coins < CG.min()) return showJun(CG.min()); invited.clear(); netStart(randomText(5, ABC), { game: 'color', ...r, open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); return; }
   if (k === 'docreate' && P3.on()) { if (!readName()) return; const r = settings.p3Room = P3.rules(); saveLocal(); if (localRooms()) return LR.make('rows', r); if (purse.coins !== null && purse.coins < P3.min()) return showJun(P3.min()); invited.clear(); netStart(randomText(5, ABC), { game: 'rows', ...r, open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); return; }
   if (k === 'docreate' && PD.on()) { if (!readName()) return; const r = settings.pdRoom = PD.rules(); saveLocal(); if (localRooms()) return LR.make('pusoy', r); if (purse.coins !== null && purse.coins < PD.min()) return showJun(PD.min()); invited.clear(); netStart(randomText(5, ABC), { game: 'pusoy', ...r, open: roomKind === 'public', timer: roomKind === 'public' || turnTimer }); return; }
@@ -2844,12 +2931,12 @@ function netConnect() {
   const old = net.ws; net.ws = null; if (old) try { old.close(1000); } catch (e) {}
   let ws; try { ws = window.TONGITS_LOOP ? window.TONGITS_LOOP(net.code) : new WebSocket(NETURL.replace(/^http/, 'ws').replace(/\/+$/, '') + '/room/' + net.code); } catch (e) { return netLost({ code: 0 }); }
   net.ws = ws; net.pong = Date.now(); net.opened = Date.now();
-  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, key: myKey(), name: settings.name, eyes: isPhone(), pd: isPhone(), rw: isPhone() ? 2 : 0, cg: isPhone() ? 1 : 0, lr: localRooms(), ...net.how, ...(net.watch ? { watch: true } : {}), ...(net.create ? { create: true, ...net.create } : {}) })); };
+  ws.onopen = () => { net.pong = Date.now(); ws.send(JSON.stringify({ t: 'join', token: net.token, key: myKey(), name: settings.name, eyes: isPhone(), pd: isPhone(), rw: isPhone() ? 2 : 0, cg: isPhone() ? 1 : 0, bg: isPhone() ? 1 : 0, lr: localRooms(), ...net.how, ...(net.watch ? { watch: true } : {}), ...(net.create ? { create: true, ...net.create } : {}) })); };
   ws.onmessage = e => {
     if (ws !== net.ws) return; net.pong = Date.now();
     if (e.data === 'pong') return;
     const m = JSON.parse(e.data);
-    if (m.t === 'err') { net.wait = 0; P3.nope(); CG.nope(); toast(m.m); SFX.bad(); }
+    if (m.t === 'err') { net.wait = 0; P3.nope(); CG.nope(); BG.nope(); toast(m.m); SFX.bad(); }
     if (m.t === 'say') gotChat(m.p, m.m, !!m.me, m.n);
     if (m.t === 'note' && tableNow()) toast(m.who === ME ? 'You waited a long time. The computer plays this turn.' : `The computer plays this turn for ${tableNow().players[m.who].name}`);
     if (m.t === 'jun') setTimeout(() => junCut(m), 1600);
@@ -2870,10 +2957,10 @@ function netLost(e) {
   $('netbar').hidden = !net.room;
   net.retry = setTimeout(netConnect, document.hidden ? 5000 : Math.min(8000, 400 * 2 ** net.tries++));
 }
-function netEnd(note, keep) { netStop(); PD.off(); P3.off(); CG.off(); document.body.classList.remove('online', 'watch'); Object.assign(net, { on: false, room: null, live: false }); if (!keep) keepRoom(null); S = null; sel.clear(); secrets = []; showHome(note); }
+function netEnd(note, keep) { netStop(); PD.off(); P3.off(); CG.off(); BG.off(); document.body.classList.remove('online', 'watch'); Object.assign(net, { on: false, room: null, live: false }); if (!keep) keepRoom(null); S = null; sel.clear(); secrets = []; showHome(note); }
 function askLeave() {
   if (!net.room || !net.room.playing || net.room.wait || !tableNow() || tableNow().phase === 'over') return netLeave();
-  openDlg(`<h2 id="dlgTitle">Leave the room?</h2><p>${CG.live() ? CG.leaving() : `The computer finishes this round for you${net.room.counts ? ', <b>with your coins</b>, win or lose. After that you pay nothing more' : ''}.`}</p><div class="row"><button class="btn alt" data-do="close">Stay</button><button class="btn gold" data-do="reallyleave">Leave</button></div>`, 'leave');
+  openDlg(`<h2 id="dlgTitle">Leave the room?</h2><p>${BG.live() ? BG.leaving() : CG.live() ? CG.leaving() : `The computer finishes this round for you${net.room.counts ? ', <b>with your coins</b>, win or lose. After that you pay nothing more' : ''}.`}</p><div class="row"><button class="btn alt" data-do="close">Stay</button><button class="btn gold" data-do="reallyleave">Leave</button></div>`, 'leave');
 }
 // a viewer takes the free seat, and plays from the next round
 function takeSeat() { const min = net.room.min; if (purse.coins !== null && purse.coins < min) return showJun(min); netSend({ t: 'sit' }); }
@@ -2881,7 +2968,7 @@ $('wSit').onclick = takeSeat; $('wLeave').onclick = askLeave;
 // rooms without a timer: after 3 minutes the others may let the computer play that turn
 let slowAt = 0, slowWho = 0;
 function showSlow() {
-  const on = net.on && slowAt && Date.now() >= slowAt && tableNow() && !watching(), t = on ? `${slowWho}:${Math.floor((Date.now() - slowAt) / 6e4) + 3}` : ''; const e = (PD.live() || P3.live() || CG.live()) && document.querySelector('#pd .pslow') || $('slow'); if (e.dataset.t === t) return; e.dataset.t = t;
+  const on = net.on && slowAt && Date.now() >= slowAt && tableNow() && !watching(), t = on ? `${slowWho}:${Math.floor((Date.now() - slowAt) / 6e4) + 3}` : ''; const e = (PD.live() || P3.live() || CG.live() || BG.live()) && document.querySelector('#pd .pslow') || $('slow'); if (e.dataset.t === t) return; e.dataset.t = t;
   e.innerHTML = on ? `<span><b>${esc(tableNow().players[slowWho].name)}</b> hasn’t played for ${t.split(':')[1]} minutes</span><button class="btn alt" data-p="nudge">Computer plays</button>` : '';
 }
 setInterval(() => { if (slowAt || document.querySelector('.slow:not(:empty)')) showSlow(); }, 1000);
@@ -2918,10 +3005,11 @@ function netSync(m) {
   });
   if (before && before.wait !== R.wait || before && before.viewer !== R.viewer) { sel.clear(); secrets = []; chat.said = {}; if (before.viewer && !R.viewer && !R.local) toast('You have the seat! You play from the next round.'); }
   if (isPhone() && settings.game !== gameKey(R.game)) { settings.game = gameKey(R.game); saveLocal(); }
-  if (R.game === 'pusoy' && m.s) { S = null; P3.hide(); CG.hide(); PD.sync(m); showSlow(); return; }
-  if (R.game === 'rows' && m.s) { S = null; PD.off(); CG.off(); P3.sync(m); showSlow(); return; }
-  if (R.game === 'color' && m.s) { S = null; PD.off(); P3.off(); CG.sync(m); showSlow(); return; }
-  if (!m.s) { S = null; PD.off(); P3.off(); CG.off(); net.live = false; showLobby(); showSlow(); return; }
+  if (R.game === 'pusoy' && m.s) { S = null; P3.hide(); CG.hide(); BG.off(); PD.sync(m); showSlow(); return; }
+  if (R.game === 'rows' && m.s) { S = null; PD.off(); CG.off(); BG.off(); P3.sync(m); showSlow(); return; }
+  if (R.game === 'color' && m.s) { S = null; PD.off(); P3.off(); BG.off(); CG.sync(m); showSlow(); return; }
+  if (R.game === 'bingo' && m.s) { S = null; PD.off(); P3.off(); CG.off(); BG.sync(m); showSlow(); return; }
+  if (!m.s) { S = null; PD.off(); P3.off(); CG.off(); BG.off(); net.live = false; showLobby(); showSlow(); return; }
   $('home').hidden = true; clearTimeout(aiTimer);
   if (ev && ev.start) {
     S = m.s; net.live = true; clearTimeout(resultTimer);
@@ -3141,7 +3229,7 @@ const PD = (() => {
     ${G && (G.players.length !== o.n || JSON.stringify(G.pay) !== JSON.stringify(o.pay)) ? '<p class="small">This starts with the next round.</p>' : ''}`}
     <label ${live ? 'hidden' : ''}>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
     <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
-    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-p="rules">Open</button></label><label>Version <span class="mono">v3.13</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-p="rules">Open</button></label><label>Version <span class="mono">v3.14</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
   }
   function rules() {
     openDlg(`<h2 id="dlgTitle">How to play Pusoy Dos</h2><p>Be the first to play all your cards. Every player gets 13 cards. With 3 players, the other 13 cards are not used.</p>
@@ -3153,7 +3241,7 @@ const PD = (() => {
 
   // ---------- splash page: choose a game ----------
   const tile = (g, name, sub, art) => `<button class="gt" data-h="game" data-g="${g}" aria-pressed="${myGame() === g}"><span class="ga" aria-hidden="true">${art.startsWith('<') ? art : mini(art)}</span><b>${name}</b><small>${sub}</small></button>`;
-  const tiles = () => (isPhone() ? `<div class="gts g4" role="group" aria-label="Choose a game">${tile('tongits', 'Tong-its', '3 players', '5♥ 6♥ 7♥')}${tile('pusoy', 'Pusoy Dos', '3 or 4 players', 'K♠ A♥ 2♦')}${tile('rows', 'Pusoy', '2 to 4 players', 'A♠ A♥ A♦')}${tile('color', 'Color Game', '2 to 6 players', '<i class="cd c0"></i><i class="cd c3"></i><i class="cd c1"></i>')}</div>` : '');
+  const tiles = () => (isPhone() ? `<div class="gts g4" role="group" aria-label="Choose a game">${tile('tongits', 'Tong-its', '3 players', '5♥ 6♥ 7♥')}${tile('pusoy', 'Pusoy Dos', '3 or 4 players', 'K♠ A♥ 2♦')}${tile('rows', 'Pusoy', '2 to 4 players', 'A♠ A♥ A♦')}${tile('color', 'Color Game', '2 to 6 players', '<i class="cd c0"></i><i class="cd c3"></i><i class="cd c1"></i>')}${tile('bingo', 'Bingo', '2 to 20 players', BG.art())}</div>` : '');
 
   // ---------- events ----------
   function change(k, v) {
@@ -3163,7 +3251,7 @@ const PD = (() => {
   }
   function click(e) {
     if (e.target.closest('[data-p=nudge]')) { SFX.click(); netSend({ t: 'nudge' }); slowAt = 0; return showSlow(); }
-    if (P3.isOpen() || CG.isOpen()) return; // the other games use the same layer
+    if (P3.isOpen() || CG.isOpen() || BG.isOpen()) return; // the other games use the same layer
     const c = e.target.closest('#pd .hand .card'), b = e.target.closest('[data-p]');
     if (c) { const x = +c.dataset.c; if (G.phase === 'over' || W()) return; return tap(x); }
     if (!b) return; const k = b.dataset.p;
@@ -3418,7 +3506,7 @@ const P3 = (() => {
     ${G && (G.n !== o.n || G.mode !== o.mode || G.bet !== o.bet) ? '<p class="small">This starts with the next round.</p>' : ''}`}
     <label ${live ? 'hidden' : ''}>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
     <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
-    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-x="rules">Open</button></label><label>Version <span class="mono">v3.13</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-x="rules">Open</button></label><label>Version <span class="mono">v3.14</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
   }
 
   // ---------- events ----------
@@ -3471,7 +3559,7 @@ const P3 = (() => {
   return { fresh, sync, off, nope, live: () => live, create, room, partRows, rules: () => ({ ...C, split: [...C.split] }), min: () => R.minCoins(C), payText, table: () => (live && G ? { phase: G.phase, players: G.names.map((name, i) => ({ name, chips: (G.after || G.coins)[i] })) } : null), on: active, isOpen: () => on, over: () => !!G && G.phase === 'over', cutOff: () => !!G && G.phase === 'play', draw, choose, back, hide, save, load, fair, entry: cost, logo: () => `<div class="hl0 hl2">${logo}</div>`, drop: () => { hide(); G = null; auto = []; last = []; }, coins: n => { if (G && on) { G.coins[0] = n; draw(); } } };
 })();
 // The table against computers that is open now: Pusoy, or else Pusoy Dos
-const openTable = () => (CG.isOpen() ? CG : P3.isOpen() ? P3 : PD);
+const openTable = () => (BG.isOpen() ? BG : CG.isOpen() ? CG : P3.isOpen() ? P3 : PD);
 
 function keepTongits() { if (S && !net.on) { solo = { ...solo, S, order, secrets }; S = null; } } // another table opens: put the Tong-its round aside
 // ---------- Color Game (perya): the table on phones, against Mang Jun and the computer, and online ----------
@@ -3550,7 +3638,7 @@ const CG = (() => {
 
   // ---------- opening and leaving ----------
   function show() {
-    clearTimeout(aiTimer); clearTimeout(resultTimer); clearTimeout(dealTimer); keepTongits(); PD.hide(); P3.hide(); on = true; closeDlg(); $('home').hidden = true; $('pd').hidden = false; shell(); draw();
+    clearTimeout(aiTimer); clearTimeout(resultTimer); clearTimeout(dealTimer); keepTongits(); PD.hide(); P3.hide(); BG.hide(); on = true; closeDlg(); $('home').hidden = true; $('pd').hidden = false; shell(); draw();
   }
   function hide() { if (!on) return; on = false; stop(); $('pd').hidden = true; $('pd').className = ''; }
   function leave() { if (live) return askLeave(); if (step === 'fall') { stop(); done(); } if (!pOn()) return showHome(); pGone(); } // before the dice roll the chips just come back
@@ -3612,7 +3700,7 @@ const CG = (() => {
     ${S && (S.players.length !== o.n || S.bank < 0 === o.turns || S.max !== o.max) ? '<p class="small">This starts with the next round.</p>' : ''}`}
     <label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
     <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label hidden>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label hidden>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
-    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-cg="rules">Open</button></label><label>Version <span class="mono">v3.13</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-cg="rules">Open</button></label><label>Version <span class="mono">v3.14</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
   }
 
   // ---------- events ----------
@@ -3651,6 +3739,191 @@ const CG = (() => {
   $('home').addEventListener('input', e => { if (e.target.id === 'cgAmt') { own = false; amount(e.target.value, true); } }); $('home').addEventListener('change', e => { if (e.target.id === 'cgAmt') amount(e.target.value); });
   return { fresh, sync, off, nope, hide, draw, create, room, face, leaving, live: () => live, isOpen: () => on, on: active, rules: () => ({ ...Q }), min: () => C.minCoins(Q), payText: r => `Highest bet ${fmt(r.max)}`, logo: () => `<div class="hl0 hl2">${logo}</div>`,
     table: () => (live && S ? { phase: S.phase, players: S.players } : null), over: () => !S || step === 'done' || step === 'bet' && !spent(), cutOff: () => false, back: fresh, fair, entry: () => (S && on && step === 'bet' ? 0 : C.unit(opt().max)), drop: () => { hide(); S = null; }, coins: n => { if (S && on && !live) { S.players[0].chips = n; draw(); } } };
+})();
+// ---------- Bingo: the table on phones, against the computer and online ----------
+// Rules and computer players are in bingo.js. It uses the same layer (#pd) as the other games.
+// S is a match from bingo.js, on this phone or as the server sends it: seat 0 is me. The markers on my cards are only on this phone: missing a number is part of the game.
+const BG = (() => {
+  const N = BingoEngine, SOLO = ['You', 'Cardo', 'Boyet', 'Birut', 'Lito', 'Nene', 'Dodong', 'Caloy', 'Efren', 'Luz', 'Nardo', 'Belen', 'Tonyo', 'Jomar', 'Andoy', 'Pia', 'Berto', 'Gina', 'Kiko', 'Rico'], RING = ['#ffd23f', '#ff8a3d', '#7df0a5', '#f58adf', '#8ecbff', '#d9a6ff'], STEP = 4000, LAST = 3000;
+  const SAY = { 1: 'Mag-isa na naman!', 2: 'Dalawa, parang kayo ni crush!', 7: 'Lucky seven!', 8: 'Parang salamin ko!', 10: 'Kumpletong daliri!', 11: 'Dalawang poste!', 12: 'Isang dosena!', 13: 'Malas daw? Hindi ’yan!', 14: 'Valentine’s! May date ka?', 15: 'Sweldo na!', 18: 'Debut na!', 22: 'Dalawang bibe!', 24: 'Noche Buena na!', 25: 'Pasko na!', 30: 'Sweldo na naman!', 31: 'Bagong Taon!', 32: 'Lampas na sa kalendaryo!', 40: 'Life begins!', 50: 'Golden anniversary!', 60: 'Senior na, may discount!', 75: 'Ang pinakahuli!' }, ANY = ['Sino’ng meron?', 'Tingin sa card!', 'Ayan na!', 'Meron ka ba?', 'Huwag matulog, suki!', 'Malapit na ’yan!', 'Handa na ang tansan!', 'Isa pa!'];
+  const MARK = { tansan: ['Tansan', `<svg viewBox="-26 -26 52 52" aria-hidden="true"><path d="${Array.from({ length: 42 }, (_, i) => { const a = i / 42 * 6.283, r = i % 2 ? 24.5 : 21.5; return (i ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); }).join('')}Z" fill="#b5182b"/><circle r="18.500" fill="#e2394c"/><path d="M-13-9A16 16 0 0 1 3-16" fill="none" stroke="#fff9" stroke-width="3" stroke-linecap="round"/></svg>`], bato: ['Bato', '<svg viewBox="-26 -26 52 52" aria-hidden="true"><path d="M-21 3C-22-12-9-21 4-20 17-19 23-8 21 4 19 17 7 21-5 20-15 19-20 13-21 3Z" fill="#6d7a84"/><path d="M-14-6C-10-14-1-16 6-14" fill="none" stroke="#fff7" stroke-width="3.500" stroke-linecap="round"/></svg>'], mais: ['Mais', '<svg viewBox="-26 -26 52 52" aria-hidden="true"><path d="M0-22C15-21 21-6 19 6 17 18 8 22 0 22S-17 18-19 6C-21-6-15-21 0-22Z" fill="#ffc21a"/><path d="M-9 17C-5 11 5 11 9 17 4 23-4 23-9 17Z" fill="#fff1c4"/><path d="M-11-6C-9-13-4-16 1-16" fill="none" stroke="#fff9" stroke-width="3" stroke-linecap="round"/></svg>'] };
+  let S = null, on = false, live = false, parked = null, tab = '', T = [], marks = [], sel = 0, want = 1, touched = false, note = '', noteT = 0, saying = '', shown = false, bump = ''; // shown: the summary was on the screen. bump: the cell that was tapped wrong
+  const W = () => live && watching(), later = (f, ms) => T.push(setTimeout(() => on && f(), ms)), stop = () => { T.forEach(clearTimeout); T = []; }, LC = i => `--c:var(--L${i})`;
+  const el = q => $('pd').querySelector(q), put = (q, h) => { const e = el(q); if (e && e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } }, coin = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n)), many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const ball = (n, x = '') => `<span class="bball ${x}" style="${LC(N.col(n))}">${x ? `<small>${N.LET[N.col(n)]}</small>` : ''}${n}</span>`;
+  const logo = `<svg class="lg" viewBox="0 0 150 46" role="img" aria-label="Bingo">${[...N.LET].map((l, i) => `<g transform="translate(${17 + i * 29} ${24 - [0, 3, 1, 4, 0][i]}) rotate(${[-9, 5, -4, 7, -6][i]})"><circle r="15.500" fill="var(--L${i})"/><circle r="11" fill="#fff"/><text y="6.500" text-anchor="middle" font-family="'Baloo 2',Nunito,sans-serif" font-weight="800" font-size="19" fill="var(--L${i})">${l}</text></g>`).join('')}</svg>`;
+  const flags = `<svg class="flags" viewBox="0 0 393 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q98 22 196 9T393 5" fill="none" stroke="#fff9" stroke-width="1.500"/>${Array.from({ length: 17 }, (_, i) => { const x = 8 + i * 23, u = x < 196 ? x / 196 : (x - 196) / 197, y = x < 196 ? 4 * (1 - u) ** 2 + 44 * u * (1 - u) + 9 * u * u : 9 * (1 - u) ** 2 - 8 * u * (1 - u) + 5 * u * u; return `<path d="M${x - 8} ${y.toFixed(1)}h16l-8 14z" fill="var(--L${[1, 0, 4, 3, 2][i % 5]})"/>`; }).join('')}</svg>`;
+  const grid = f => `<span class="bgrid">${Array.from({ length: 25 }, (_, i) => `<i class="${f(i)}"></i>`).join('')}</span>`, icon = k => grid(i => ((k === 'line' ? N.PATS.line.sets[1] : N.PATS[k].sets[0]).includes(i) ? 'p' : ''));
+  const face = i => CG.face(i), opt0 = () => N.cleanRules(settings.bingo || {}), opt = () => (LR.in && !live ? N.cleanRules(LR.opt) : opt0()), setOpt = o => { settings.bingo = { ...opt0(), ...o }; saveLocal(); };
+  const active = () => settings.game === 'bingo' && isPhone(), NM = i => S.players[i].name, me = () => S.players[0], everyone = () => S.players.map((_, i) => i), marker = () => (MARK[settings.bgMark] ? settings.bgMark : 'tansan'), playing = () => S.phase === 'call' || S.phase === 'last', claimed = () => S.claims.includes(0) && !W();
+  const myTo = k => N.missing(me().cards[k], S.pat, (n, i) => marks[k].has(i)), myBest = () => Math.min(99, ...me().cards.map((_, k) => myTo(k)));
+
+  // ---------- a round against the computer ----------
+  function fresh() { S = null; round(); }
+  function round() {
+    if (meetGo && goMeet()) return; const c = opt(); if (!pEnough(c.price, round)) return; stop(); const mine = pOn() ? PW.coins : S ? me().chips : 1000, start = N.startCoins(c);
+    if (!S || S.players.length !== c.n || S.price !== c.price || S.rule !== c.pat) { S = N.createMatch({ names: SOLO.slice(0, c.n), rules: c }); S.players.forEach(p => { p.chips = start; }); }
+    me().chips = pOn() ? mine : Math.max(mine, N.minCoins(c)); S.players.forEach((p, i) => { if (i && p.chips < N.minCoins(c)) p.chips += start; }); N.startRound(S); everyone().slice(1).forEach(i => N.apply(S, i, N.chooseAction(S, i, 'normal'))); begin();
+  }
+  function begin() { // a new round, here or online
+    marks = []; sel = 0; touched = false; note = ''; shown = false; saying = 'Tara, bingo tayo!'; want = Math.min(4, Math.max(1, settings.bgWant || 1)); while (want > 1 && want * S.price > me().chips) want--; if (!on) show(); else draw(); if (!W() && !me().ready) pick();
+  }
+  function buy(n) {
+    if (S.phase !== 'buy' || me().ready || W()) return; if (n) { settings.bgWant = n; saveLocal(); }
+    if (live) { if (netAct({ type: 'buy', n })) { closeDlg(); SFX.cash(); } return; }
+    if (!n) { closeDlg(); return leave(); } N.apply(S, 0, { type: 'buy', n }); if (pOn()) { PW.coins = me().chips; pKeep(); } marks = me().cards.map(() => new Set([N.FREE])); closeDlg(); SFX.cash(); saying = 'Handa na ba kayo?'; draw(); later(call, 1500);
+  }
+  const speed = () => settings.speed || 1;
+  function call() {
+    if (S.phase !== 'call') return; const n = N.draw(S); if (n === null) { S.claims = N.buyers(S).filter(i => N.hasBingo(S, i)); return finish(); } called(n); draw(); const last = S.out.length === 75;
+    everyone().slice(1).filter(i => N.hasBingo(S, i)).forEach(i => later(() => shout(i), 1600 + Math.random() * 1300)); later(call, last ? 9000 : STEP / speed());
+  }
+  function shout(i) {
+    if (!playing() || S.claims.includes(i) || !N.hasBingo(S, i)) return; const first = S.phase === 'call'; N.apply(S, i, { type: 'bingo' }); if (first) { stop(); everyone().slice(1).filter(k => !S.claims.includes(k) && N.hasBingo(S, k)).forEach(k => later(() => shout(k), 500 + Math.random() * 1200)); later(finish, LAST); } bingoNews(i, first); draw();
+  }
+  function finish() {
+    stop(); N.finish(S); const g = S.result.got[0], win = g + me().paid, f = fair(); if (me().cards.length) soloOver('bingo', g, f, me(), win); draw(); later(summary, 1200);
+  }
+  const fair = () => S.price === 20 && S.rule === 'mix' && S.players.length === 10;
+
+  // ---------- news, here and online ----------
+  function called(n) { // a new number
+    saying = SAY[n] || ANY[(n * 7 + S.out.length) % ANY.length]; note = ''; if (settings.bgAuto) markAll(); SFX.discard();
+  }
+  const markAll = () => me().cards.forEach((c, k) => c.forEach((n, i) => { if (S.out.includes(n)) marks[k].add(i); }));
+  function bingoNews(i, first) { const mine = i === 0 && !W(); saying = mine ? 'Bingo mo ’yan! Meron pa ba?' : first ? `Bingo si ${esc(NM(i))}! Meron pa ba?` : `Pati si ${esc(NM(i))}!`; if (mine) { SFX.win(); markAll(); } else if (first) SFX.turn(); }
+  function foulNews(i) { const mine = i === 0 && !W(), f = N.fine(S.price); saying = mine ? 'Hoy! Hindi pa bingo ’yan!' : `Hoy ${esc(NM(i))}! Hindi pa bingo ’yan!`; if (mine) { SFX.bad(); tell(`Not a bingo yet: <b>${f} coins</b> go into the pot`); } }
+  function tell(t, ms = 2600) { note = t; clearTimeout(noteT); noteT = setTimeout(() => { note = bump = ''; if (on) draw(); }, ms); }
+  function bingo() {
+    if (!playing() || claimed() || !me().cards.length || W()) return; const e = N.check(S, 0, { type: 'bingo' }), k = me().cards.findIndex(c => N.lineOf(c, S.pat, S.out)); if (k >= 0) sel = k; if (e) { SFX.bad(); tell(e); return draw(); }
+    if (live) return netAct({ type: 'bingo' }); if (N.hasBingo(S, 0)) return shout(0); N.apply(S, 0, { type: 'bingo' }); if (pOn()) { PW.coins = me().chips; pKeep(); } foulNews(0); draw();
+  }
+  function tap(i) {
+    if (!playing() || i === N.FREE || W()) return; const n = me().cards[sel][i], M = marks[sel]; bump = '';
+    if (M.has(i)) M.delete(i); else if (S.out.includes(n)) M.add(i); else { SFX.bad(); bump = sel + '-' + i; tell(`<b>${N.LET[N.col(n)]}-${n}</b> isn’t called yet`, 1400); return draw(); } SFX.pick(); note = ''; draw();
+  }
+
+  // ---------- online ----------
+  function sync(m) {
+    const s = m.s, ev = m.ev || {}, here = live && on, same = here && S && S.round === s.round && !ev.start; s.log = s.log.map(esc); s.pot = s.pot || 0; if (!live) { parked = { S, marks }; live = true; S = null; } net.live = true;
+    const old = same ? S : null; S = s; if (!same) { stop(); if (dlgKind === 'bsum' || dlgKind === 'bbuy') closeDlg(); marks = []; }
+    if (marks.length !== me().cards.length) { marks = me().cards.map(() => new Set([N.FREE])); sel = 0; if (!old || old.phase !== 'buy') markAll(); } // back in the middle of a round: what was called is marked
+    if (!same) {
+      if (s.phase === 'buy') { begin(); if (ev.start) { if (ev.news && !net.room.wait) toast(net.room.counts ? 'This round counts: play for coins!' : 'Practice round: coins count with two real people'); if (!W()) setTimeout(() => SFX.turn(), 400); } return; }
+      note = ''; shown = false; saying = s.phase === 'over' ? 'Salamat sa laro!' : 'Tingin sa card!'; if (!on) show(); else draw(); if (s.phase === 'over') summary(); return;
+    }
+    if (old.phase === 'buy' && s.phase === 'call') { saying = 'Handa na ba kayo?'; if (dlgKind === 'bbuy') closeDlg(); } if (s.out.length > old.out.length) called(s.out[s.out.length - 1]);
+    if (ev.a && ev.a.type === 'foul') foulNews(ev.p); if (ev.a && ev.a.type === 'bingo') bingoNews(ev.p, old.phase === 'call');
+    if (me().ready && dlgKind === 'bbuy') closeDlg(); draw(); if (dlgKind === 'bbuy' && s.phase === 'buy') others(); if (s.phase === 'over' && old.phase !== 'over') { if (dlgKind === 'bbuy') closeDlg(); later(summary, 1100); }
+  }
+  function off() { hide(); if (live) { live = false; ({ S, marks } = parked); parked = null; } }
+  function nope() { if (live && S && on && S.phase === 'buy' && !me().ready && !W() && !dlgKind) pick(); } // the server said no
+  setInterval(() => { if (live && on && S.phase === 'buy' && !me().ready && !W() && touched && net.clock && net.clock.end - Date.now() < 1500) buy(want); }, 300); // I picked a number of cards: don't let the time run out
+  const leaving = () => (playing() && me().cards.length ? `Your cards stay in the game, and the computer calls bingo for you${net.room.counts ? '. A win still goes to <b>your wallet</b>' : ''}. After that you pay nothing more.` : 'You have no cards in this round, so it costs nothing.');
+
+  // ---------- opening and leaving ----------
+  function show() { clearTimeout(aiTimer); clearTimeout(resultTimer); clearTimeout(dealTimer); keepTongits(); PD.hide(); P3.hide(); CG.hide(); on = true; closeDlg(); $('home').hidden = true; $('pd').hidden = false; shell(); draw(); }
+  function hide() { if (!on) return; on = false; stop(); $('pd').hidden = true; $('pd').className = ''; if (dlgKind === 'bbuy' || dlgKind === 'bsum') closeDlg(); }
+  const paidNow = () => (!live && S && playing() ? me().paid : 0);
+  function leave() {
+    if (live) return askLeave(); if (!pOn()) return showHome(); if (!paidNow()) return pGone();
+    openDlg(`<h2 id="dlgTitle">Leave the table?</h2><p>The numbers are being called. You lose the <b>${fmt(me().paid)} practice coins</b> you paid for your cards.</p><div class="row wide"><button class="btn alt" data-do="close">Stay</button><button class="btn gold" data-bg="giveup">Leave</button></div>`, 'pleave');
+  }
+  function drop() { if (paidNow() && pOn()) { PW.coins += me().paid; pKeep(); } hide(); S = null; marks = []; } // a friend joined and the room goes online in the middle of a round: the cards are paid back
+
+  // ---------- drawing ----------
+  function shell() {
+    $('pd').className = 'bng';
+    $('pd').innerHTML = `<header class="top"><div class="tb"><button data-bg="menu" aria-label="Menu">${$('nMenu').innerHTML}</button>${logo}<button class="wal" data-bg="coins" aria-label="My coins"><span class="chip"></span><span class="mc"></span></button><button class="gift ${$('nGift').classList.contains('new') ? 'new' : ''}" data-bg="gift" aria-label="Gifts">${$('nGift').innerHTML}</button></div><button class="pot pdpay" data-bg="menu"></button></header>
+    <section class="bcall" aria-label="Caller">${flags}<div class="bjun">${junBust('laugh')}</div><div class="bmid"><div class="bbub"></div><div class="bold" aria-label="Called before"></div></div><div class="bnow"><div class="bbig" role="status"></div><div class="btm"></div></div></section>
+    <div class="bopp"></div><div class="bstrip"></div><div class="bcard"></div>
+    <div class="bbar"><div class="slow pslow"></div><div class="wbar">${EYE}<div><b>You’re watching</b><span class="wt"></span></div><button class="btn gold wsit" data-bg="sit">Sit down</button><button class="btn alt" data-bg="wleave">Leave</button></div><div class="bst" role="status" aria-live="polite"></div><nav class="bga" aria-label="Actions"><button class="act hgrey" data-bg="nums">Called<br>numbers</button><button class="act hviolet" data-bg="mark"></button><button class="act bgo" data-bg="main"></button></nav></div>
+    <div class="pdside"><div class="pdbox"></div><div class="tabs pdtabs ${live || LR.in ? 'three' : ''}"><button data-bg="info">Game info</button><button data-bg="log">Activity</button>${live ? '<button data-bg="chat" class="pchat"></button>' : LR.in ? LR.tab() : ''}</div></div>`;
+  }
+  const cells = (c, onCell, win) => `${[...N.LET].map((l, i) => `<span class="h" style="${LC(i)}">${l}</span>`).join('')}${c.map((n, i) => `<button class="c ${onCell(i) ? 'on ' + marker() : ''} ${i === N.FREE ? 'free' : ''} ${win && win.includes(i) ? 'w' : ''} ${!win && (S.pat === 'corners' || S.pat === 'x') && N.PATS[S.pat].sets[0].includes(i) ? 'p' : ''} ${!win && bump === sel + '-' + i ? 'no' : ''}" ${win ? 'tabindex="-1"' : `data-bg="cell" data-i="${i}"`} aria-label="${i === N.FREE ? 'Free' : N.LET[i % 5] + ' ' + n}${onCell(i) ? ', marked' : ''}">${onCell(i) ? MARK[marker()][1] : ''}<span>${i === N.FREE ? 'FREE' : n}</span></button>`).join('')}`;
+  const board = () => `<div class="ball75">${[0, 1, 2, 3, 4].map(r => `<b style="${LC(r)}">${N.LET[r]}</b>${Array.from({ length: 15 }, (_, i) => { const n = r * 15 + i + 1; return `<i class="${S.out.includes(n) ? 'on' : ''}">${n}</i>`; }).join('')}`).join('')}</div>`;
+  function status() {
+    if (live && net.room.idle) return '<b>You’re away.</b> Tap anywhere to play'; if (note) return note; const w = W(), left = everyone().filter(i => !S.players[i].ready);
+    if (S.phase === 'over') { const R = S.result; if (R.none) return 'Nobody plays this round: the coins go back'; const g = R.got[0]; return R.wins.some(x => x.i === 0) && !w ? `<b>Bingo! You win ${fmt(g + me().paid)}!</b>` : `<b>${R.wins.map(x => esc(NM(x.i))).join(' and ')}</b> ${R.wins.length > 1 ? 'share' : 'wins'} the pot`; }
+    if (S.phase === 'buy') return w || me().ready ? (left.length ? `Waiting for ${left.length === 1 ? `<b>${esc(NM(left[0]))}</b>` : many(left.length, 'player')}…` : 'Here we go!') : '<b>Pick your cards</b>';
+    if (w) return S.phase === 'last' ? '<b>Last chance</b> for the others' : `Playing for <b>${N.PATS[S.pat].name.toLowerCase()}</b>`; if (!me().cards.length) return 'You have no card. You play again next round'; if (claimed()) return '<b>Bingo!</b> Does anyone else have it?';
+    const t = myBest(); if (S.phase === 'last') return t ? `<b>Bingo!</b> You had ${t} to go` : '<b>Last chance: tap BINGO!</b>'; return t === 0 ? '<b>You have it! Tap BINGO!</b>' : t === 1 ? '<b>One to go!</b>' : S.out.length < 3 ? 'Tap the called numbers on your card' : `${t} to go for <b>${N.PATS[S.pat].name.toLowerCase()}</b>`;
+  }
+  function draw() {
+    if (!on || !S) return; const w = W(), end = S.phase === 'over', R = S.result, seats = live ? net.room.seats : [], p = playing(), O = S.out, C = w ? [] : me().cards, L = w ? 0 : 1; document.body.classList.toggle('watch', w);
+    put('.mc', w ? (purse.coins !== null ? fmt(purse.coins) : '…') : fmt(me().chips)); put('.pdpay', `<h2>Pot</h2><strong>${fmt(live ? S.pot : R ? R.pot : S.kitty)}</strong><span class="pptbl">${N.PATS[S.pat].name}</span>`);
+    put('.bbub', saying); put('.bold', O.slice(0, -1).slice(-5).reverse().map(n => ball(n)).join('')); put('.bbig', O.length ? ball(O[O.length - 1], 'big') : ''); const ck = live && net.clock ? Math.round(net.clock.end / 700) : O.length, ms = live && net.clock ? Math.max(0, net.clock.end - Date.now()) : STEP / speed();
+    const tk = S.phase === 'call' && O.length ? ck + '|' : ''; if (el('.btm').dataset.k !== tk) { el('.btm').dataset.k = tk; el('.btm').innerHTML = tk ? `<i style="animation-duration:${ms}ms"></i>` : ''; }
+    // Who is closest. Whoever says something comes first, so you can see it
+    const talk = i => (live && sayHTML(i) ? 0 : 1), near = everyone().filter(i => i >= L).sort((a, b) => talk(a) - talk(b) || (S.players[a].to ?? 99) - (S.players[b].to ?? 99) || a - b), cnt = i => S.players[i].count ?? S.players[i].cards.length, sub = i => { const q = S.players[i], x = seats[i]; return end && R.wins.some(z => z.i === i) ? 'Bingo!' : S.claims.includes(i) ? 'Bingo!' : p && cnt(i) ? `${q.to} to go` : p || end ? (cnt(i) ? many(cnt(i), 'card') : 'No card') : x && x.kind === 'human' && !x.on ? 'Away' : q.ready ? many(cnt(i), 'card') : 'Choosing'; };
+    put('.bopp', near.slice(0, 5).map(i => { const q = S.players[i], x = seats[i], hot = p && cnt(i) && (q.to <= 1 || S.claims.includes(i)) || end && R.wins.some(z => z.i === i); return `<div class="op ${hot ? 'near' : ''}">${live ? sayHTML(i) : ''}<span class="av" style="--p:${RING[i % 6]}">${face(i)}</span><b>${esc(q.name)}</b><small>${sub(i)}${x && x.owes ? noteTag : ''}</small></div>`; }).join('') + (near.length > 5 ? `<button class="op more" data-bg="all">${live ? sayHTML('w') : ''}<span class="av">+${near.length - 5}</span><b>more</b></button>` : ''));
+    if (sel >= C.length) sel = 0; put('.bstrip', C.length > 1 ? C.map((c, k) => { const t = myTo(k); return `<button class="th ${t <= 1 && p ? 'near' : ''}" data-bg="thumb" data-i="${k}" aria-pressed="${k === sel}" aria-label="Card ${k + 1}, ${t} to go">${grid(i => (marks[k].has(i) ? 'on' : ''))}<span>${C.length > 3 ? t || '!' : `Card ${k + 1}<br>${t ? t + ' to go' : 'Bingo!'}`}</span></button>`; }).join('') : ''); $('pd').classList.toggle('more1', C.length > 1);
+    const win = end && !R.none && R.wins.find(z => z.i === 0 && !w); el('.bcard').classList.toggle('off', !C.length); put('.bcard', C.length ? cells(C[sel], i => marks[sel].has(i), null) : `<div class="bno">${S.phase === 'buy' ? `${icon(S.pat)}<b>${N.PATS[S.pat].name}</b><span>${N.PATS[S.pat].sub}</span>` : `<b>Called: ${O.length} of 75</b>${board()}`}</div>`);
+    put('.bst', status()); const g = el('.bgo'), wait = live && end && net.room.ready.includes(0), t0 = p && C.length && !claimed(), lab = end ? (wait ? 'Starting' : live ? `<span>Next · <span data-count>${secs()}</span></span>` : 'Next round') : S.phase === 'buy' && !me().ready ? 'Pick cards' : 'BINGO!';
+    if (end && live && !wait ? !g.querySelector('[data-count]') : g.innerHTML !== lab) g.innerHTML = lab; g.disabled = w || wait || !(end || S.phase === 'buy' && !me().ready || t0); g.className = 'act bgo ' + (end ? 'hblue' : 'gold') + (t0 && myBest() === 0 ? ' lit' : ''); put('[data-bg=mark]', `Marker:<br>${MARK[marker()][0]}`); el('[data-bg=nums]').disabled = !O.length;
+    if (w) { const v = net.room.viewer, free = v && net.room.free; put('.wt', !v ? 'You sit down when this round ends' : free ? 'A seat is free!' : 'The table is full'); el('.wsit').hidden = !free; }
+    if (live) { put('.pchat', `Chat${chat.unread ? `<i class="un">${chat.unread}</i>` : ''}`); el('.pchat').setAttribute('aria-expanded', chat.open); $('cTurn').hidden = !(t0 || S.phase === 'buy' && !me().ready && !w); }
+    el('.pdside').dataset.open = tab; const V = live ? net.room.viewers || [] : []; put('.pdbox', tab === 'info' ? [...(live ? [['Room', net.code]] : []), ['Round', S.round], ['Players', S.players.length], ...(V.length ? [['Watching', V.length]] : []), ['One card', fmt(S.price)], ['Pattern', N.PATS[S.pat].name], ['Called', `${O.length} of 75`], ...(w ? [] : [['Your wins', me().wins]])].map(([a, x]) => `<div class="kv"><span>${a}</span>${x}</div>`).join('') : tab === 'log' ? S.log.slice(-10).reverse().map(x => `<p>${x}</p>`).join('') : '');
+  }
+
+  // ---------- windows ----------
+  const waitText = () => { const n = S.players.length - 1, all = S.players.reduce((a, q, i) => a + (i ? (q.count ?? q.cards.length) : 0), 0) + want, o = everyone().slice(1).filter(i => !S.players[i].ready).length; return `${many(n, 'other player')}${o ? `, ${o} still choosing` : ''}. The pot is <b>${fmt(all * S.price)}</b>${o ? ' or more' : ''}`; };
+  function pick() { // how many cards
+    const P = N.PATS[S.pat], c = me().chips; openDlg(`<div class="bgd">${live ? countBar() : ''}<h2 id="dlgTitle">Round ${S.round}</h2><div class="bpt">${icon(S.pat)}<span><b>${P.name}</b>${P.sub}</span></div><p>How many cards? <b>${fmt(S.price)} coins</b> each</p><div class="bn4" role="group" aria-label="Cards">${[1, 2, 3, 4].map(n => `<button data-bg="want" data-i="${n}" aria-pressed="${n === want}" ${n * S.price > c ? 'disabled' : ''}>${n}<small>${fmt(n * S.price)}</small></button>`).join('')}</div><p class="bwho">${waitText()}</p><div class="row wide"><button class="btn alt" data-bg="none">${live ? 'Skip round' : 'Leave'}</button><button class="btn gold" data-bg="buy">Play</button></div></div>`, 'bbuy');
+  }
+  const others = () => { const e = $('sheet').querySelector('.bwho'); if (e) e.innerHTML = waitText(); };
+  const again = () => { closeDlg(); if (live) { if (!net.room.ready.includes(0)) netNext(); } else { stop(); round(); } };
+  function summary() {
+    if (shown || !S || S.phase !== 'over') return; if (dlgKind && dlgKind !== 'bbuy' && dlgKind !== 'bnums' && dlgKind !== 'ball') return later(summary, 800); shown = true; const R = S.result, w = W(), av = i => `<span class="av">${face(i)}</span>`, mine = !w && R.wins.some(z => z.i === 0), z = R.wins.find(x => x.i === 0 && !w) || R.wins[0], names = R.wins.map(x => esc(NM(x.i)));
+    const poor = live && isBroke(), next = poor ? '<button class="btn gold" data-do="jun">Utang kay Mang Jun</button>' : w ? '' : `<button class="btn" data-bg="again">Next round</button>`;
+    openDlg(`<div class="bgd">${live ? countBar() : '<div class="cbar b5"><i></i></div>'}${R.none ? '<h2 id="dlgTitle">No round</h2><p>Nobody plays this time. Everybody gets the coins back.</p>' : `<h2 id="dlgTitle">${mine ? 'BINGO! You win!' : `Bingo! ${names.length > 2 ? names.length + ' winners' : names.join(' and ')}${names.length > 1 ? '' : ' wins'}`}</h2><p>${N.PATS[S.pat].name} after ${R.count} numbers${R.wins.length > 1 ? '. Same number, so they share the pot' : ''}</p><div class="bcard wcard">${cells(z.card, i => i === N.FREE || S.out.includes(z.card[i]), z.line)}</div><div class="brows">${R.wins.map((x, k) => ({ ...x, k })).filter(x => x.k < 4 || !w && !x.i).map(x => `<div class="${w || x.i ? '' : 'mine'}">${av(x.i)}<b>${w || x.i ? esc(NM(x.i)) : 'You'}</b><span class="p">+${fmt(x.k ? R.share : R.pot - R.share * (R.wins.length - 1))}</span></div>`).join('')}${mine || w || !R.got[0] ? '' : `<div>${av(0)}<b>You</b><span class="m">${coin(R.got[0])}</span></div>`}</div>`}<div class="row wide"><button class="btn alt" data-do="close">View table</button>${next}</div></div>`, 'bsum'); if (!live) nextSoon();
+  }
+  function nextSoon() { later(() => { if (S && S.phase === 'over' && !live) { if (!document.hidden && (dlgKind === 'bsum' || !dlgKind)) again(); else nextSoon(); } }, 5000); }
+  $('sheet').addEventListener('pointerdown', e => { if (dlgKind === 'bsum' && !live && !e.target.closest('button')) { stop(); const c = $('sheet').querySelector('.cbar'); if (c) c.style.visibility = 'hidden'; } }); // reading it: the next round waits
+  function nums() { openDlg(`<div class="bgd"><h2 id="dlgTitle">Called numbers</h2><p>${S.out.length} of 75. The game goes on!</p>${board()}<div class="row"><button class="btn" data-do="close">Back to my card</button></div></div>`, 'bnums'); }
+  function all() { openDlg(`<div class="bgd"><h2 id="dlgTitle">Players</h2><div class="brows">${everyone().sort((a, b) => (S.players[a].to ?? 99) - (S.players[b].to ?? 99)).map(i => { const q = S.players[i], c = q.count ?? q.cards.length; return `<div><span class="av">${face(i)}</span><b>${i || W() ? esc(q.name) : 'You'}</b><small>${many(c, 'card')}${playing() && c && i ? ` · ${q.to} to go` : ''}</small><span>${fmt(q.chips)}</span></div>`; }).join('')}</div><div class="row"><button class="btn" data-do="close">Close</button></div></div>`, 'ball'); }
+  function rules() {
+    openDlg(`<div class="bgd"><h2 id="dlgTitle">How to play Bingo</h2><p>The game of every fiesta and barangay.</p><ul><li>Take <b>1 to 4 cards</b>. The coins for all cards go into one pot.</li><li>Mang Jun calls a number every four seconds. <b>Tap it</b> on your cards. He doesn’t tell you when you miss one!</li><li>Is the pattern full? Tap <b>BINGO!</b></li><li>After a bingo the others get three seconds. Everybody with bingo <b>shares the pot</b>.</li><li>Bingo by mistake? Half a card goes into the pot.</li><li>The middle is free.</li></ul><h3>Patterns</h3><div class="bpats">${Object.keys(N.PATS).map(k => `<div>${icon(k)}${N.PATS[k].name}</div>`).join('')}</div><h3>Good to know</h3><ul><li>In Settings you can let the game mark the numbers for you. You still have to tap BINGO! yourself.</li><li>With friends you play with the coins in your wallet, the same ones as in the other games. Computers fill the empty seats.</li><li>You have 20 seconds to pick your cards. No card costs nothing.</li><li>When you leave or lose your connection, your cards stay in the game.</li><li>Against the computer you play with practice coins. With 10 players, cards of 20 and changing patterns it counts for the practice leaderboard.</li></ul><div class="row"><button class="btn" data-do="close">Got it</button></div></div>`, 'rules');
+  }
+  const patSeg = (attr, cur) => `<div class="seg s5 bpseg" role="group" aria-label="Pattern">${['mix', ...Object.keys(N.PATS)].map(k => `<button ${attr} data-v="${k}" aria-pressed="${cur === k}" aria-label="${k === 'mix' ? 'Changes every round' : N.PATS[k].name}">${k === 'mix' ? 'Mix' : icon(k)}</button>`).join('')}</div><p class="small">${cur === 'mix' ? 'Another pattern every round' : `Always: ${N.PATS[cur].name.toLowerCase()}`}</p>`;
+  function menu() {
+    const o = opt(), room = live || LR.in; openDlg(`<h2 id="dlgTitle">Settings</h2><button class="btn leave" data-bg="leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Leave table</button><div class="set bgd">
+    <h3>My cards</h3><label>Mark the numbers<small class="blab">Auto: the game does it for you</small> <span class="seg s2 bauto" role="group">${[['', 'Myself'], ['1', 'Auto']].map(([v, t]) => `<button data-bg="auto" data-v="${v}" aria-pressed="${!!settings.bgAuto === !!v}">${t}</button>`).join('')}</span></label>
+    ${room ? `<h3>Room ${esc(live ? net.code : LR.code)}</h3><label>One card <span class="mono">${fmt(S.price)}</span></label><label>Pattern <span class="mono">${S.rule === 'mix' ? 'Changes' : N.PATS[S.rule].name}</span></label><label>My coins <button class="tool" data-do="purse">Open</button></label>` : `<h3>Players</h3><div class="seg s5" role="group">${N.SIZES.map(x => `<button data-bg="n" data-v="${x}" aria-pressed="${o.n === x}">${x}</button>`).join('')}</div><h3>Pattern</h3>${patSeg('data-bg="pat"', o.pat)}
+    <div class="pay1"><label>One card<small>You can take four</small></label><button data-bg="less" aria-label="Less">−</button><output>${fmt(o.price)}</output><button data-bg="more" aria-label="More">+</button></div>${S && (S.players.length !== o.n || S.price !== o.price || S.rule !== o.pat) ? '<p class="small">This starts with the next round.</p>' : ''}`}
+    <label ${live ? 'hidden' : ''}>Game speed <select id="sSpeed"><option value="0.6">Relaxed</option><option value="1">Normal</option><option value="1.8">Fast</option></select></label>
+    <h3>Sound and look</h3><label>Sound <select id="sSound"><option value="1">On</option><option value="soft">Soft</option><option value="0">Off</option></select></label><label hidden>Opponents <select id="sLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label><label hidden>Card animations <select id="sAnim"><option value="1">On</option><option value="0">Off</option></select></label>
+    ${turnRow()}<h3>Help</h3><label>How to play <button class="tool" data-bg="rules">Open</button></label><label>Version <span class="mono">v3.14</span></label></div><div class="row"><button class="btn" data-do="close">Done</button></div>`, 'pdmenu'); bindSettings();
+  }
+
+  // ---------- events ----------
+  const stepUp = (x, up) => N.cleanPrice(up ? x + (x >= 100 ? 50 : x >= 50 ? 10 : 5) : x - (x > 100 ? 50 : x > 50 ? 10 : 5));
+  function change(k, v) { const o = opt0(); if (k === 'n') setOpt({ n: +v }); if (k === 'pat') setOpt({ pat: v }); if (k === 'less' || k === 'more') setOpt({ price: stepUp(o.price, k === 'more') }); if (k === 'auto') { settings.bgAuto = !!v; saveLocal(); if (v && S && playing() && !W()) markAll(); draw(); } menu(); const b = $('sheet').querySelector(v === undefined ? `[data-bg=${k}]` : `[data-bg=${k}][data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); }
+  function click(e) {
+    const b = e.target.closest('[data-bg]'); if (!b || b.disabled || !on) return; const k = b.dataset.bg, i = +b.dataset.i;
+    if (k === 'cell') return tap(i); if (k === 'main') { if (S.phase === 'over') return again(); if (S.phase === 'buy') return pick(); return bingo(); } SFX.click();
+    if (k === 'want') { want = i; touched = true; pick(); } if (k === 'buy') buy(want); if (k === 'none') buy(0); if (k === 'again') again(); if (k === 'thumb') { sel = i; draw(); } if (k === 'nums') nums(); if (k === 'all') all(); if (k === 'mark') { const K = Object.keys(MARK); settings.bgMark = K[(K.indexOf(marker()) + 1) % 3]; saveLocal(); draw(); }
+    if (k === 'giveup') { const d = me().paid; if (fair()) countPractice(-d); me().paid = 0; closeDlg(); pGone(); } if (k === 'info' || k === 'log') { if (chat.open) openChat(false); tab = tab === k ? '' : k; draw(); } if (k === 'chat') openChat(!chat.open); if (k === 'sit') takeSeat(); if (k === 'wleave') askLeave(); if (k === 'leave') { closeDlg(); leave(); }
+    if (k === 'rules') rules(); if (k === 'menu') menu(); if (k === 'gift') coinDo('gift'); if (k === 'coins') live ? showMyCoins() : pJun(); if (['n', 'pat', 'less', 'more', 'auto'].includes(k)) change(k, b.dataset.v);
+  }
+  $('pd').addEventListener('click', click); $('sheet').addEventListener('click', e => { if (e.target.closest('[data-bg]')) click(e); });
+
+  // ---------- create a room ----------
+  const TBL = { Small: 10, Normal: 20, Big: 100 }; let Q = { n: 10, price: 20, pat: 'mix' }, own = false; const kind = () => (own ? 'Custom' : Object.keys(TBL).find(t => TBL[t] === Q.price) || 'Custom');
+  function create() {
+    if (settings.bgRoom && !create.used) Q = N.cleanRules(settings.bgRoom); create.used = 1; const name = $('hName') ? $('hName').value : null, seg = (cls, k, L, cur) => `<div class="seg ${cls}" role="group">${L.map(([v, t]) => `<button data-h="${k}" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
+    home(`<h2>Create a room</h2>${nameField()}${kindSeg()}${timerRow()}<h3 class="cgh">Players</h3>${seg('s5', 'bgn', N.SIZES.map(x => [x, x]), Q.n)}<h3 class="cgh">Pattern</h3><div class="bgd">${patSeg('data-h="bgpat"', Q.pat)}</div><h3 class="cgh">Table</h3>${seg('four', 'bgtable', [...Object.keys(TBL), 'Custom'].map(t => [t, t]), kind())}
+      <div class="pays"><div class="pay1"><label for="bgAmt">One card<small>1 to 4 cards for each player</small></label><button data-h="bgless" aria-label="Less">−</button><input id="bgAmt" inputmode="numeric" value="${Q.price}"><button data-h="bgmore" aria-label="More">+</button></div></div><p class="hs">Computers fill the empty seats.</p>
+      <div id="hMin"></div><p class="hn" id="hErr"></p><div class="h2 stick"><button class="act hgrey" data-h="home">Back</button><button class="act hviolet" data-h="docreate">Create room</button></div>`); if (name !== null) $('hName').value = name; amount(Q.price, true);
+  }
+  function amount(v, typing) { Q.price = N.cleanPrice(v); if (!typing) { own = false; $('bgAmt').value = Q.price; } $('home').querySelectorAll('[data-h=bgtable]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === kind())); drawMin(); }
+  function room(k, b) {
+    const v = b.dataset.v; if (k === 'bgless' || k === 'bgmore') { own = false; return amount(stepUp(Q.price, k === 'bgmore')); } if (k === 'bgn') Q.n = +v; if (k === 'bgpat') Q.pat = v; if (k === 'bgtable') { own = v === 'Custom'; if (TBL[v]) Q.price = TBL[v]; }
+    create(); if (k === 'bgtable' && own) { $('bgAmt').focus(); $('bgAmt').select(); } else $('home').querySelector(`[data-h=${k}][data-v="${v}"]`).focus({ preventScroll: true });
+  }
+  $('home').addEventListener('input', e => { if (e.target.id === 'bgAmt') { own = false; amount(e.target.value, true); } }); $('home').addEventListener('change', e => { if (e.target.id === 'bgAmt') amount(e.target.value); });
+  return { fresh, sync, off, nope, hide, draw, create, room, leaving, live: () => live, isOpen: () => on, on: active, rules: () => ({ ...Q }), min: () => N.minCoins(Q), payText: r => `One card ${fmt(r.price)}`, logo: () => `<div class="hl0 hl2">${logo}</div>`, art: () => [7, 22, 60].map(n => ball(n)).join(''),
+    table: () => (live && S ? { phase: S.phase, players: S.players } : null), over: () => !S || !playing() || !me().cards.length, cutOff: () => false, back: fresh, fair, entry: () => (S && on && playing() ? 0 : opt().price), drop, coins: n => { if (S && on && !live) { me().chips = n; draw(); if (dlgKind === 'bbuy') pick(); } } };
 })();
 // ---------- Ayuda ni Cong: the daily free coins ----------
 // A joke about where public money goes. Cong, Mayor and Kap are invented; never make them look like a real person.
@@ -3791,8 +4064,8 @@ function showCreate() {
   drawMin();
 }
 function drawMin() {
-  const pd = !!$('pdAmt'), p3 = !!$('p3Amt'), cg = !!$('cgAmt'), m = cg ? CG.min() : p3 ? P3.min() : pd ? PD.min() : minOf(pays), have = purse.coins;
-  $('hMin').innerHTML = `<b>${fmt(m)} coins to sit down</b><small>${p3 && P3.rules().mode === 'bang' ? 'Enough to be the bangka and pay everybody double.' : cg ? 'Enough for two full bets.' : 'Enough for two unlucky rounds.'}${have === null ? '' : have < m ? ` You have ${fmt(have)}: Mang Jun can help.` : ` You have ${fmt(have)}.`}</small>`;
+  const pd = !!$('pdAmt'), p3 = !!$('p3Amt'), cg = !!$('cgAmt'), bg = !!$('bgAmt'), m = bg ? BG.min() : cg ? CG.min() : p3 ? P3.min() : pd ? PD.min() : minOf(pays), have = purse.coins;
+  $('hMin').innerHTML = `<b>${fmt(m)} coins to sit down</b><small>${p3 && P3.rules().mode === 'bang' ? 'Enough to be the bangka and pay everybody double.' : bg ? 'Enough for four cards.' : cg ? 'Enough for two full bets.' : 'Enough for two unlucky rounds.'}${have === null ? '' : have < m ? ` You have ${fmt(have)}: Mang Jun can help.` : ` You have ${fmt(have)}.`}</small>`;
 }
 const kindOf = p => Object.keys(TABLES).find(t => PAYS.every(([k], i) => p[k] === TABLES[t][i])) || 'Custom';
 function setPay(k, v, typing) {
@@ -3806,6 +4079,7 @@ $('home').addEventListener('change', e => { if (e.target.id.startsWith('p-')) se
 // ---------- the table's amounts, seen before sitting down and in the waiting room ----------
 const noteTag = '<span class="ntag" role="img" aria-label="Has utang" title="Has utang"><svg viewBox="0 0 20 20"><rect x="3" y="2" width="14" height="16" rx="2.500" fill="#fff6dd" stroke="#e23b3b" stroke-width="2"/><path d="M7 7h7M7 10h7M7 13h4" stroke="#6b7280" stroke-width="1.600" stroke-linecap="round"/></svg></span>';
 const payTable = r => {
+  if (r.price) return `<div class="ptab"><dl class="pdl"><div><dt>One card</dt><dd>${fmt(r.price)}</dd></div><div><dt>Pattern</dt><dd>${r.pat === 'mix' ? 'Changes' : BingoEngine.PATS[r.pat].name}</dd></div><div><dt>Players</dt><dd>${r.n}</dd></div></dl><p><b>${fmt(BingoEngine.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`;
   if (r.max) return `<div class="ptab"><dl class="pdl"><div><dt>Highest bet</dt><dd>${fmt(r.max)}</dd></div><div><dt>You win</dt><dd>×1, ×2, ×3</dd></div><div><dt>Bangka</dt><dd>Takes turns</dd></div></dl><p><b>${fmt(ColorEngine.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`;
   if (r.mode) return `<div class="ptab"><dl class="pdl"><div><dt>Version</dt><dd>${r.mode === 'all' ? 'Normal' : 'Bangkaan'}</dd></div><div><dt>Bet</dt><dd>${fmt(r.bet)}</dd></div>${r.mode === 'all' ? `${P3.partRows(r)}<div><dt>Luck</dt><dd>${r.luck ? 'On' : 'Off'}</dd></div>` : `<div><dt>Double</dt><dd>${fmt(r.bet * 2)}</dd></div>`}</dl><p><b>${fmt(RowsEngine.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`;
   if (r.way) { const p = PD.payText(r); return `<div class="ptab"><dl class="pdl"><div><dt>Losers pay</dt><dd>${p[0]}</dd></div><div><dt>${r.way === 'fixed' ? 'Each loser' : 'For each point'}</dt><dd>${fmt(r.way === 'fixed' ? r.fixed : r.point)}</dd></div><div><dt>Last card a 2</dt><dd>Double</dd></div></dl><p><b>${fmt(PusoyEngine.minCoins(r))} coins</b> to sit down${r.timer === false ? ' · <b>no turn timer</b>' : ''}</p></div>`; }
@@ -3824,7 +4098,7 @@ async function lookAt(code, ask) { // ask: found in a list, so the creator of a 
   looked = { ...L, code, ask: ask && !!L.local }; if (L.away && settings.name) return netStart(code);
   if (L.full) { home(`<p class="hs">Room</p><div class="bigcode">${esc(code)}</div><h2>${esc(L.host || 'Player')}’s table</h2><p class="hs"><b>${gameName(L)}</b>${L.n ? `, ${L.n} players` : ''}</p><p class="hs">This table is full. You can watch, and sit down when a seat is free.</p>${payTable(L.rules)}<p id="tCoins"></p><p class="hn" id="hErr"></p>
     <div class="hb"><button class="act hteal" data-h="watch">Watch</button><button class="act hgrey" data-h="home">Back</button></div>`); return; }
-  home(`<p class="hs">Room</p><div class="bigcode">${esc(code)}</div><h2>${esc(L.host || 'Player')}’s table</h2><p class="hs"><b>${gameName(L)}</b>${L.n ? `, ${L.n} players` : ''}</p><p class="hs">This is what you pay when you lose, and get when you win.</p>${payTable(L.rules)}<p id="tCoins">${haveLine()}</p>
+  home(`<p class="hs">Room</p><div class="bigcode">${esc(code)}</div><h2>${esc(L.host || 'Player')}’s table</h2><p class="hs"><b>${gameName(L)}</b>${L.n ? `, ${L.n} players` : ''}</p><p class="hs">${L.rules.price ? 'All cards go into one pot, and bingo wins it.' : L.rules.max ? 'Your color wins, or the chips are gone.' : 'This is what you pay when you lose, and get when you win.'}</p>${payTable(L.rules)}<p id="tCoins">${haveLine()}</p>
     <div class="hb"><button class="act hgold" data-h="sit">Sit down</button><button class="act hgrey" data-h="home">Back</button></div>`);
 }
 
@@ -3834,12 +4108,12 @@ let roomKind = 'private', tables = null, pals = [], invited = new Set(), alertsO
 const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V4h12v12h-4M4 8h12v12H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 const kindSeg = () => `<div class="seg two" role="group" aria-label="Who can join">${[['private', 'Private', 'Only with your link'], ['public', 'Public', 'Anyone can join']].map(([k, t, s]) => `<button data-h="kind" data-k="${k}" aria-pressed="${roomKind === k}">${t}<small>${s}</small></button>`).join('')}</div>`;
 let turnTimer = true; // only the creator of a private room can switch it off
-const timerRow = () => `<div class="pay1 trow" id="tRow" ${roomKind === 'public' ? 'hidden' : ''}><label id="tLab">Turn timer<small>${turnTimer ? (CG.on() ? '25 seconds to put your chips down' : P3.on() ? '60 seconds to set your cards' : '30 seconds for each turn') : 'Take all the time you want'}</small></label><button class="sw" role="switch" aria-checked="${turnTimer}" aria-labelledby="tLab" data-h="timer"><i></i></button></div>`;
+const timerRow = () => `<div class="pay1 trow" id="tRow" ${roomKind === 'public' ? 'hidden' : ''}><label id="tLab">Turn timer<small>${turnTimer ? (BG.on() ? '20 seconds to pick your cards' : CG.on() ? '25 seconds to put your chips down' : P3.on() ? '60 seconds to set your cards' : '30 seconds for each turn') : 'Take all the time you want'}</small></label><button class="sw" role="switch" aria-checked="${turnTimer}" aria-labelledby="tLab" data-h="timer"><i></i></button></div>`;
 const face = i => `<span class="av">${avatar(i)}</span>`;
 function tableCard(t) {
   const n = t.n || 3, free = n - t.people.length, low = purse.coins !== null && purse.coins < t.min;
   return `<li class="tab ${free ? '' : 'full'}"><div class="faces">${Array.from({ length: n }, (_, i) => (t.people[i] ? face((i + (t.f ?? t.code.charCodeAt(0))) % 3) : '<span class="av empty">+</span>')).join('')}</div>
-    <div class="tn"><b>${esc(t.people.join(', '))}</b><small class="gn">${gameName(t)}</small><small>${t.game === 'color' ? CG.payText(t.rules) : t.game === 'rows' ? P3.payText(t.rules) : t.game === 'pusoy' ? PD.payText(t.rules).join(' ') : `Hit Pot ${fmt(t.rules.ante)}`} · <span class="${low ? 'low' : ''}">${fmt(t.min)} coins to sit</span></small><small>${free ? `${free} free seat${free > 1 ? 's' : ''}${t.playing ? ' · playing now' : ''}` : `Full · ${t.playing ? 'playing now' : 'starting soon'}${t.viewers ? ` · ${t.viewers} watching` : ''}`}</small></div>
+    <div class="tn"><b>${esc(t.people.join(', '))}</b><small class="gn">${gameName(t)}</small><small>${t.game === 'bingo' ? BG.payText(t.rules) : t.game === 'color' ? CG.payText(t.rules) : t.game === 'rows' ? P3.payText(t.rules) : t.game === 'pusoy' ? PD.payText(t.rules).join(' ') : `Hit Pot ${fmt(t.rules.ante)}`} · <span class="${low ? 'low' : ''}">${fmt(t.min)} coins to sit</span></small><small>${free ? `${free} free seat${free > 1 ? 's' : ''}${t.playing ? ' · playing now' : ''}` : `Full · ${t.playing ? 'playing now' : 'starting soon'}${t.viewers ? ` · ${t.viewers} watching` : ''}`}</small></div>
     ${free ? `<button class="go" data-h="open" data-code="${t.code}" aria-label="Join ${esc(t.people[0])}’s table">Join</button>` : `<button class="go see" data-h="see" data-code="${t.code}" aria-label="Watch ${esc(t.people[0])}’s table">Watch</button>`}</li>`;
 }
 function showJoin(code = '') {
@@ -3851,7 +4125,7 @@ function showJoin(code = '') {
   loadTables();
 }
 async function loadTables() {
-  try { tables = await api('rooms', { pd: isPhone(), rw: isPhone() ? 2 : 0, cg: isPhone() ? 1 : 0 }); } catch (e) { tables = null; }
+  try { tables = await api('rooms', { pd: isPhone(), rw: isPhone() ? 2 : 0, cg: isPhone() ? 1 : 0, bg: isPhone() ? 1 : 0 }); } catch (e) { tables = null; }
   const e = $('oTabs'); if (!e) return;
   e.innerHTML = !tables ? `<li class="hs">${noLine()}</li>` : tables.length ? tables.slice().sort((a, b) => (a.people.length === (a.n || 3)) - (b.people.length === (b.n || 3))).map(tableCard).join('') : '<li class="none2"><b>No open tables right now</b>Make a public room and others can join you.<button class="act hviolet" data-h="create">Create room</button></li>';
 }
@@ -3966,8 +4240,8 @@ const chat = { list: [], open: false, unread: 0, said: {} };
 const chatOn = () => net.on && !!net.room;
 function resetChat() { Object.assign(chat, { list: [], open: false, unread: 0, said: {} }); drawChat(); }
 function sayHTML(i) { const x = chat.said[i]; return x && x.until > Date.now() ? `<span class="say ${i === 1 ? 'r' : i === 'w' ? 'w' : ''}">${esc(x.t)}</span>` : ''; }
-const drawSays = () => { if (!net.on || !$('home').hidden) return; if (PD.live()) PD.draw(); else if (P3.live()) P3.draw(); else if (CG.live()) CG.draw(); else if (S) renderSeats(); };
-const sideNow = () => { if (PD.live()) PD.draw(); else if (P3.live()) P3.draw(); else if (CG.live()) CG.draw(); else if (S) renderSide(); };
+const drawSays = () => { if (!net.on || !$('home').hidden) return; if (PD.live()) PD.draw(); else if (P3.live()) P3.draw(); else if (CG.live()) CG.draw(); else if (BG.live()) BG.draw(); else if (S) renderSeats(); };
+const sideNow = () => { if (PD.live()) PD.draw(); else if (P3.live()) P3.draw(); else if (CG.live()) CG.draw(); else if (BG.live()) BG.draw(); else if (S) renderSide(); };
 function gotChat(i, t, mine, who = '') { // i: seat as I see it, or 'w' for someone who is watching
   chat.list.push({ watch: i === 'w', name: who, t, mine }); if (chat.list.length > 60) chat.list.shift();
   if (!mine) { if (!chat.open) chat.unread++; chat.said[i] = { t, until: Date.now() + 5000 }; setTimeout(drawSays, 5100); drawSays(); }
@@ -3991,8 +4265,8 @@ if (window.visualViewport) { const v = window.visualViewport, lift = () => $('ch
 let nearby = null, beatAt = 0, beating = false, askedAt = 0, meetGo = null, meetWith = '', fpKind = '', fpT = 0, restAt = 0;
 const seenAsk = new Set(), seenAns = new Set(), toldOf = new Map(); // toldOf: friends I was told about, and until when not again
 const nfaceOf = ref => avatarPhone([...ref].reduce((n, c) => n + c.charCodeAt(0), 0) % 3), nface = ref => `<div class="av">${nfaceOf(ref)}</div>`;
-const gname = g => (g === 'pusoy' ? 'Pusoy Dos' : g === 'rows' ? 'Pusoy' : g === 'color' ? 'Color Game' : 'Tong-its'), soloNow = () => !net.on && $('home').hidden, myGame = () => (CG.on() ? 'color' : P3.on() ? 'rows' : PD.on() ? 'pusoy' : 'tongits');
-const minNormal = g => (g === 'color' ? ColorEngine.minCoins(ColorEngine.cleanRules({})) : g === 'rows' ? RowsEngine.minCoins(RowsEngine.cleanRules({})) : g === 'pusoy' ? PusoyEngine.minCoins(PusoyEngine.cleanPay({})) : minOf(asPays(TABLES.Normal)));
+const gname = g => (g === 'pusoy' ? 'Pusoy Dos' : g === 'rows' ? 'Pusoy' : g === 'color' ? 'Color Game' : g === 'bingo' ? 'Bingo' : 'Tong-its'), soloNow = () => !net.on && $('home').hidden, myGame = () => (BG.on() ? 'bingo' : CG.on() ? 'color' : P3.on() ? 'rows' : PD.on() ? 'pusoy' : 'tongits');
+const minNormal = g => (g === 'bingo' ? BingoEngine.minCoins(BingoEngine.cleanRules({})) : g === 'color' ? ColorEngine.minCoins(ColorEngine.cleanRules({})) : g === 'rows' ? RowsEngine.minCoins(RowsEngine.cleanRules({})) : g === 'pusoy' ? PusoyEngine.minCoins(PusoyEngine.cleanPay({})) : minOf(asPays(TABLES.Normal)));
 
 // ---------- resting: the free daily limit is used up, or the owner has paused online play ----------
 function gotRest(r) { purse.rest = r ? { at: r.at || 0, seen: Date.now() } : null; }
@@ -4140,7 +4414,7 @@ function soloOver(game, d, fair, me, gain) {
 }
 function showMeet() { // the new room, until both are here
   const R = net.room, H = R.seats.filter(s => s.kind === 'human'), two = H.length > 1, key = 'meet' + H.map(s => s.name + s.on).join(); if (net.shown === key && !$('home').hidden) return; net.shown = key;
-  const f = i => `<div class="av">${R.game === 'color' ? CG.face(i) : R.n === 4 ? PD.face([0, 1, 3, 2][i]) : avatar(i)}</div>`, n = esc(meetWith || 'Your friend');
+  const f = i => `<div class="av">${R.game === 'color' || R.game === 'bingo' ? CG.face(i) : R.n === 4 ? PD.face([0, 1, 3, 2][i]) : avatar(i)}</div>`, n = esc(meetWith || 'Your friend');
   home(`<h2>New online room</h2><div class="duo"><div>${f(0)}<b>You</b></div>${two ? R.seats.map((s, i) => (i && s.kind === 'human' ? `<div>${f(i)}<b>${esc(s.name)}</b></div>` : '')).join('') : `<div class="dim">${f(1)}<b>${n}</b></div>`}</div><p class="hw">${two ? 'Everyone is here. Starting…' : `${n} is finishing the last cards…`}</p><p class="rc"><span class="chip"></span>Real coins count here</p><p class="hs">${gname(R.game)}. Computers take the empty seats, and others can join from Open tables.</p><div class="hb">${two ? '' : '<button class="act hgreen" data-h="invite">Invite more friends</button>'}<button class="act hgrey" data-h="leave">Leave room</button></div>`);
 }
 document.addEventListener('click', e => {
@@ -4173,12 +4447,13 @@ function pLoad(...old) { // old: the coins of a game from before v3.5
 function pKeep() { try { localStorage.setItem(PWKEY, JSON.stringify(PW)); } catch (e) {} }
 // What one game needs: twice the entry, so 100 with the Normal amounts. entry: what you lose when you leave
 const pNeed = entry => Math.max(PLOW, entry * 2);
-const pEntry = () => (CG.on() ? CG.entry() : P3.on() ? P3.entry() : PD.on() ? PD.entry() : LR.in ? LR.rules.ante : clampPot(settings.potIn));
+const pEntry = () => (BG.on() ? BG.entry() : CG.on() ? CG.entry() : P3.on() ? P3.entry() : PD.on() ? PD.entry() : LR.in ? LR.rules.ante : clampPot(settings.potIn));
 // false when Mang Jun has to help first. then: what happens after the loan
 function pEnough(entry, then) { if (!pOn() || PW.coins >= pNeed(entry)) return true; pJun(then, pNeed(entry)); return false; }
 
 function playSolo() {
   LR.in = false;
+  if (BG.on()) return BG.fresh();
   if (CG.on()) return CG.fresh();
   if (P3.on()) { if (P3.cutOff()) return P3.back(); return P3.choose(); }
   if (PD.on()) { if (PD.cutOff()) return PD.back(); if (pEnough(PD.entry(), playSolo)) PD.fresh(); return; }
@@ -4242,17 +4517,17 @@ const LRKEY = 'tongits-local', LWAIT = 60e3;
 const LR = {
   on: false, in: false, mid: false, game: 'tongits', rules: {}, opt: {}, code: '', token: '', open: false, timer: true, ws: null, ok: false, room: null, next: 0, tries: 0, here: [], until: 0, soon: 0, asked: new Set(),
   tab: () => '<button data-lr="room" class="lrb">Room</button>',
-  set(x) { Object.assign(LR, x); const r = LR.rules; LR.opt = LR.game === 'color' ? { n: r.n, max: r.max } : LR.game === 'rows' ? { mode: r.mode, n: r.n, bet: r.bet } : LR.game === 'pusoy' ? { n: r.n, pay: PusoyEngine.cleanPay(r) } : {}; LR.keep(); },
+  set(x) { Object.assign(LR, x); const r = LR.rules; LR.opt = LR.game === 'bingo' ? { n: r.n, price: r.price, pat: r.pat } : LR.game === 'color' ? { n: r.n, max: r.max } : LR.game === 'rows' ? { mode: r.mode, n: r.n, bet: r.bet } : LR.game === 'pusoy' ? { n: r.n, pay: PusoyEngine.cleanPay(r) } : {}; LR.keep(); },
   keep() { try { LR.on ? localStorage.setItem(LRKEY, JSON.stringify({ code: LR.code, token: LR.token, game: LR.game, rules: LR.rules, open: LR.open, timer: LR.timer, mid: LR.mid, at: Date.now() })) : localStorage.removeItem(LRKEY); } catch (e) {} },
   restore() { let x; try { x = JSON.parse(localStorage.getItem(LRKEY)); } catch (e) {} if (!x || !(Date.now() - x.at < 864e5) || !/^[A-HJ-NP-Z2-9]{5}$/.test(x.code)) return; delete x.at; LR.set({ ...x, on: true, in: false }); LR.connect(); },
   make(game, rules) { LR.close(); LR.set({ on: true, in: false, mid: false, game, rules, code: randomText(5, ABC), token: randomText(24, ABC), open: roomKind === 'public', timer: roomKind === 'public' || turnTimer, room: null, here: [], until: 0 }); invited.clear(); LR.connect(); LR.page(); },
-  min: () => (LR.game === 'color' ? ColorEngine : LR.game === 'rows' ? RowsEngine : LR.game === 'pusoy' ? PusoyEngine : E).minCoins(LR.rules),
+  min: () => (LR.game === 'bingo' ? BingoEngine : LR.game === 'color' ? ColorEngine : LR.game === 'rows' ? RowsEngine : LR.game === 'pusoy' ? PusoyEngine : E).minCoins(LR.rules),
   // ---------- the line to the room ----------
   connect() {
     LR.cut(); if (!LR.on) return; LR.next = Date.now() + 9000; let w;
     try { w = window.TONGITS_LOOP ? window.TONGITS_LOOP(LR.code) : new WebSocket(NETURL.replace(/^http/, 'ws').replace(/\/+$/, '') + '/room/' + LR.code); } catch (e) { return; }
     LR.ws = w; LR.pong = Date.now();
-    w.onopen = () => w.send(JSON.stringify({ t: 'join', token: LR.token, key: myKey(), name: settings.name, eyes: true, pd: true, rw: 2, cg: 1, lr: true, create: true, local: true, game: LR.game, ...LR.rules, open: LR.open, timer: LR.timer }));
+    w.onopen = () => w.send(JSON.stringify({ t: 'join', token: LR.token, key: myKey(), name: settings.name, eyes: true, pd: true, rw: 2, cg: 1, bg: 1, lr: true, create: true, local: true, game: LR.game, ...LR.rules, open: LR.open, timer: LR.timer }));
     w.onmessage = e => { if (w !== LR.ws) return; LR.pong = Date.now(); if (e.data === 'pong') return; const m = JSON.parse(e.data); if (m.t === 'sync') { LR.tries = 0; LR.sync(m.room); } };
     w.onclose = e => {
       if (w !== LR.ws) return; LR.ws = null; LR.ok = false; LR.next = Date.now() + Math.min(30e3, 1000 * 2 ** LR.tries++);
@@ -4299,14 +4574,14 @@ const LR = {
   // The others have left: the same room goes on here
   back(R, before) {
     const gone = before ? before.seats.filter((s, i) => i && s.kind === 'human').map(s => s.name) : [], played = before && before.playing && !before.wait, token = net.token, { timer, ...rules } = R.rules;
-    netStop(); PD.off(); P3.off(); CG.off(); document.body.classList.remove('online', 'watch'); Object.assign(net, { on: false, room: null, live: false }); keepRoom(null); S = null; sel.clear(); secrets = []; closeDlg(); loadPurse();
+    netStop(); PD.off(); P3.off(); CG.off(); BG.off(); document.body.classList.remove('online', 'watch'); Object.assign(net, { on: false, room: null, live: false }); keepRoom(null); S = null; sel.clear(); secrets = []; closeDlg(); loadPurse();
     LR.set({ on: true, in: false, mid: false, game: gameKey(R.game), rules: { ...rules, ...(gameKey(R.game) !== 'tongits' ? { n: R.n } : {}) }, code: R.code, token, open: R.open, timer: timer !== false, room: null, here: [], until: 0 }); settings.game = LR.game; saveLocal(); LR.connect();
     if (!played) return LR.page(); LR.play(); fp('lrleft', gone[0] || 'x', `${gone.length ? esc(gone.join(' and ')) : 'Everyone'} left the room`, 'You go on against the computer, with practice coins. Your room stays open.', '', 9000);
   },
   // ---------- my table on this phone ----------
   play() {
     const again = LR.mid; LR.in = LR.mid = true; LR.keep(); fpKind === 'lrgo' || fpOff();
-    if (LR.game !== 'tongits') { const T = LR.game === 'color' ? CG : LR.game === 'rows' ? P3 : PD; if (again && T.cutOff()) return T.back(); T.drop(); return T.fresh(); }
+    if (LR.game !== 'tongits') { const T = LR.game === 'bingo' ? BG : LR.game === 'color' ? CG : LR.game === 'rows' ? P3 : PD; if (again && T.cutOff()) return T.back(); T.drop(); return T.fresh(); }
     const O = again && solo && solo.S; if (O && O.players && O.phase !== 'over' && O.players[ME].hand.length) { O.rules.noDebt = true; O.players[ME].chips = PW.coins; O.got = PW.coins; O.was = PW.coins + O.rules.ante; $('home').hidden = true; return start(solo); }
     if (!pEnough(LR.rules.ante, LR.play)) return; $('home').hidden = true; solo = null; start({});
   },
@@ -4352,7 +4627,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && LR
 
 // ---------- boot ----------
 function start(data) {
-  PD.hide(); P3.hide(); CG.hide(); loadLocal();
+  PD.hide(); P3.hide(); CG.hide(); BG.hide(); loadLocal();
   if (data && data.settings) Object.assign(settings, data.settings);
   if (data && Array.isArray(data.order)) order = data.order;
   if (data && Array.isArray(data.secrets)) secrets = data.secrets;

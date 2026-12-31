@@ -933,6 +933,55 @@ const ColorEngine = (() => {
   const timeUp = st => (st.phase === 'roll' ? { type: 'roll' } : { type: 'bet', bets: COLORS.map(() => 0) }); // the time is up, or someone is away: no chips, that costs nothing
   return { COLORS, LIMITS, cleanMax, cleanRules, unit, chips, minCoins, needCoins, startCoins, need, limit, count, roll, win, settle, createMatch, startRound, turnTo, actors, check, apply, chooseAction, timeUp, sum };
 })();
+// Bingo from the fiesta: 75 numbers, 1 to 4 cards each, one pot. The rules and the computer players. Pure logic: no screen and no clock.
+// A round: everybody buys cards (buy), the numbers are called one by one (call), someone has bingo and the others get a last chance (last), the pot is paid (over).
+const BingoEngine = (() => {
+  const LET = 'BINGO', FREE = 12, LIMITS = [5, 500], SIZES = [2, 5, 10, 15, 20], MAXCARDS = 4, R = [0, 1, 2, 3, 4], sum = a => a.reduce((x, y) => x + y, 0);
+  const LINES = [...R.map(r => R.map(c => r * 5 + c)), ...R.map(c => R.map(r => r * 5 + c)), R.map(i => i * 6), R.map(i => 4 + i * 4)], X = [...new Set([...LINES[10], ...LINES[11]])], ALL = [...Array(25).keys()];
+  // Patterns: the cells that have to be full, 0 to 24 from left to right. One of the lists is enough
+  const PATS = { line: { name: 'Any line', sub: 'Across, down or slanted', sets: LINES }, corners: { name: 'Four corners', sub: 'Only the corners count', sets: [[0, 4, 20, 24]] }, x: { name: 'Big X', sub: 'Both slanted lines', sets: [X] }, full: { name: 'Blackout', sub: 'The whole card', sets: [ALL] } };
+  const ORDER = ['line', 'corners', 'x', 'line', 'corners', 'full']; // mix: another pattern every round. Blackout takes over four minutes, so only one in six
+  const cleanPrice = p => Math.min(LIMITS[1], Math.max(LIMITS[0], Math.round((+p || 20) / 5) * 5));
+  const cleanRules = (m = {}) => ({ n: SIZES.includes(+m.n) ? +m.n : 10, price: cleanPrice(m.price), pat: PATS[m.pat] && Object.prototype.hasOwnProperty.call(PATS, m.pat) ? m.pat : 'mix' });
+  const minCoins = r => r.price * MAXCARDS, needCoins = r => r.price, startCoins = r => Math.max(1000, r.price * 50), fine = price => Math.max(1, Math.round(price / 2));
+  const col = n => Math.floor((n - 1) / 15), mix = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.min(i, Math.floor(rnd() * (i + 1))); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // B has five numbers of 1 to 15, I of 16 to 30, and so on. 0 is the free one in the middle
+  const newCard = rnd => { const C = R.map(c => mix(Array.from({ length: 15 }, (_, i) => c * 15 + i + 1), rnd).slice(0, 5)); return ALL.map(i => (i === FREE ? 0 : C[i % 5][Math.floor(i / 5)])); };
+  const missing = (card, pat, has) => Math.min(...PATS[pat].sets.map(L => L.filter(i => i !== FREE && !has(card[i], i)).length)); // how many numbers to go
+  const lineOf = (card, pat, out) => PATS[pat].sets.find(L => L.every(i => i === FREE || out.includes(card[i])));
+  const toGo = (st, i) => { const S = new Set(st.out), C = st.players[i].cards; return C.length ? Math.min(...C.map(c => missing(c, st.pat, n => S.has(n)))) : null; }, hasBingo = (st, i) => toGo(st, i) === 0;
+
+  const createMatch = ({ names, rules }) => ({ game: 'bingo', phase: 'over', round: 0, moves: 0, price: rules.price, rule: rules.pat, pat: 'line', kitty: 0, out: [], balls: [], claims: [], result: null, log: [], players: names.map(name => ({ name, chips: 0, wins: 0, cards: [], paid: 0, ready: false, to: null })) });
+  const noteOf = (st, t) => { st.log.push(t); if (st.log.length > 60) st.log.shift(); };
+  function startRound(st, rnd = Math.random) {
+    const round = st.round + 1; Object.assign(st, { phase: 'buy', round, moves: 0, kitty: 0, pat: st.rule === 'mix' ? ORDER[(round - 1) % ORDER.length] : st.rule, out: [], claims: [], result: null, balls: mix(Array.from({ length: 75 }, (_, i) => i + 1), rnd) });
+    st.players.forEach(p => Object.assign(p, { cards: [], paid: 0, ready: false, to: null })); noteOf(st, `Round ${round}: ${PATS[st.pat].name}`);
+  }
+  const actors = st => (st.phase === 'buy' ? st.players.map((_, i) => i).filter(i => !st.players[i].ready) : []);
+  function check(st, i, a) {
+    const p = st.players[i]; if (a.type === 'buy') { if (st.phase !== 'buy') return 'Too late: the numbers are being called.'; if (p.ready) return 'You have your cards already.'; if (!Number.isInteger(a.n) || a.n < 0 || a.n > MAXCARDS) return 'That move is not possible.'; return a.n * st.price > p.chips ? 'You don’t have that many coins.' : ''; }
+    if (a.type !== 'bingo') return 'That move is not possible.'; if (st.phase !== 'call' && st.phase !== 'last') return st.phase === 'buy' ? 'The numbers aren’t called yet.' : 'The round is over.'; if (!p.cards.length) return 'You have no card this round.'; if (st.claims.includes(i)) return 'You have bingo already!';
+    return hasBingo(st, i) || p.chips >= fine(st.price) ? '' : 'Not a bingo yet.';
+  }
+  // Returns { foul: true } for a wrong bingo: half a card goes into the pot
+  function apply(st, i, a, rnd = Math.random) {
+    const p = st.players[i]; st.moves++;
+    if (a.type === 'buy') { p.ready = true; p.paid = a.n * st.price; p.chips -= p.paid; st.kitty += p.paid; p.cards = Array.from({ length: a.n }, () => newCard(rnd)); if (st.players.every(q => q.ready)) { st.phase = 'call'; st.players.forEach((q, k) => { q.to = toGo(st, k); }); noteOf(st, `The pot is ${st.kitty}`); } return {}; }
+    if (hasBingo(st, i)) { st.claims.push(i); st.phase = 'last'; noteOf(st, `${p.name}: bingo!`); return { bingo: true }; }
+    const f = fine(st.price); p.chips -= f; p.paid += f; st.kitty += f; noteOf(st, `${p.name}: not a bingo yet, ${f} coins go into the pot`); return { foul: true };
+  }
+  // The next number. Null when all 75 are out
+  function draw(st) { const n = st.balls[st.out.length]; if (n === undefined) return null; st.out.push(n); st.moves++; st.players.forEach((p, i) => { p.to = toGo(st, i); }); return n; }
+  const buyers = st => st.players.map((_, i) => i).filter(i => st.players[i].cards.length);
+  function finish(st) { // everybody with bingo shares the pot. What can't be shared goes to who was first
+    const W = st.claims, got = st.players.map(p => -p.paid), share = Math.floor(st.kitty / W.length); W.forEach((i, k) => { const x = share + (k ? 0 : st.kitty - share * W.length); st.players[i].chips += x; st.players[i].wins++; got[i] += x; });
+    st.result = { pot: st.kitty, share, got, count: st.out.length, wins: W.map(i => { const card = st.players[i].cards.find(c => lineOf(c, st.pat, st.out)); return { i, card, line: lineOf(card, st.pat, st.out) }; }) }; st.phase = 'over'; noteOf(st, `${W.map(i => st.players[i].name).join(' and ')} +${share}`);
+  }
+  function cancel(st) { st.players.forEach(p => { p.chips += p.paid; p.paid = 0; }); st.kitty = 0; st.result = { none: true, pot: 0, share: 0, got: st.players.map(() => 0), count: 0, wins: [] }; st.phase = 'over'; noteOf(st, 'Nobody plays, everybody gets the coins back'); } // too few people bought a card
+  function chooseAction(st, i, level, rnd = Math.random) { if (st.phase !== 'buy') return { type: 'bingo' }; const x = rnd(), n = x < 0.45 ? 1 : x < 0.8 ? 2 : 3; return { type: 'buy', n: Math.min(n, Math.floor(st.players[i].chips / st.price)) }; }
+  const timeUp = () => ({ type: 'buy', n: 0 }); // too late, or away: no card, that costs nothing
+  return { LET, FREE, LIMITS, SIZES, MAXCARDS, PATS, ORDER, cleanPrice, cleanRules, minCoins, needCoins, startCoins, fine, col, newCard, missing, lineOf, toGo, hasBingo, createMatch, startRound, actors, check, apply, draw, buyers, finish, cancel, chooseAction, timeUp, sum };
+})();
 </script>
 <script>{
 // The owner's admin screen. The password is checked by the server; this page keeps only a pass that ends after 7 days
@@ -965,7 +1014,7 @@ ${T.rest?'<div class="box">The free limit is used up. Players can still play alo
 <h2>The three free limits</h2>${meter('Server time',d.time/T.limit.time*100,`${F(d.time)} of ${F(T.limit.time)}`)}${meter('Messages',d.msgs/T.limit.msgs*100,`${F(d.msgs)} of ${F(T.limit.msgs)}`)}${meter('Saves',d.saves/T.limit.saves*100,`${F(d.saves)} of ${F(T.limit.saves)}`)}
 ${T.real&&d.time>0?`<h2>What used the server time</h2>${meter('Rooms',(1-d.bank/d.time)*100,'Online tables')}${meter('Coins, leaderboards, Playing now',d.bank/d.time*100,'Everything that isn’t a table')}`:''}
 <h2>Last 7 days</h2><div class="wk"><div class="lim"><span>Free limit</span></div>${W.map((x,i)=>`<button data-d="${i}" aria-pressed="${i===s}" aria-label="${x.n}, ${show(x.p)}%"><i style="height:${Math.max(x.p?2:0,Math.min(100,x.p)*1.27)}px"></i>${x.n}</button>`).join('')}</div><p id="wkt">${W[s].n}: ${show(W[s].p)}% of the free limit</p><p class="ex">${T.real?'Cloudflare’s numbers can be a few minutes behind. They count everything in your Cloudflare account.':'Counted from the rounds, on the careful side.'}</p>`},
-rooms(){if(!R)return'<p>Loading…</p>';const alone=T&&T.alone||[];return`<p class="soft">You never see anyone’s cards or private chats here.</p>${R.length?R.map((r,i)=>`<div class="row"><div><b>${r.game==='pusoy'?'Pusoy Dos':r.game==='rows'?'Pusoy':r.game==='color'?'Color Game':'Tong-its'} · ${r.code}</b><small>${esc([...r.people,...r.bots.map(b=>b+' (computer)')].join(', '))||'Nobody'}</small><small>${r.open?'Public':'Private'}, ${r.playing?'playing':'waiting to start'}${r.born?', open for '+ago(Date.now()-r.born):''}${r.viewers?`, ${r.viewers} watching`:''}</small></div><button class="b red" data-c="${i}">Close</button></div>`).join(''):'<div class="row"><b>No rooms open</b></div>'}<h2>Playing alone</h2><p>${alone.length?esc(alone.slice(0,12).join(', '))+(alone.length>12?` and ${alone.length-12} others`:''):'Nobody right now'}</p><p class="soft">They play on their own phone and use almost nothing.</p>`},
+rooms(){if(!R)return'<p>Loading…</p>';const alone=T&&T.alone||[];return`<p class="soft">You never see anyone’s cards or private chats here.</p>${R.length?R.map((r,i)=>`<div class="row"><div><b>${r.game==='pusoy'?'Pusoy Dos':r.game==='rows'?'Pusoy':r.game==='color'?'Color Game':r.game==='bingo'?'Bingo':'Tong-its'} · ${r.code}</b><small>${esc([...r.people,...r.bots.map(b=>b+' (computer)')].join(', '))||'Nobody'}</small><small>${r.open?'Public':'Private'}, ${r.playing?'playing':'waiting to start'}${r.born?', open for '+ago(Date.now()-r.born):''}${r.viewers?`, ${r.viewers} watching`:''}</small></div><button class="b red" data-c="${i}">Close</button></div>`).join(''):'<div class="row"><b>No rooms open</b></div>'}<h2>Playing alone</h2><p>${alone.length?esc(alone.slice(0,12).join(', '))+(alone.length>12?` and ${alone.length-12} others`:''):'Nobody right now'}</p><p class="soft">They play on their own phone and use almost nothing.</p>`},
 players(){return`<input class="in" id="q" type="search" placeholder="Search a name" aria-label="Search a name" value="${esc(find)}"><p class="soft">${T?`${F(T.players)} players, ${F(T.fresh)} new today. `:''}No one, not even you, can give coins here.</p><div id="pl">${plist()}</div>`},
 tools(){if(!T)return'<p>Loading…</p>';if(T.rest)return'<p>The free limit is used up. This page works again at '+hm(reset())+'.</p>';const o=T.ops;return`${swi('pause','Pause online play','Rounds that are going on finish first. Playing alone still works.')}${swi('save','Save the last 10%','At 90%, no new rooms, so open games can finish')}${swi('warn','Warn me at 80%',o.warnTo?`A notification for ${esc(o.warnTo)}${o.phones?'':'. Notifications are not on in the game yet'}`:'Type your player name below first')}
 <label class="soft" style="display:block;margin-top:12px">Your own player name, for the warning<input class="in" id="wn" maxlength="12" value="${esc(o.warnTo)}" placeholder="Your name in the game"></label><button class="b" data-a="warnto">Save name</button><p class="soft" style="margin-top:6px">Turn on notifications in the game itself: Friends, then Turn on.</p>
