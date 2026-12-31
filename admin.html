@@ -982,6 +982,55 @@ const BingoEngine = (() => {
   const timeUp = () => ({ type: 'buy', n: 0 }); // too late, or away: no card, that costs nothing
   return { LET, FREE, LIMITS, SIZES, MAXCARDS, PATS, ORDER, cleanPrice, cleanRules, minCoins, needCoins, startCoins, fine, col, newCard, missing, lineOf, toGo, hasBingo, createMatch, startRound, actors, check, apply, draw, buyers, finish, cancel, chooseAction, timeUp, sum };
 })();
+// Unggoy-ungguyan: one card has no partner, and nobody wants to end with it. The rules and the computer players. Pure logic, no DOM.
+// Cards are 0..51: rank = c % 13. The order of a hand is only known to its owner, so a place in it (0, 1, 2 …) tells nothing.
+const UnggoyEngine = (() => {
+  const LIMITS = [5, 1000], rank = c => c % 13, sum = a => a.reduce((x, y) => x + y, 0);
+  const cleanEach = m => Math.min(LIMITS[1], Math.max(LIMITS[0], Math.round((+m || 20) / 5) * 5)); // what the unggoy pays to each of the others
+  const cleanRules = (m = {}) => ({ n: [3, 5, 6].includes(+m.n) ? +m.n : 4, each: cleanEach(m.each) });
+  const needCoins = r => r.each * (r.n - 1), minCoins = r => needCoins(r) * 2, startCoins = r => Math.max(1000, needCoins(r) * 10); // one lost round, and enough for two
+  const mix = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.min(i, Math.floor(rnd() * (i + 1))); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function pairs(hand) { const w = new Map(), out = []; hand.forEach(c => { const r = rank(c); if (w.has(r)) { out.push([w.get(r), c]); w.delete(r); } else w.set(r, c); }); return out; }
+  const label = c => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'][rank(c)] + '♠♥♦♣'[Math.floor(c / 13)];
+
+  // ---------- a match ----------
+  // turn: who takes a card. The others with cards are still in; whoever has none left is safe. ape: the unggoy of the last round, who starts the next one
+  const createMatch = ({ names, rules, first = 0 }) => ({ game: 'unggoy', phase: 'over', round: 0, moves: 0, each: rules.each, turn: first, ape: -1, hid: null, pile: [], last: null, result: null, log: [], players: names.map(name => ({ name, chips: 0, wins: 0, hand: [], first: [], up: -1, place: 0 })) });
+  const note = (st, t) => { st.log.push(t); if (st.log.length > 60) st.log.shift(); }, inn = st => st.players.map((_, i) => i).filter(i => st.players[i].hand.length);
+  const after = (st, i) => { const n = st.players.length; for (let k = 1; k <= n; k++) if (st.players[(i + k) % n].hand.length && (i + k) % n !== i) return (i + k) % n; return -1; }; // the next one with cards
+  const target = st => (st.phase === 'play' ? after(st, st.turn) : -1); // whose hand the card comes from
+  const safe = (st, i) => { const p = st.players[i]; if (!p.hand.length && !p.place) { p.place = 1 + Math.max(...st.players.map(x => x.place)); note(st, `${p.name} ${p.name === 'You' ? 'are' : 'is'} safe`); } };
+  function startRound(st, rnd = Math.random) {
+    const P = st.players, n = P.length;
+    do { // one card is put away, and all the others are dealt. The pairs go at once: a phone shows its own first hand until its player throws them
+      const D = mix(Array.from({ length: 52 }, (_, i) => i), rnd); st.hid = D.pop(); st.pile = []; P.forEach(p => Object.assign(p, { hand: [], up: -1, place: 0 })); D.forEach((c, i) => P[(st.round + i) % n].hand.push(c));
+      P.forEach((p, i) => { p.first = p.hand.slice(); const x = pairs(p.hand), gone = x.flat(); p.hand = mix(p.hand.filter(c => !gone.includes(c)), rnd); x.forEach(c => st.pile.push({ by: i, cards: c })); });
+    } while (inn(st).length < 2);
+    Object.assign(st, { phase: 'play', round: st.round + 1, moves: 0, last: null, result: null }); note(st, `Round ${st.round}`); P.forEach((_, i) => safe(st, i));
+    if (st.ape >= 0) st.turn = st.ape; if (!P[st.turn].hand.length) st.turn = after(st, st.turn);
+  }
+  function check(st, i, a) {
+    const p = st.players[i]; if (st.phase !== 'play') return 'The round is over.'; if (a.type === 'mix') return p.hand.length ? '' : 'You have no cards left.';
+    if (a.type === 'up') return Number.isInteger(a.at) && a.at >= -1 && a.at < p.hand.length ? '' : 'That move is not possible.';
+    if (a.type !== 'take') return 'That move is not possible.'; if (i !== st.turn) return 'It’s not your turn.';
+    return Number.isInteger(a.at) && a.at >= 0 && a.at < st.players[target(st)].hand.length ? '' : 'That card is not there any more.';
+  }
+  function apply(st, i, a, rnd = Math.random) {
+    const P = st.players, p = P[i]; if (a.type === 'mix') { mix(p.hand, rnd); p.up = -1; return {}; } if (a.type === 'up') { p.up = a.at === p.up ? -1 : a.at; return {}; } // a card pushed up: a trap, or not?
+    const from = target(st), q = P[from], [card] = q.hand.splice(a.at, 1), two = p.hand.find(c => rank(c) === rank(card)), pair = two === undefined ? null : [two, card]; q.up = -1; st.moves++; p.first = [];
+    if (pair) { p.hand.splice(p.hand.indexOf(two), 1); if (p.up >= p.hand.length) p.up = -1; st.pile.push({ by: i, cards: pair }); } else { p.hand.splice(Math.floor(rnd() * (p.hand.length + 1)), 0, card); p.up = -1; }
+    st.last = { by: i, from, at: a.at, card, pair }; note(st, `${p.name} took a card from ${q.name}${pair ? ` and threw ${pair.map(label).join(' ')}` : ''}`); safe(st, from); safe(st, i);
+    const L = inn(st); if (L.length > 1) { st.turn = after(st, i); return {}; } finish(st, L[0]); return { over: true };
+  }
+  function finish(st, ape) { // the last card: its owner pays everybody the same. Never more than there is
+    const P = st.players, each = Math.min(st.each, Math.floor(P[ape].chips / (P.length - 1))), got = P.map((_, i) => (i === ape ? -each * (P.length - 1) || 0 : each));
+    got.forEach((g, i) => { P[i].chips += g; if (i !== ape) P[i].wins++; }); Object.assign(st, { phase: 'over', ape, result: { ape, card: P[ape].hand[0], hid: st.hid, each, got } }); note(st, `${P[ape].name} ${P[ape].name === 'You' ? 'are' : 'is'} the unggoy`);
+  }
+  // A computer player can't see the cards. A card that is pushed up is tempting, so it takes that one about half of the time
+  function chooseAction(st, i, level, rnd = Math.random) { const q = st.players[target(st)], n = q.hand.length; return { type: 'take', at: q.up >= 0 && rnd() < 0.45 ? q.up : Math.min(n - 1, Math.floor(rnd() * n)) }; }
+  const timeUp = st => ({ type: 'take', at: (st.moves * 7 + st.round) % st.players[target(st)].hand.length }); // the time is up: some card
+  return { LIMITS, rank, label, pairs, cleanEach, cleanRules, minCoins, needCoins, startCoins, createMatch, startRound, inn, after, target, check, apply, chooseAction, timeUp, sum };
+})();
 </script>
 <script>{
 // The owner's admin screen. The password is checked by the server; this page keeps only a pass that ends after 7 days
@@ -1014,7 +1063,7 @@ ${T.rest?'<div class="box">The free limit is used up. Players can still play alo
 <h2>The three free limits</h2>${meter('Server time',d.time/T.limit.time*100,`${F(d.time)} of ${F(T.limit.time)}`)}${meter('Messages',d.msgs/T.limit.msgs*100,`${F(d.msgs)} of ${F(T.limit.msgs)}`)}${meter('Saves',d.saves/T.limit.saves*100,`${F(d.saves)} of ${F(T.limit.saves)}`)}
 ${T.real&&d.time>0?`<h2>What used the server time</h2>${meter('Rooms',(1-d.bank/d.time)*100,'Online tables')}${meter('Coins, leaderboards, Playing now',d.bank/d.time*100,'Everything that isn’t a table')}`:''}
 <h2>Last 7 days</h2><div class="wk"><div class="lim"><span>Free limit</span></div>${W.map((x,i)=>`<button data-d="${i}" aria-pressed="${i===s}" aria-label="${x.n}, ${show(x.p)}%"><i style="height:${Math.max(x.p?2:0,Math.min(100,x.p)*1.27)}px"></i>${x.n}</button>`).join('')}</div><p id="wkt">${W[s].n}: ${show(W[s].p)}% of the free limit</p><p class="ex">${T.real?'Cloudflare’s numbers can be a few minutes behind. They count everything in your Cloudflare account.':'Counted from the rounds, on the careful side.'}</p>`},
-rooms(){if(!R)return'<p>Loading…</p>';const alone=T&&T.alone||[];return`<p class="soft">You never see anyone’s cards or private chats here.</p>${R.length?R.map((r,i)=>`<div class="row"><div><b>${r.game==='pusoy'?'Pusoy Dos':r.game==='rows'?'Pusoy':r.game==='color'?'Color Game':r.game==='bingo'?'Bingo':'Tong-its'} · ${r.code}</b><small>${esc([...r.people,...r.bots.map(b=>b+' (computer)')].join(', '))||'Nobody'}</small><small>${r.open?'Public':'Private'}, ${r.playing?'playing':'waiting to start'}${r.born?', open for '+ago(Date.now()-r.born):''}${r.viewers?`, ${r.viewers} watching`:''}</small></div><button class="b red" data-c="${i}">Close</button></div>`).join(''):'<div class="row"><b>No rooms open</b></div>'}<h2>Playing alone</h2><p>${alone.length?esc(alone.slice(0,12).join(', '))+(alone.length>12?` and ${alone.length-12} others`:''):'Nobody right now'}</p><p class="soft">They play on their own phone and use almost nothing.</p>`},
+rooms(){if(!R)return'<p>Loading…</p>';const alone=T&&T.alone||[];return`<p class="soft">You never see anyone’s cards or private chats here.</p>${R.length?R.map((r,i)=>`<div class="row"><div><b>${r.game==='pusoy'?'Pusoy Dos':r.game==='rows'?'Pusoy':r.game==='color'?'Color Game':r.game==='bingo'?'Bingo':r.game==='unggoy'?'Unggoy':'Tong-its'} · ${r.code}</b><small>${esc([...r.people,...r.bots.map(b=>b+' (computer)')].join(', '))||'Nobody'}</small><small>${r.open?'Public':'Private'}, ${r.playing?'playing':'waiting to start'}${r.born?', open for '+ago(Date.now()-r.born):''}${r.viewers?`, ${r.viewers} watching`:''}</small></div><button class="b red" data-c="${i}">Close</button></div>`).join(''):'<div class="row"><b>No rooms open</b></div>'}<h2>Playing alone</h2><p>${alone.length?esc(alone.slice(0,12).join(', '))+(alone.length>12?` and ${alone.length-12} others`:''):'Nobody right now'}</p><p class="soft">They play on their own phone and use almost nothing.</p>`},
 players(){return`<input class="in" id="q" type="search" placeholder="Search a name" aria-label="Search a name" value="${esc(find)}"><p class="soft">${T?`${F(T.players)} players, ${F(T.fresh)} new today. `:''}No one, not even you, can give coins here.</p><div id="pl">${plist()}</div>`},
 tools(){if(!T)return'<p>Loading…</p>';if(T.rest)return'<p>The free limit is used up. This page works again at '+hm(reset())+'.</p>';const o=T.ops;return`${swi('pause','Pause online play','Rounds that are going on finish first. Playing alone still works.')}${swi('save','Save the last 10%','At 90%, no new rooms, so open games can finish')}${swi('warn','Warn me at 80%',o.warnTo?`A notification for ${esc(o.warnTo)}${o.phones?'':'. Notifications are not on in the game yet'}`:'Type your player name below first')}
 <label class="soft" style="display:block;margin-top:12px">Your own player name, for the warning<input class="in" id="wn" maxlength="12" value="${esc(o.warnTo)}" placeholder="Your name in the game"></label><button class="b" data-a="warnto">Save name</button><p class="soft" style="margin-top:6px">Turn on notifications in the game itself: Friends, then Turn on.</p>
@@ -1043,11 +1092,11 @@ if(s.a==='out'){keep('');T=R=P=null;gate('')}});
 async function simulate(){
   if(sim.startsWith('Round'))return;const bad=[],put=t=>{sim=t;const e=$('#sim');if(e)e.textContent=t},tick=()=>new Promise(r=>setTimeout(r));let moves=0;
   const E=TongitsEngine,Q=PusoyEngine,L=['easy','normal','hard'],sum=S=>S.players.reduce((n,p)=>n+p.chips,0)+(S.pot||0);
-  for(const [name,X,make,n] of [['Tong-its',E,()=>E.createMatch({names:['A','B','C'],rules:{base:10,ante:50},chips:1e7}),3],['Pusoy Dos',Q,()=>{const S=Q.createMatch({names:['A','B','C','D'],pay:Q.cleanPay({})});S.players.forEach(p=>{p.chips=1e7});return S},4],['Color Game',ColorEngine,()=>{const S=ColorEngine.createMatch({names:['A','B','C','D'],rules:ColorEngine.cleanRules({})});S.players.forEach(p=>{p.chips=1e7});return S},4]]){
+  for(const [name,X,make,n] of [['Tong-its',E,()=>E.createMatch({names:['A','B','C'],rules:{base:10,ante:50},chips:1e7}),3],['Pusoy Dos',Q,()=>{const S=Q.createMatch({names:['A','B','C','D'],pay:Q.cleanPay({})});S.players.forEach(p=>{p.chips=1e7});return S},4],['Color Game',ColorEngine,()=>{const S=ColorEngine.createMatch({names:['A','B','C','D'],rules:ColorEngine.cleanRules({})});S.players.forEach(p=>{p.chips=1e7});return S},4],['Unggoy',UnggoyEngine,()=>{const S=UnggoyEngine.createMatch({names:['A','B','C','D'],rules:UnggoyEngine.cleanRules({})});S.players.forEach(p=>{p.chips=1e7});return S},4]]){
     const S=make(),all=sum(S);
     for(let k=1;k<=1000;k++){let t=0;X.startRound(S);while(S.phase!=='over'&&t++<2000){const p=X.actors?X.actors(S)[0]:S.phase==='fight'?S.fight.pending[0]:S.turn,a=X.chooseAction(S,p,L[(p+k)%3]);if(X.check(S,p,a)){bad.push(name+' round '+k+': a move that isn’t allowed');break}X.apply(S,p,a);moves++}
       if(S.phase!=='over'){bad.push(name+' round '+k+' never ended');break}if(Math.abs(sum(S)-all)>1e-6){bad.push(name+' round '+k+': coins don’t add up');break}
       if(k%20===0){put(`Round ${k} of ${name}…`);await tick()}}}
-  put(bad.length?'Problem found. '+bad[0]:`Done: 3,000 rounds, ${F(moves)} moves, no mistakes.`)}
+  put(bad.length?'Problem found. '+bad[0]:`Done: 4,000 rounds, ${F(moves)} moves, no mistakes.`)}
 token?open():gate();
 }</script></body></html>
